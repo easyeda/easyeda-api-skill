@@ -1,21 +1,21 @@
 # Command-Line Client <Badge type="tip" text="CLI" />
 
-::: tip For AI coding assistants: the command-line client
+::: tip For AI Agents
 
-If you are using an AI coding assistant (such as Claude Code, OpenCode, QwenCode, GitHub Copilot, etc.) to drive EasyEDA Pro, ask the AI to follow the [For AI command-line client document](https://prodocs.easyeda.com/storage/texts/api/guide/cli-for-ai.md). That document is written for AI coding assistants: it drops redundant prose and provides directly executable commands, hard constraints, and verification steps.
+If you are using an AI Agent (Claude Code, OpenCode, QwenCode, GitHub Copilot, etc.) to drive EasyEDA Pro, ask it to follow the [For AI command-line client document](https://prodocs.easyeda.com/storage/texts/api/guide/cli-for-ai.md). It is written for agents: CLI mechanics, sessions and `invoke`, API discovery through `doc api`, and troubleshooting.
 
-You can also copy the prompt below directly to your AI coding assistant:
+You can also paste this prompt:
 
 ```text
-Please help me complete a design task through the EasyEDA Pro desktop client command line (easyeda-pro), as follows:
-1. Strictly follow the steps in https://prodocs.easyeda.com/storage/texts/api/guide/cli-for-ai.md;
-2. Before starting, confirm the endpoint connection state with easyeda-pro doctor, and confirm the project name and other details with me;
-3. After each key command, check the ok field of the response and the on-disk artifacts, then report the project directory, the paths of the exported artifacts, and the session shutdown result.
+Help me complete a design task through the EasyEDA Pro desktop client CLI (easyeda-pro).
+1. Follow https://prodocs.easyeda.com/storage/texts/api/guide/cli-for-ai.md;
+2. Prefer the built-in CLI, and look up APIs with `easyeda-pro doc api` instead of guessing;
+3. Check the top-level ok of every response and inspect value for invoke results.
 ```
 
 :::
 
-Besides the graphical interface, the EasyEDA Pro desktop client ships with a command-line client (CLI) and a local bridge service. They let you control a running editor from a script, or let an AI coding assistant drive the editor directly to complete design work.
+Besides the graphical interface, the EasyEDA Pro desktop client ships with a command-line client (CLI) and a local bridge service. They let you control a running editor from a script, or let an AI Agent drive the editor directly to complete design work.
 
 The command-line client provides the following capabilities:
 
@@ -23,7 +23,7 @@ The command-line client provides the following capabilities:
 - Executing JavaScript inside the editor, and therefore calling any [extension API](./index);
 - Querying the extension API reference and the design file format reference;
 - Returning results as uniform JSON, which is convenient for scripts and AI to parse;
-- Running as an [MCP](https://modelcontextprotocol.io/) server, and therefore serving directly as a tool for an AI coding assistant.
+- Running as an [MCP](https://modelcontextprotocol.io/) server, and therefore serving directly as a tool for an AI Agent.
 
 ## Basic Concepts
 
@@ -41,7 +41,7 @@ Both the command-line client and the service are provided by the `easyeda-pro` e
 
 ### I. Obtaining the Client
 
-The command-line client is built into the EasyEDA Pro desktop client (need v4.1.60 and above)  and does not need a separate installation. Download and install the EasyEDA Pro client for your system from the [client download page](https://easyeda.com/page/download).
+The command-line client is built into the EasyEDA Pro desktop client (need v4.1.70 and above) and does not need a separate installation. Download and install the EasyEDA Pro client for your system from the [client download page](https://easyeda.com/page/download).
 
 After installation, the `easyeda-pro` executable is usually located at the following path (Windows x64 shown here):
 
@@ -83,6 +83,12 @@ easyeda-pro doctor
 ```
 
 A `connected` value of `false` means no editor is currently running. Open any editor window and the field becomes `true`.
+
+::: warning PowerShell and stdout
+
+PowerShell does not capture this program's stdout: `$x = & easyeda-pro --help` and `& easyeda-pro --help > out.txt` both produce nothing. Use bash (Git Bash works directly), or pipe through `| Out-String` / `Start-Process -Wait -RedirectStandardOutput` in PowerShell.
+
+:::
 
 You can likewise query the attributes of the current runtime environment from inside a script:
 
@@ -143,7 +149,7 @@ On failure, the structure is as follows:
 }
 ```
 
-When processing the result inside a script, only the outermost `ok` field needs to be checked.
+When processing the result inside a script, only the outermost `ok` field needs to be checked. Note that for `invoke`, `ok:true` only means the JavaScript ran, not that the operation inside it succeeded: inspect `value` for the business result.
 
 ## Command Overview
 
@@ -169,21 +175,31 @@ Commands:
   stop              Gracefully stop the server
   doctor            Probe the endpoint and report its identity
 
-  session/          Manage sessions
-    list            List sessions (origin cli/user, project path, window title)
-    close           Close a session this CLI opened
-    abort           Force-kill a session (last resort)
+  session/          Manage sessions (every editor window has one: opened by this
+                    CLI, or opened by the user in the GUI)
+    list            List sessions
+    close           Close any session (for CLI-opened visible windows --destroy
+                    also closes the window)
+    abort           Force-kill a session (last resort; unsaved edits are lost)
 
-  invoke            Invoke a registered function by extension id + name
+  mode/             Manage the run mode (offline / half_offline / online)
+    switch          Switch between offline and half-offline (global, immediate;
+                    online cannot be switched)
+    query           Report the current run mode
+
+  invoke            Invoke a registered function (extUuid defaults to eda)
   functions         List extensions known to the session
 
   doc/              Query the editor API reference (eda / external / format)
-    api             Query the eda namespace (static editor API)
+    api             Query the eda namespace progressively
     external        Query the external namespace (extension-injected API)
-    format          Query the format namespace (design format reference)
+    format          Query the design format reference
+
+  format/           Format-data utilities
+    validate        Validate a complete eprj3 source text file
 
 Global flags:
-  --help              Show help for any command:  easyeda-pro <command> --help
+  --help              Show help for any command
   --search <query>    Fuzzy-search commands when unsure of the name
   --mcp stdio|http    Start MCP server
 ```
@@ -199,7 +215,7 @@ easyeda-pro --search session
 ```
 Matches:
   session.list    List sessions (each with origin cli/user, the project path and the window title)
-  session.close   Close a session this CLI opened ...
+  session.close   Close any session (--destroy also closes its window) ...
   session.abort   Force-kill a session ...
   open            Open a project and return its session id ...
 ```
@@ -222,11 +238,13 @@ with the editor (disk edits reload automatically, editor saves land on disk auto
 without --path open a bare editor (visible window; --headless for a hidden render)
 
 Usage:
-  easyeda-pro open [--path <undefined>] [--headless <boolean>]
+  easyeda-pro open [--path <value>] [--headless <boolean>]
 
 Options:
   --path       Project file path (.eprj/.eprj2/.eprj3/.elib); omit to open a bare editor
+               with no project
   --headless   Open without a visible window (hidden render); default opens a GUI window
+               (default: false)
 ```
 
 ```shell
@@ -237,19 +255,31 @@ easyeda-pro invoke --help
 invoke
 
 Invoke a registered function by extension id + name (source runs on the editor command
-space; omit extUuid to run with independent script permission)
+space; extUuid defaults to eda). ok:true means the code ran, not that the operation
+succeeded
 
 Usage:
-  easyeda-pro invoke --session <undefined> [--code <undefined>] [--fn <undefined>]
-                   [--args <undefined>] [--ext-uuid <undefined>] [--timeout <undefined>]
+  easyeda-pro invoke --session <value> [--code <value>] [--fn <value>]
+                     [--args <value>] [--ext-uuid <value>] [--timeout <value>]
+                     [--code-file <value>]
 
 Options:
-  --session   Session id (string, or positive integer)
-  --code      Source snippet (string; async function body), reads args via __CLI__.args
-  --fn        Function name (default: run)
-  --args      Call arguments as JSON text, exposed to the source as __CLI__.args
-  --ext-uuid  Extension id (optional; omit to run with independent script permission)
-  --timeout   Invocation budget in ms (integer, 1-1800000; default 60000)
+  --session    Session id (string, or positive integer)
+  --code       Source snippet (string; async function body), reads args via __CLI__.args.
+               Keep it small: the OS command-line length limit (~32 KB on Windows) is
+               enforced before this CLI starts, so an oversized --code fails at spawn
+               with ENAMETOOLONG and no JSON envelope; pass large or generated sources
+               through --code-file instead
+  --fn         Function name (default: run)
+  --args       Call arguments as a JSON object (e.g. '{"a":1}'), exposed to the source
+               as __CLI__.args. Non-object values are rejected (INVALID_ARGS); arrays
+               are rejected over MCP. Omit --args to leave __CLI__.args undefined
+  --ext-uuid   Extension id (default: eda)
+  --timeout    Invocation budget in ms (integer, 1-86400000; default 60000). On expiry
+               the CLI gives up waiting and returns REQUEST_TIMEOUT; the code is NOT
+               interrupted and may keep running, its late result is discarded
+  --code-file  Read source from a file instead of --code (use `-` for stdin); the right
+               choice for large or generated sources
 ```
 
 The remaining subcommands can be inspected in the same way, for example `easyeda-pro session list --help`, `easyeda-pro doc api --help`, or `easyeda-pro --mcp --help`.
@@ -320,7 +350,7 @@ easyeda-pro session list
 }
 ```
 
-Use `session close` to close a session opened by the command-line client. Adding the `--destroy` parameter closes the window along with it:
+`session close` closes any session, not only ones the CLI opened. For a visible window that the CLI opened, it ends the session but leaves the window open and usable; add `--destroy` to close the window too:
 
 ```shell
 easyeda-pro session close --session 9aca2242-79bb-4e2b-9d03-754316927f96 --destroy
@@ -328,13 +358,50 @@ easyeda-pro session close --session 9aca2242-79bb-4e2b-9d03-754316927f96 --destr
 
 ::: tip
 
-When a session created by `open` inside a script is no longer needed, close it with `session close --destroy`, so that windows do not pile up.
+Pass `--destroy` whenever the script is done with the session and does not need the window: batch runs, and any `open` inside a loop, must pass it. Otherwise every call leaks a full editor window that keeps holding a renderer; such a window can still be reclaimed later with `session close --destroy` or `session abort`.
 
 :::
 
-### V. Running as an MCP Server
+::: warning
 
-The command-line client can run in MCP server mode, and therefore serve directly as a tool for an AI coding assistant:
+Sessions the user opened belong to the user. Closing one destroys its window, and it may hold unsaved edits. Never close or abort a user session unless the user asks for it.
+
+:::
+
+### V. Managing the Run Mode
+
+`mode query` reports the current run mode; `mode switch` changes it between offline and half-offline:
+
+```shell
+easyeda-pro mode query
+easyeda-pro mode switch --target half_offline
+```
+
+```json
+{
+	"ok": true,
+	"value": { "mode": "HALF_OFFLINE" },
+	"logs": [],
+	"durationMs": 3
+}
+```
+
+```json
+{
+	"ok": true,
+	"value": { "previous": "OFFLINE", "mode": "HALF_OFFLINE", "changed": true },
+	"logs": [],
+	"durationMs": 5
+}
+```
+
+- Targets are `offline` and `half_offline` (case-insensitive). Online mode is fixed: it cannot be switched to, nor switched away from.
+- The switch is global and immediate: every open window changes at once, no restart or reload is needed, and in-flight invocations keep running. The new mode is persisted to `config.json` and survives a restart.
+- Scripts that read libraries or cloud services should check the mode first; in offline mode the system library is available but online services are not.
+
+### VI. Running as an MCP Server
+
+The command-line client can run in MCP server mode, and therefore serve directly as a tool for an AI Agent:
 
 ```shell
 # Local client (Claude Code / Cursor, etc.)
@@ -343,8 +410,17 @@ easyeda-pro --mcp stdio
 
 ```shell
 # Remote / browser-based agent
-easyeda-pro --mcp http --port 3030 --token <token>
+easyeda-pro --mcp http --port 3030 --token <token> --host 127.0.0.1 --cors <origin>
 ```
+
+| Option | Description |
+| --- | --- |
+| `--host <addr>` | Bind address, default `127.0.0.1` |
+| `--port <port>` | Listen port, default `3030` |
+| `--token <token>` | Bearer token required on every request |
+| `--cors <origin>` | Allowed CORS origin |
+
+To use `--mcp http` beyond localhost, bind an explicit `--host` and set `--token`; an open port without a token exposes the editor to every client that can reach it.
 
 ## Executing JavaScript
 
@@ -369,7 +445,7 @@ easyeda-pro invoke --session <SESSION_ID> --code "return 1 + 1"
 
 ### II. Using Code Files
 
-When the code is long, writing it directly on the command line becomes hard to maintain. It is recommended to save it as a `.js` file and pass it in through a pipe:
+When the code is long, writing it directly on the command line becomes hard to maintain, and an oversized `--code` is rejected by the OS command-line length limit (~32 KB on Windows) before the CLI even starts. Save the code as a `.js` file and pass it in with `--code-file` (`-` reads stdin):
 
 ```shell
 cat > probe.js <<'EOF'
@@ -380,22 +456,30 @@ out.projectCount = (await eda.dmt_Project.getAllProjectsUuid()).length;
 return out;
 EOF
 
-easyeda-pro invoke --session $S --ext-uuid eda --code "$(cat probe.js)"
+easyeda-pro invoke --session $S --code-file probe.js
 ```
 
 ### III. Commonly Used Options
 
 | Option | Description |
 | --- | --- |
-| `--ext-uuid eda` | Runs with the identity of the editor's built-in extension, granting full external-interaction permissions (reading and writing local files, accessing system interfaces). Recommended to always attach it |
-| `--timeout <ms>` | Timeout of a single invocation. Defaults to `60000`, maximum `1800000`. Increase it appropriately for time-consuming tasks such as batch operations and autorouting |
+| `--ext-uuid <id>` | Extension id. Defaults to `eda`, the editor's built-in extension, which grants full external-interaction permissions (reading and writing local files, accessing system interfaces). Only set it when invoking a function registered by another extension |
+| `--code-file <file>` | Read the source from a file instead of `--code`; `-` reads stdin. Use it for any large or generated source |
+| `--timeout <ms>` | Timeout of a single invocation. Defaults to `60000`, maximum `86400000`. Increase it appropriately for time-consuming tasks such as batch operations and autorouting. On expiry the CLI returns `REQUEST_TIMEOUT`: it stops waiting but does not interrupt the running code, whose late result is discarded |
+| `--args <json>` | Arguments passed to the code as `__CLI__.args`. Must be a JSON object; omit it to leave `__CLI__.args` undefined |
+
+::: tip
+
+`invoke` returning `ok:true` only means the JavaScript ran, not that the operation inside it succeeded. Validate the business result in your own code and throw when it does not hold, so the failure surfaces in the envelope.
+
+:::
 
 ### IV. Passing Arguments
 
 `--args` passes JSON arguments into the code, where they are accessible through `__CLI__.args`:
 
 ```shell
-easyeda-pro invoke --session $S --ext-uuid eda \
+easyeda-pro invoke --session $S \
   --args '{"designator":"R1","x":1000,"y":800}' \
   --code 'const a = __CLI__.args; return a.designator + "@" + a.x + "," + a.y;'
 ```
@@ -422,7 +506,31 @@ The supplied code is treated as an async function body, so the following convent
 const DIR = 'C:/Users/username/Documents/EasyEDA-Pro/projects/MyBoard/';
 ```
 
-### VI. Retrieving Files
+### VI. Waiting for Asynchronous Writes
+
+Source APIs (`SCH_Source*`, `PCB_Source*`) write project data directly and are the preferred way to modify a project. Those writes are asynchronous: a returned `ok` only means the change entered the persistence queue -- not that it reached the disk, and not that canvas-derived APIs can see it. Call the wait API that matches what the next step depends on:
+
+| Next step depends on | Wait API |
+| --- | --- |
+| The `.eprj3` file on disk being current (close the project, switch sessions, hand off, another process reads it) | `await eda.sch_SourceDocument.waitForPersistReady({ projectId })` |
+| Canvas-derived data: netlist, DRC, region queries, ratlines | `await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 })` |
+| Project tree contents after create / delete / move / copy | `await eda.dmt_Project.waitForReady(projectUuid, timeoutMs)` |
+| A document being ready after `openDocument` | `await eda.dmt_EditorControl.waitForDocumentReady(tabId, timeoutMs)` |
+
+```javascript
+const projectId = '<project uuid>';
+await eda.sch_SourcePrimitiveComponent.add({ /* options */ });
+await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }); // before netlist / DRC reads
+await eda.sch_SourceDocument.waitForPersistReady({ projectId }); // before the disk file is read
+```
+
+- The persistence and canvas chains are independent; waiting on one does not imply the other. Call only the barrier the next step needs.
+- Batch the writes, then wait once. A barrier after every small write only adds backend load.
+- `waitForAllDocsConsistent` is available only while the schematic editor is active; when another editor is active it returns `ok:false` with `timeout:false` and zero duration, which means "unavailable", not "timed out".
+- `waitForPersistReady` returns `{ notApplicable: true }` for cloud (non-folder) projects; treat it as success.
+- To poll instead of block, use `getPersistState({ projectId })`: an empty `pendingDocs` and `pendingManifest:false` means idle.
+
+### VII. Retrieving Files
 
 Some export APIs return `File` or `Blob` objects, for example screenshots, BOMs, STEP files, and netlists. If such content needs to be sent back through JSON, it can first be converted to a Base64 string:
 
@@ -444,29 +552,29 @@ const f = await eda.sch_ManufactureData.getPngFile('MySchematic', { width: 1400 
 return { name: f.name, size: f.size, b64: await toB64(f) };
 ```
 
-### VII. Writing Files
+### VIII. Writing Files
 
 A simpler approach is to write files straight into the project directory with the [SYS_FileSystem](../reference/pro-api.sys_filesystem) APIs:
 
 ```javascript
 const f = await eda.pcb_ManufactureData.get3DFile('MyBoard', 'step', ['Component Model'], 'Outfit', true);
-await eda.sys_FileSystem.saveFileToFileSystem(
+const saved = await eda.sys_FileSystem.saveFileToFileSystem(
 	'C:/Users/username/Documents/EasyEDA-Pro/projects/MyBoard/MyBoard.step',
-	f,
-	undefined,
-	true
-); // the 4th argument, force = true, means overwrite
+	f
+); // returns false when it refuses, for example because the file already exists
 ```
 
 Frequently used file-system APIs:
 
 | API | Description |
 | --- | --- |
-| [saveFileToFileSystem(uri, file, fileName?, force?)](../reference/pro-api.sys_filesystem.savefiletofilesystem) | Writes a file. If `uri` ends with `/` it is treated as a directory, otherwise as a complete file name |
+| [saveFileToFileSystem(uri, file, fileName?)](../reference/pro-api.sys_filesystem.savefiletofilesystem) | Writes a file and returns whether it succeeded. If `uri` ends with `/` it is treated as a directory, otherwise as a complete file name |
 | [readFileFromFileSystem(uri)](../reference/pro-api.sys_filesystem.readfilefromfilesystem) | Reads a file, returning a `File` object |
 | [listFilesOfFileSystem(folderPath, recursive?)](../reference/pro-api.sys_filesystem.listfilesoffilesystem) | Lists a directory |
 | [deleteFileInFileSystem(uri, force?)](../reference/pro-api.sys_filesystem.deletefileinfilesystem) | Deletes a file |
 | [getProjectsPaths()](../reference/pro-api.sys_filesystem.getprojectspaths) / [getEdaPath()](../reference/pro-api.sys_filesystem.getedapath) / [getLibrariesPaths()](../reference/pro-api.sys_filesystem.getlibrariespaths) | Returns the various root directories |
+
+`saveFileToFileSystem()` has no `force` argument: when the target file already exists it refuses to overwrite and returns `false`. To regenerate an output, delete the old file with `deleteFileInFileSystem(uri)` first, and check the returned boolean after every write -- `false` means nothing was written.
 
 ## Querying API Documentation
 
@@ -478,7 +586,7 @@ The extension API has several hundred classes. Its documentation is organized by
 easyeda-pro doc api
 ```
 
-The command returns an array of the form `{ name, comment }`. Class names are grouped by domain prefix:
+The command returns `value.types`, an array of `{ name, comment }`. Classes, interfaces, object types, and enums share this one entry point: `--class-name` accepts any of them, and the result carries `methods`, `fields`, or `values` accordingly. Class names are grouped by domain prefix:
 
 | Prefix | Domain |
 | --- | --- |
@@ -574,6 +682,12 @@ easyeda-pro doc format --class-name TMSchComponent
 
 The example below draws a voltage-divider and filter circuit from scratch through the extension API, and exports the netlist, the BOM, and a screenshot.
 
+::: tip Prefer the Source APIs
+
+The document-layer classes used below (`SCH_PrimitiveComponent`, `SCH_PrimitiveWire`) act on the document open in the editor and depend on rendering. `SCH_Source*` / `PCB_Source*` classes address project data directly by ID, need no open document, and are much faster. Prefer them for real work, and use the wait APIs from [Waiting for Asynchronous Writes](#vi-waiting-for-asynchronous-writes) before reading the netlist, DRC, or disk file. The steps below remain the clearest way to see the primitives a schematic is made of.
+
+:::
+
 ```text
 VCC ──┬── R1(1kΩ) ──┬── MID ── R2(10kΩ) ──┬── GND
       │             │                     │
@@ -604,7 +718,7 @@ const uuid = await eda.dmt_Project.createProject(
 	EDMT_ProjectFileFormat.EPRJ3 // folder project format
 );
 await eda.dmt_Project.openProject(uuid);
-await new Promise((r) => setTimeout(r, 3000));
+await eda.dmt_Project.waitForReady();
 
 const p = await eda.dmt_Project.getCurrentProjectInfo();
 return {
@@ -617,7 +731,7 @@ return {
 ```
 
 ```shell
-easyeda-pro invoke --session $S --ext-uuid eda --code "$(cat step1_create_proj.js)"
+easyeda-pro invoke --session $S --code-file step1_create_proj.js
 ```
 
 ```json
@@ -706,8 +820,9 @@ The recommended approach is to read a snapshot of the component properties right
 ```javascript
 // step3_place.js
 const pageUuid = '429e4af1f4a665c3'; // the page returned by the previous step
-await eda.dmt_EditorControl.openDocument(pageUuid);
-await new Promise((r) => setTimeout(r, 2500));
+const tabId = await eda.dmt_EditorControl.openDocument(pageUuid);
+if (!tabId || !(await eda.dmt_EditorControl.waitForDocumentReady(tabId)))
+	throw new Error('document not ready');
 
 const LIB = '0819f05c4eef4c71ace90d822a990e87';
 const R1K = { libraryType: '3', libraryUuid: LIB, uuid: '18db11499a04403ba8c98e2f7a687fbc' };
@@ -877,7 +992,7 @@ Adjacent segments are merged by the editor into a single `WIRE` primitive group.
 ```javascript
 // step6_drc.js
 await eda.sch_Document.save();
-await new Promise((r) => setTimeout(r, 8000)); // wait for the editor to refresh
+await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }); // wait for the editor to catch up
 
 const verbose = await eda.sch_Drc.check(true, false, true); // array of violation details
 const passed = await eda.sch_Drc.check(true, false, false); // pass/fail boolean
@@ -901,7 +1016,7 @@ return {
 
 ::: tip
 
-Wait 8 to 10 seconds after `save()` before running the DRC check, so the editor can finish its topology computation. That yields the most accurate result.
+Wait for the editor instead of sleeping a fixed time. `SCH_Document.waitForAllDocsConsistent()` (v4.1.118+) blocks until the schematic canvas matches the source, which is what the DRC reads. It is available only while the schematic editor is active; when another editor is active it returns `ok:false` with `timeout:false` and zero duration, meaning "unavailable", not "timed out".
 
 :::
 
@@ -942,11 +1057,11 @@ const DIR = 'C:/Users/username/Documents/EasyEDA-Pro/projects/MyBoard/';
 // CSV (text, can be read back and verified directly)
 const csv = await eda.sch_ManufactureData.getBomFile('BOM', 'csv');
 const csvText = await csv.text();
-await eda.sys_FileSystem.saveFileToFileSystem(DIR + 'BOM.csv', new Blob([csvText], { type: 'text/csv' }), undefined, true);
+await eda.sys_FileSystem.saveFileToFileSystem(DIR + 'BOM.csv', new Blob([csvText], { type: 'text/csv' }));
 
 // XLSX (binary, written straight to disk)
 const xlsx = await eda.sch_ManufactureData.getBomFile('BOM', 'xlsx');
-const saved = await eda.sys_FileSystem.saveFileToFileSystem(DIR + 'BOM.xlsx', xlsx, undefined, true);
+const saved = await eda.sys_FileSystem.saveFileToFileSystem(DIR + 'BOM.xlsx', xlsx);
 
 return { csvText, xlsxSize: xlsx.size, saved };
 ```
@@ -972,11 +1087,12 @@ R1 and R3, which share the same part number, are merged into one row with a quan
 ```javascript
 // step9_shot.js
 const tabId = await eda.dmt_EditorControl.openDocument('429e4af1f4a665c3');
+if (!tabId || !(await eda.dmt_EditorControl.waitForDocumentReady(tabId)))
+	throw new Error('document not ready');
 await eda.dmt_EditorControl.zoomToAllPrimitives();
-await new Promise((r) => setTimeout(r, 2000));
 
 const blob = await eda.dmt_EditorControl.getCurrentRenderedAreaImage(tabId);
-await eda.sys_FileSystem.saveFileToFileSystem('C:/Users/username/Documents/EasyEDA-Pro/projects/MyBoard/sch.png', blob, undefined, true);
+await eda.sys_FileSystem.saveFileToFileSystem('C:/Users/username/Documents/EasyEDA-Pro/projects/MyBoard/sch.png', blob);
 return { saved: true, size: blob.size };
 ```
 
@@ -984,7 +1100,7 @@ To export the whole page instead, use [`SCH_ManufactureData.getPngFile()`](../re
 
 ```javascript
 const png = await eda.sch_ManufactureData.getPngFile('MySchematic', { width: 1400 });
-await eda.sys_FileSystem.saveFileToFileSystem(DIR + png.name, png, undefined, true);
+await eda.sys_FileSystem.saveFileToFileSystem(DIR + png.name, png);
 ```
 
 ### XI. Saving Documents
@@ -1007,18 +1123,19 @@ The PCB side follows a flow similar to the schematic: draw the board outline, im
 // step10_pcb.js
 const pcbUuid = '509258b8ebfffb42';
 
-// 1. Open the PCB
-await eda.dmt_EditorControl.openDocument(pcbUuid);
-await new Promise((r) => setTimeout(r, 2500));
+// 1. Open the PCB and wait for the document to be ready
+const tabId = await eda.dmt_EditorControl.openDocument(pcbUuid);
+if (!tabId || !(await eda.dmt_EditorControl.waitForDocumentReady(tabId)))
+	throw new Error('document not ready');
 
 // 2. Draw the board outline: EPCB_LayerId.BOARD_OUTLINE = 11
 //    Using a polyline primitive with explicit vertices is the least error-prone option
 const poly = eda.pcb_MathPolygon.createPolygon([40, -340, 'L', 400, -340, 400, -120, 40, -120, 40, -340]);
 const outline = await eda.pcb_PrimitivePolyline.create('', 11, poly, 10, false);
 
-// 3. Import changes from the schematic (the GUI equivalent of "Design - Import Changes")
-await eda.pcb_Document.importChanges();
-await new Promise((r) => setTimeout(r, 5000));
+// 3. Import changes from the schematic (the GUI equivalent of "Design - Import Changes");
+//    force = true skips the confirmation dialogs and waits for the import to finish
+await eda.pcb_Document.importChanges(undefined, true);
 
 // 4. Auto-place
 const layout = await eda.pcb_Document.autoLayout();
@@ -1030,7 +1147,7 @@ const route = await eda.pcb_Document.autoRouting();
 await eda.pcb_Document.zoomToBoardOutline();
 const tabId = '509258b8ebfffb42@<project uuid>';
 const img = await eda.dmt_EditorControl.getCurrentRenderedAreaImage(tabId);
-await eda.sys_FileSystem.saveFileToFileSystem(DIR + 'pcb.png', img, undefined, true);
+await eda.sys_FileSystem.saveFileToFileSystem(DIR + 'pcb.png', img);
 
 await eda.pcb_Document.save();
 return { outline: outline.getState_PrimitiveId(), layout, route, imgSize: img.size };
@@ -1076,15 +1193,16 @@ Many more capabilities live in classes such as `DMT_Board`, `PCB_Drc`, and `PCB_
 
 ### XIII. Practical Recommendations
 
-1. Always attach `--ext-uuid eda` to `invoke`, so that the full permission set is granted;
+1. `--ext-uuid` defaults to `eda`, which already grants the full permission set; only pass it explicitly to target another extension;
 2. Use forward slashes in paths uniformly, and confirm the target is inside the `APP_PROJECT_DIR` directory before writing;
-3. When placing components, follow the sequence "`create()` → read the property snapshot → `modify(designator + otherProperty)`", so that the designator and properties are set in one pass;
-4. Read pin coordinates with `getAllPinsByPrimitiveId()`; do not compute them yourself;
-5. When there are many components, invoke in batches of 20 to 25 and leave headroom in the timeout;
-6. After a change, wait 5 to 10 seconds before querying state (DRC / netlist / rendering), to get the final result;
-7. Persist the key return value of each step as JSON evidence;
-8. On completion, call `save()` and verify the artifacts on disk;
-9. Close sessions with `session close --destroy` when they are no longer needed.
+3. Prefer the Source APIs for bulk reads and writes; they do not need the document open and do not re-render;
+4. When placing components with the document layer, follow the sequence "`create()` → read the property snapshot → `modify(designator + otherProperty)`", so that the designator and properties are set in one pass;
+5. Read pin coordinates with `getAllPinsByPrimitiveId()`; do not compute them yourself;
+6. When there are many components, invoke in batches of 20 to 25 and leave headroom in the timeout;
+7. After a change, wait with an API instead of a fixed delay: `waitForPersistReady()` before the disk file is read, `waitForAllDocsConsistent()` before netlist / DRC / render reads;
+8. Persist the key return value of each step as JSON evidence;
+9. On completion, call `save()` and verify the artifacts on disk;
+10. Close sessions with `session close --destroy` when they are no longer needed, but never close a session the user opened.
 
 ## Generating Project Files Directly
 
@@ -1213,7 +1331,7 @@ First create and open the project through the API, to obtain the correct directo
 
 ```shell
 easyeda-pro open
-easyeda-pro invoke --session $S --ext-uuid eda --code "$(cat step1_create_proj.js)"
+easyeda-pro invoke --session $S --code-file step1_create_proj.js
 ```
 
 At this point `P1.esch2` contains the A4 sheet `SYMBOL` document, the `DEVICE` documents, the `BLOB` document, and an empty `SCH_PAGE` document.
@@ -1226,7 +1344,7 @@ The recommended approach is: place the components once through the API and save,
 
 ```shell
 # Place components through the API and save
-easyeda-pro invoke --session $S --ext-uuid eda --code "$(cat place_and_save.js)"
+easyeda-pro invoke --session $S --code-file place_and_save.js
 # The file is updated immediately after saving and can be read straight from disk
 ```
 
@@ -1421,7 +1539,11 @@ Besides geometric rules, [`PCB_Drc.check()`](../reference/pro-api.pcb_drc.check)
 3. Read the relevant types field by field with `doc format` before writing the file;
 4. Follow the three writing rules: `partId` points at the `PART` row, `id` is random 16-character hexadecimal, `ticket` is unique within the document;
 5. Terminate lines with `|` plus `LF`, and separate the shell from the payload with `||`;
-6. Run static validation first (reference integrity, orthogonality, id and ticket uniqueness), then write to disk;
+6. Validate the generated file before handing it to the editor:
+   ```shell
+   easyeda-pro format validate --file MyBoard/sch/Schematic1/P1.esch2
+   ```
+   It checks the record structure, JSON payloads, headers, required fields, cross-record references, and grouping, and reports each problem with its record, file line, field, and a fix hint. `ok` is `false` while any `ERROR` remains. Pass `--lenient` to downgrade missing required fields to warnings (legacy editor files), `--no-schema` to skip per-record schema checks, `--max-problems <n>` to cap the output, and `--fail-on-problem` to fail a script gate on any problem;
 7. Wait 10 to 15 seconds after writing, then verify object counts, DRC, and the screenshot. If the count does not match, write the file again;
 8. The two-way sync of `.eprj3` is immediate: once the editor saves, the disk files are updated at once, and they can be read back as the reference answer for a diff.
 
@@ -1432,7 +1554,7 @@ Besides geometric rules, [`PCB_Drc.check()`](../reference/pro-api.pcb_drc.check)
 | Learning curve | Low | Medium (the format reference must be read first) |
 | Best suited for | Interactive operation, validation, exports, automated testing | Bulk project generation, code review, Git management, and AI generating projects directly |
 | Library documents | Built into the editor, searchable directly | Must be collected from an export |
-| Version control | Binary / SQLite formats are unfriendly | Plain text, easy to diff |
+| Version control | Changes are made through the editor; the same `.eprj3` plain-text files end up on disk, but bulk edits are harder to review | Generated files are plain text and diff line by line |
 
 The two approaches can be mixed. The recommended flow:
 
@@ -1454,14 +1576,17 @@ create project (API) → collect library documents (API + read disk) → generat
 | Probe the endpoint | `easyeda-pro doctor` |
 | Open a window | `easyeda-pro open [--path <project>] [--headless <bool>]` |
 | List sessions | `easyeda-pro session list` |
-| Close a session | `easyeda-pro session close --session <id> --destroy` |
+| Close a session | `easyeda-pro session close --session <id> [--destroy]` |
+| Query / switch run mode | `easyeda-pro mode query` / `easyeda-pro mode switch --target <offline\|half_offline>` |
 | List classes | `easyeda-pro doc api` |
 | List methods | `easyeda-pro doc api --class-name <class>` |
 | Read a method | `easyeda-pro doc api --class-name <class> --method-name <method>` |
 | Inspect an enum | `easyeda-pro doc api --class-name <EEnum>` |
 | Inspect a format | `easyeda-pro doc format [--class-name <type>]` |
-| Execute JS | `easyeda-pro invoke --session <id> --ext-uuid eda --code "…" [--args '<json>'] [--timeout <ms>]` |
-| Run as MCP | `easyeda-pro --mcp stdio` / `--mcp http --port 3030` |
+| Validate a generated source file | `easyeda-pro format validate --file <file> [--lenient]` |
+| Execute JS | `easyeda-pro invoke --session <id> --code "…" [--args '<json>'] [--timeout <ms>]` |
+| Execute JS from a file | `easyeda-pro invoke --session <id> --code-file <file>` |
+| Run as MCP | `easyeda-pro --mcp stdio` / `--mcp http --port 3030 [--host <addr>] [--token <t>] [--cors <origin>]` |
 
 ### Frequently Used APIs
 
@@ -1471,6 +1596,8 @@ create project (API) → collect library documents (API + read disk) → generat
 | Board / drawing | [DMT_Board](../reference/pro-api.dmt_board) [DMT_Schematic](../reference/pro-api.dmt_schematic) [DMT_Pcb](../reference/pro-api.dmt_pcb) | `createBoard` `createSchematic` `getAllBoardsInfo` |
 | Editor | [DMT_EditorControl](../reference/pro-api.dmt_editorcontrol) | `openDocument` `zoomToAllPrimitives` `getCurrentRenderedAreaImage` |
 | Device library | [LIB_LibrariesList](../reference/pro-api.lib_librarieslist) [LIB_Device](../reference/pro-api.lib_device) | `getSystemLibraryUuid` `search` |
+| Schematic source | [SCH_SourcePrimitiveComponent](../reference/pro-api.sch_sourceprimitivecomponent) [SCH_SourcePrimitiveWire](../reference/pro-api.sch_sourceprimitivewire) [SCH_SourcePin](../reference/pro-api.sch_sourcepin) | `add` `update` `replace` `remove` `get` `addNetFlag` |
+| Synchronization | [SCH_SourceDocument](../reference/pro-api.sch_sourcedocument) [SCH_Document](../reference/pro-api.sch_document) [DMT_Project](../reference/pro-api.dmt_project) | `waitForPersistReady` `getPersistState` `waitForAllDocsConsistent` `waitForReady` |
 | Schematic primitives | [SCH_PrimitiveComponent](../reference/pro-api.sch_primitivecomponent) | `create` `createNetFlag` `modify` `getAllPinsByPrimitiveId` |
 | | [SCH_PrimitiveWire](../reference/pro-api.sch_primitivewire) | `create` `getAll` |
 | Schematic checks | [SCH_Drc](../reference/pro-api.sch_drc) [SCH_Netlist](../reference/pro-api.sch_netlist) [SCH_ManufactureData](../reference/pro-api.sch_manufacturedata) | `check` `getNetlistFile` `getBomFile` `getPngFile` |
@@ -1503,22 +1630,21 @@ S=$($L open | python -c "import sys,json;print(json.load(sys.stdin)['value']['se
 echo "session = $S"
 
 # 2. Create a project
-$L invoke --session $S --ext-uuid eda --code "$(cat step1_create_proj.js)"
+$L invoke --session $S --code-file step1_create_proj.js
 
 # 3. Place components, net flags, and wires
-$L invoke --session $S --ext-uuid eda --code "$(cat step3_place.js)"
-$L invoke --session $S --ext-uuid eda --code "$(cat step4_flags.js)"
-$L invoke --session $S --ext-uuid eda --code "$(cat step5_wire.js)"
+$L invoke --session $S --code-file step3_place.js
+$L invoke --session $S --code-file step4_flags.js
+$L invoke --session $S --code-file step5_wire.js
 
-# 4. Save, wait for the refresh, run the DRC
-$L invoke --session $S --ext-uuid eda --code "await eda.sch_Document.save(); return true;"
-sleep 10
-$L invoke --session $S --ext-uuid eda --code "$(cat step6_drc.js)"
+# 4. Save, wait for the editor to catch up, run the DRC
+$L invoke --session $S --code "await eda.sch_Document.save(); await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 }); return true;"
+$L invoke --session $S --code-file step6_drc.js
 
 # 5. Export the netlist, the BOM, and a screenshot
-$L invoke --session $S --ext-uuid eda --code "$(cat step7_netlist.js)"
-$L invoke --session $S --ext-uuid eda --code "$(cat step8_bom.js)"
-$L invoke --session $S --ext-uuid eda --code "$(cat step9_shot.js)"
+$L invoke --session $S --code-file step7_netlist.js
+$L invoke --session $S --code-file step8_bom.js
+$L invoke --session $S --code-file step9_shot.js
 
 # 6. Close the session
 $L session close --session $S --destroy

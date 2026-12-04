@@ -1208,7 +1208,7 @@ Many more capabilities live in classes such as `DMT_Board`, `PCB_Drc`, and `PCB_
 
 ## Generating Project Files Directly
 
-Besides operating the editor through the extension API, you can also write `.eprj3` project files directly. The two approaches can be mixed: create the project skeleton with the API, then generate content through files.
+Prefer the client's **semi-offline mode** with a local `.eprj3` project, driven through the extension API; do not have the AI read or write the `.eprj3` files directly, because the editor keeps them in two-way sync and concurrent disk edits can race it and corrupt the project. With that caveat, you can also write `.eprj3` project files directly. The two approaches can be mixed: create the project skeleton with the API, then generate content through files.
 
 ### I. Project File Structure
 

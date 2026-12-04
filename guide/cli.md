@@ -11,7 +11,11 @@ Help me complete a design task through the EasyEDA Pro desktop client CLI (easye
 1. Follow https://prodocs.easyeda.com/storage/texts/api/guide/cli-for-ai.md;
 2. Prefer the built-in CLI, and look up APIs with `easyeda-pro doc api` instead of guessing;
 3. Check the top-level ok of every response and inspect value for invoke results.
+4. Circuit design brief: design a portable music player board with an ESP32 MCU, external Flash, USB serial, battery charging, voltage regulation, and the display / storage / audio interfaces.
+5. Workflow: create the project -> draw the schematic -> lay out the PCB -> pass DRC -> export manufacturing files and a report -> place the PCB order. Keep the schematic modular and readable, and the PCB dimensions elegant.
 ```
+
+The AI Agent then builds a complete project on its own and exports the manufacturing files and report.
 
 :::
 

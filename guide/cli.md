@@ -322,6 +322,8 @@ easyeda-pro open --path "C:\Users\username\Documents\EasyEDA-Pro\projects\MyBoar
 easyeda-pro open --headless true
 ```
 
+Opening a project does not open its pages. Before operating document-layer primitives or starting autorouting, open the target schematic page or PCB with [`DMT_EditorControl.openDocument()`](../reference/pro-api.dmt_editorcontrol.opendocument) and wait for `waitForDocumentReady()`; the document-layer APIs act on the open document.
+
 Use `session list` to see all currently existing sessions:
 
 ```shell
@@ -1124,6 +1126,8 @@ The PCB side follows a flow similar to the schematic: draw the board outline, im
 
 Component placement is the caller's job: compute the coordinates yourself (for example a grid inside the outline, or groups by functional block) and place or move parts with the document-layer APIs (`PCB_PrimitiveComponent.create()` / `modify()`). The schematic side works the same way -- choose component coordinates and wire vertices yourself (`SCH_SourcePrimitiveComponent.add` / `SCH_SourcePrimitiveWire.add`); wire endpoints must match pin coordinates exactly.
 
+Autoroute with the ultra-fast engine: pass `optimization: 2` (`EPCB_AutoRoutingOptimization.ULTRA_FAST`), which is markedly faster than the other optimization targets. `engineConfig` controls layer directions, net-class widths and differential-pair rules; on the ultra-fast engine `RoutingNets` / `cornerStyle` / `layers` / `ignoreNets` are ignored.
+
 <!-- eslint-skip -->
 ```javascript
 // step10_pcb.js
@@ -1143,7 +1147,8 @@ const outline = await eda.pcb_PrimitivePolyline.create('', 11, poly, 10, false);
 //    force = true skips the confirmation dialogs and waits for the import to finish
 await eda.pcb_Document.importChanges(undefined, true);
 
-// 4. Autoroute: the job model returns immediately, then poll until the job ends
+// 4. Autoroute: ULTRA_FAST (optimization: 2) is the recommended engine;
+//    the job returns immediately, then poll until it ends
 async function runAutoJob(start) {
 	const { jobId } = await start();
 	for (;;) {

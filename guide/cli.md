@@ -1116,7 +1116,9 @@ await eda.pcb_Document.save(); // PCB
 
 ### XII. Designing the PCB
 
-The PCB side follows a flow similar to the schematic: draw the board outline, import changes from the schematic, auto-place, and autoroute.
+The PCB side follows a flow similar to the schematic: draw the board outline, import changes from the schematic, place the components, and autoroute.
+
+Component placement is the caller's job: compute the coordinates yourself (for example a grid inside the outline, or groups by functional block) and place or move parts with the document-layer APIs (`PCB_PrimitiveComponent.create()` / `modify()`). The schematic side works the same way -- choose component coordinates and wire vertices yourself (`SCH_SourcePrimitiveComponent.add` / `SCH_SourcePrimitiveWire.add`); wire endpoints must match pin coordinates exactly.
 
 <!-- eslint-skip -->
 ```javascript
@@ -1124,8 +1126,8 @@ The PCB side follows a flow similar to the schematic: draw the board outline, im
 const pcbUuid = '509258b8ebfffb42';
 
 // 1. Open the PCB and wait for the document to be ready
-const tabId = await eda.dmt_EditorControl.openDocument(pcbUuid);
-if (!tabId || !(await eda.dmt_EditorControl.waitForDocumentReady(tabId)))
+const pcbTabId = await eda.dmt_EditorControl.openDocument(pcbUuid);
+if (!pcbTabId || !(await eda.dmt_EditorControl.waitForDocumentReady(pcbTabId)))
 	throw new Error('document not ready');
 
 // 2. Draw the board outline: EPCB_LayerId.BOARD_OUTLINE = 11
@@ -1137,20 +1139,33 @@ const outline = await eda.pcb_PrimitivePolyline.create('', 11, poly, 10, false);
 //    force = true skips the confirmation dialogs and waits for the import to finish
 await eda.pcb_Document.importChanges(undefined, true);
 
-// 4. Auto-place
-const layout = await eda.pcb_Document.autoLayout();
+// 4. Autoroute: the job model returns immediately, then poll until the job ends
+async function runAutoJob(start) {
+	const { jobId } = await start();
+	for (;;) {
+		const status = await eda.pcb_Document.getAutoJobStatus(jobId);
+		if (!status)
+			throw new Error(`auto job ${jobId} not found`);
+		if (status.state === 'completed' || status.state === 'failed' || status.state === 'canceled')
+			return { jobId, status, snapshot: await eda.pcb_Document.getAutoJobLog(jobId) };
+		await new Promise((resolve, reject) => {
+			if (!eda.sys_Timer.setTimeoutTimer(`poll-${jobId}`, 1000, resolve))
+				reject(new Error('failed to schedule the next poll'));
+		});
+	}
+}
 
-// 5. Autoroute
-const route = await eda.pcb_Document.autoRouting();
+const route = await runAutoJob(() => eda.pcb_Document.startAutoRouting({ optimization: 2 }));
+if (route.status.state !== 'completed')
+	return { outline: outline.getState_PrimitiveId(), route };
 
-// 6. Zoom to the board outline and take a screenshot
+// 5. Zoom to the board outline and take a screenshot
 await eda.pcb_Document.zoomToBoardOutline();
-const tabId = '509258b8ebfffb42@<project uuid>';
-const img = await eda.dmt_EditorControl.getCurrentRenderedAreaImage(tabId);
+const img = await eda.dmt_EditorControl.getCurrentRenderedAreaImage(pcbTabId);
 await eda.sys_FileSystem.saveFileToFileSystem(DIR + 'pcb.png', img);
 
 await eda.pcb_Document.save();
-return { outline: outline.getState_PrimitiveId(), layout, route, imgSize: img.size };
+return { outline: outline.getState_PrimitiveId(), route, imgSize: img.size };
 ```
 
 ```json
@@ -1158,30 +1173,17 @@ return { outline: outline.getState_PrimitiveId(), layout, route, imgSize: img.si
 	"ok": true,
 	"value": {
 		"outline": "24275a39b9fc526f",
-		"layout": {
-			"success": true,
-			"totalComponentsCount": 4,
-			"successComponentsCount": 4,
-			"failedComponents": [],
-			"duration": 974
-		},
 		"route": {
-			"success": true,
-			"totalNetsCount": 3,
-			"successNetsCount": 3,
-			"failedNets": [],
-			"duration": 1405
+			"jobId": "6b2f9a71",
+			"status": { "jobId": "6b2f9a71", "state": "completed", "progress": 100, "partial": false },
+			"snapshot": { "logs": [], "result": null, "progress": null }
 		},
 		"imgSize": 124914
 	}
 }
 ```
 
-[`PCB_Document.autoRouting()`](../reference/pro-api.pcb_document.autorouting) accepts parameters that specify which nets to route:
-
-```javascript
-await eda.pcb_Document.autoRouting({ RoutingNets: ['VCC'], optimization: 1 });
-```
+A timeout, failure, or `cancelAutoJob()` discards the computed geometry; only `state: 'completed'` commits it. `getAutoJobStatus(jobId)` reports `state` (`queued` / `running` / `completed` / `canceled` / `failed`) plus `progress`, `error` and `partial`, and `getAutoJobLog(jobId)` returns `{ logs, result, progress }`.
 
 After routing, run [`PCB_Drc.check()`](../reference/pro-api.pcb_drc.check) to confirm connectivity:
 
@@ -1603,7 +1605,7 @@ create project (API) → collect library documents (API + read disk) → generat
 | Schematic checks | [SCH_Drc](../reference/pro-api.sch_drc) [SCH_Netlist](../reference/pro-api.sch_netlist) [SCH_ManufactureData](../reference/pro-api.sch_manufacturedata) | `check` `getNetlistFile` `getBomFile` `getPngFile` |
 | Schematic documents | [SCH_Document](../reference/pro-api.sch_document) | `save` `getPrimitiveAtPoint` `getPrimitivesInRegion` |
 | PCB primitives | [PCB_PrimitiveComponent](../reference/pro-api.pcb_primitivecomponent) [PCB_PrimitiveLine](../reference/pro-api.pcb_primitiveline) [PCB_PrimitivePolyline](../reference/pro-api.pcb_primitivepolyline) | `create` and others |
-| PCB documents | [PCB_Document](../reference/pro-api.pcb_document) | `save` `importChanges` `autoLayout` `autoRouting` `zoomToBoardOutline` |
+| PCB documents | [PCB_Document](../reference/pro-api.pcb_document) | `save` `importChanges` `startAutoRouting` `getAutoJobStatus` `getAutoJobLog` `cancelAutoJob` `zoomToBoardOutline` |
 | PCB checks / exports | [PCB_Drc](../reference/pro-api.pcb_drc) [PCB_ManufactureData](../reference/pro-api.pcb_manufacturedata) [PCB_Net](../reference/pro-api.pcb_net) | `check` `getGerberFile` `get3DFile` `getAllNetsName` |
 | Files | [SYS_FileSystem](../reference/pro-api.sys_filesystem) | `saveFileToFileSystem` `readFileFromFileSystem` `listFilesOfFileSystem` |
 | Environment | [SYS_Environment](../reference/pro-api.sys_environment) | `isClient` `getEditorCurrentVersion` `getUserInfo` |

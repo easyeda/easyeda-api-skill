@@ -2,13 +2,13 @@
 
 ::: tip For AI Agents
 
-If you are using an AI Agent (Claude Code, OpenCode, QwenCode, GitHub Copilot, etc.) to drive EasyEDA Pro, ask it to follow the [For AI command-line client document](https://prodocs.easyeda.com/storage/texts/api/guide/cli-for-ai.md). It is written for agents: CLI mechanics, sessions and `invoke`, API discovery through `doc api`, and troubleshooting.
+If you are using an AI Agent (Claude Code, OpenCode, QwenCode, GitHub Copilot, etc.) to drive EasyEDA Pro, ask it to follow the [For AI command-line client document](https://prodocs.easyeda.com/docs/cli-for-ai.md). It is written for agents: CLI mechanics, sessions and `invoke`, API discovery through `doc api`, and troubleshooting.
 
 You can also paste this prompt:
 
 ```text
 Help me complete a design task through the EasyEDA Pro desktop client CLI (easyeda-pro).
-1. Follow https://prodocs.easyeda.com/storage/texts/api/guide/cli-for-ai.md;
+1. Follow https://prodocs.easyeda.com/docs/cli-for-ai.md;
 2. Prefer the built-in CLI, and look up APIs with `easyeda-pro doc api` instead of guessing;
 3. Check the top-level ok of every response and inspect value for invoke results.
 4. Circuit design brief: design a portable music player board with an ESP32 MCU, external Flash, USB serial, battery charging, voltage regulation, and the display / storage / audio interfaces.

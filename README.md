@@ -14,7 +14,27 @@ If you want to analyze or modify EasyEDA document source files directly instead 
 - 🔌 **WebSocket Bridge** — A Node.js server that bridges AI tools and the EasyEDA client
 - 🤖 **SKILL.md** — A complete skill instruction file
 
-## Quick Start
+## Install (recommended)
+
+Every version is published as a ready-to-use package on GitHub Releases — **download it instead of cloning this repository**. The archive already contains the built API documentation and the bridge server, so there is nothing to build.
+
+1. Download the latest package (this link always points to the newest release):
+   https://github.com/easyeda/easyeda-api-skill/releases/latest/download/easyeda-api-skill.zip
+2. Unzip it and put the `easyeda-api/` folder into your AI coding tool's skills directory — for Claude Code that is `~/.claude/skills/easyeda-api/`.
+3. Install the runtime dependency (the archive ships without `node_modules`):
+
+   ```bash
+   cd <your skills dir>/easyeda-api
+   npm install
+   ```
+
+4. Install the `run-api-gateway.eext` extension in EasyEDA as described in step 4 below.
+
+After that the AI tool follows `SKILL.md` on its own: it installs dependencies when needed and starts the bridge server in the background. To start the server yourself, run `npm run server` inside `easyeda-api/`. The HTTP API is described in step 5 below.
+
+## Quick Start (build from source)
+
+Only needed when you want to modify the skill itself — if you installed the release package above, skip this section.
 
 ### 1. Install dependencies
 

@@ -14,7 +14,27 @@
 - 🔌 **WebSocket Bridge** — Node.js 服务端，桥接 AI 和 EasyEDA 客户端
 - 🤖 **SKILL.md** — 完整的技能指导文件
 
-## 快速开始
+## 安装（推荐）
+
+每个版本都会在 GitHub Releases 发布可直接使用的安装包 —— **推荐直接下载，不用 clone 本仓库**。压缩包里已经包含构建好的 API 文档和桥接服务，不需要再构建。
+
+1. 下载最新安装包（该链接始终指向最新版本）：
+   https://github.com/easyeda/easyeda-api-skill/releases/latest/download/easyeda-api-skill.zip
+2. 解压后把 `easyeda-api/` 整个目录放进 AI 编程工具的 skills 目录 —— Claude Code 是 `~/.claude/skills/easyeda-api/`。
+3. 安装运行时依赖（压缩包不带 `node_modules`）：
+
+   ```bash
+   cd <你的 skills 目录>/easyeda-api
+   npm install
+   ```
+
+4. 按下面第 4 步在嘉立创EDA中安装 `run-api-gateway.eext` 扩展。
+
+之后 AI 工具会自己按 `SKILL.md` 走：需要时安装依赖、后台启动桥接服务。想手动启动的话，在 `easyeda-api/` 里执行 `npm run server`。HTTP 接口见下面第 5 步。
+
+## 快速开始（从源码构建）
+
+只有要改动 skill 本身才需要；已经装了上面的安装包就跳过本节。
 
 ### 1. 安装依赖
 

@@ -58,6 +58,17 @@ Description
 </td></tr>
 <tr><td>
 
+[generateSymbolByWizard(params)](./LIB_Symbol.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 通过向导生成符号
+
+</td></tr>
+<tr><td>
+
 [get(symbolUuid, libraryUuid)](./LIB_Symbol.md)
 
 </td><td>
@@ -161,7 +172,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### copy
 
@@ -512,6 +523,64 @@ console.log('symbolUuid:', symbolUuid);
 console.log('deleted:', deleted);
 ```
 
+### generatesymbolbywizard
+
+# LIB\_Symbol.generateSymbolByWizard() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+通过向导生成符号
+
+## Signature
+
+```typescript
+function generateSymbolByWizard(params: TLIB_SymbolWizardParams): Promise<boolean>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+params
+
+</td><td>
+
+[TLIB\_SymbolWizardParams](../types/TLIB_SymbolWizardParams.md)
+
+</td><td>
+
+符号向导参数，按 `type` 传入对应符号向导类型的字段
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;boolean&gt;
+
+是否成功生成符号
+
+## Remarks
+
+需要当前激活的编辑页是符号编辑页，生成范围为当前子部件
+
+调用会先清空当前子部件画布上的图元，再按参数创建，存在数据丢失风险；清空与创建记为一次历史，可一次撤回
+
+不在符号编辑页或参数不合法时返回 `false` ADD since EDA v4.1.109
+
 ### get
 
 # LIB\_Symbol.get() method
@@ -760,6 +829,10 @@ Promise&lt;[ILIB\_SymbolGeometry](../interfaces/ILIB_SymbolGeometry.md) \| undef
 
 符号几何信息，获取失败返回 `undefined`
 
+## Exceptions
+
+UUID 缺失或不是非空字符串时抛出 `INVALID_PARAM`
+
 ## Remarks
 
 返回符号的包围盒、全部引脚的连接点坐标与所在边，以及位号 / 值等文本的默认锚点， 供外部布局器在写入原理图前完成定位、避让与压线检查
@@ -783,11 +856,7 @@ Get the symbol render image
 ## Signature
 
 ```typescript
-function getRenderImage(source: {
-	symbolUuid: string;
-	libraryUuid: string;
-	subPartName?: string;
-}): Promise<Blob | undefined>;
+function getRenderImage(source: ILIB_SymbolRenderImageSource): Promise<Blob | undefined>;
 ```
 
 ## Parameters
@@ -811,7 +880,7 @@ source
 
 </td><td>
 
-\{ symbolUuid: string; libraryUuid: string; subPartName?: string \}
+[ILIB\_SymbolRenderImageSource](../interfaces/ILIB_SymbolRenderImageSource.md)
 
 </td><td>
 
@@ -824,16 +893,29 @@ Promise&lt;Blob \| undefined&gt;
 
 Symbol render image
 
+## Remarks
+
+返回 Blob：`imageType` 缺省（或传 `'png'`<!-- -->）时为 PNG 位图；传 `'svg'`<!-- -->（大小写不敏感）时为矢量 SVG， 内容与底部库符号预览同源（含 viewBox、宽高与画布底色）
+
+`imageType` 传其它取值时返回 `undefined`<!-- -->，不抛异常
+
 ## Example
 
 ```javascript
 // 1. 列出系统库符号，取一个作为渲染来源
 const [source] = await eda.lib_Symbol.search('', undefined, [], undefined, 1, 1);
 
-// 2. 获取渲染图（PNG Blob）
+// 2. 获取渲染图（缺省 PNG Blob）
 const blob = await eda.lib_Symbol.getRenderImage({
 	symbolUuid: source.uuid,
 	libraryUuid: source.libraryUuid,
+});
+
+// 2.1 需要矢量图时传 imageType: 'svg'，得到 image/svg+xml 的 Blob
+const svgBlob = await eda.lib_Symbol.getRenderImage({
+	symbolUuid: source.uuid,
+	libraryUuid: source.libraryUuid,
+	imageType: 'svg',
 });
 
 // 3. Blob 可转成 URL 直接展示：URL.createObjectURL(blob)
@@ -1217,6 +1299,10 @@ _(Optional)_ Page count
 Promise&lt;Array&lt;[ILIB\_SymbolSearchItem](../interfaces/ILIB_SymbolSearchItem.md)<!-- -->&gt;&gt;
 
 List of searched symbol properties
+
+## Remarks
+
+客户端冷启动后约 2 秒内库列表仍在初始化，此时本接口抛 `DOCUMENT_NOT_READY`<!-- -->；请稍后重试
 
 ## Example
 

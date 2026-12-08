@@ -91,7 +91,7 @@ _(Optional)_ 持久化存储 key
 
 ---
 
-## 属性详情
+## Property Details
 
 ### minwidth
 

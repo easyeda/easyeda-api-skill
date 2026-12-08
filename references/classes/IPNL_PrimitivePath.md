@@ -307,7 +307,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 
@@ -487,7 +487,7 @@ function getState_Rotation(): number | undefined;
 
 number \| undefined
 
-旋转角度（度，逆时针为正），未设置返回 `undefined`
+旋转角度（度，绕包围盒中心逆时针为正），未设置返回 `undefined`
 
 ### getstate_strokecolor
 
@@ -886,7 +886,7 @@ number
 
 </td><td>
 
-_(Optional)_ 旋转角度（度，逆时针为正）
+_(Optional)_ 旋转角度（度，绕包围盒中心逆时针为正）
 
 </td></tr>
 </tbody></table>

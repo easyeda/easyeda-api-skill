@@ -61,7 +61,7 @@ _(Optional)_ 右侧固定列数
 
 ---
 
-## 属性详情
+## Property Details
 
 ### left
 

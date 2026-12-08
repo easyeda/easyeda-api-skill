@@ -1,7 +1,5 @@
 # IPNL\_PrimitiveDimensionLengthCoordinateSet interface
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 长度标注坐标集
 
 ## Signature
@@ -41,7 +39,7 @@ Description
 
 </td><td>
 
-**_(ALPHA)_** _(Optional)_ 测量方向，不传由编辑器按起点 / 终点推断
+_(Optional)_ 测量方向，不传由编辑器按起点 / 终点推断
 
 </td></tr>
 <tr><td>
@@ -56,7 +54,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 终点 X 坐标（px）
+终点 X 坐标（px）
 
 </td></tr>
 <tr><td>
@@ -71,7 +69,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 终点 Y 坐标（px，向上为正）
+终点 Y 坐标（px，向上为正）
 
 </td></tr>
 <tr><td>
@@ -86,7 +84,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** _(Optional)_ 终点测量点 X 坐标（px），不传由编辑器按默认偏移计算
+_(Optional)_ 终点测量点 X 坐标（px），不传由编辑器按默认偏移计算
 
 </td></tr>
 <tr><td>
@@ -101,7 +99,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** _(Optional)_ 终点测量点 Y 坐标（px，向上为正），不传由编辑器按默认偏移计算
+_(Optional)_ 终点测量点 Y 坐标（px，向上为正），不传由编辑器按默认偏移计算
 
 </td></tr>
 <tr><td>
@@ -116,7 +114,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** _(Optional)_ 起点测量点 X 坐标（px），不传由编辑器按默认偏移计算
+_(Optional)_ 起点测量点 X 坐标（px），不传由编辑器按默认偏移计算
 
 </td></tr>
 <tr><td>
@@ -131,7 +129,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** _(Optional)_ 起点测量点 Y 坐标（px，向上为正），不传由编辑器按默认偏移计算
+_(Optional)_ 起点测量点 Y 坐标（px，向上为正），不传由编辑器按默认偏移计算
 
 </td></tr>
 <tr><td>
@@ -146,7 +144,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** _(Optional)_ 旋转角度（度，逆时针为正），不传为 0
+_(Optional)_ 旋转角度（度，逆时针为正），不传为 0
 
 </td></tr>
 <tr><td>
@@ -161,7 +159,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 起点 X 坐标（px）
+起点 X 坐标（px）
 
 </td></tr>
 <tr><td>
@@ -176,20 +174,18 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 起点 Y 坐标（px，向上为正）
+起点 Y 坐标（px，向上为正）
 
 </td></tr>
 </tbody></table>
 
 ---
 
-## 属性详情
+## Property Details
 
 ### direction
 
 # IPNL\_PrimitiveDimensionLengthCoordinateSet.direction property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 测量方向，不传由编辑器按起点 / 终点推断
 
@@ -203,8 +199,6 @@ direction?: EPNL_PrimitiveDimensionDirection;
 
 # IPNL\_PrimitiveDimensionLengthCoordinateSet.endX property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 终点 X 坐标（px）
 
 ## Signature
@@ -216,8 +210,6 @@ endX: number;
 ### endy
 
 # IPNL\_PrimitiveDimensionLengthCoordinateSet.endY property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 终点 Y 坐标（px，向上为正）
 
@@ -231,8 +223,6 @@ endY: number;
 
 # IPNL\_PrimitiveDimensionLengthCoordinateSet.measureEndX property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 终点测量点 X 坐标（px），不传由编辑器按默认偏移计算
 
 ## Signature
@@ -244,8 +234,6 @@ measureEndX?: number;
 ### measureendy
 
 # IPNL\_PrimitiveDimensionLengthCoordinateSet.measureEndY property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 终点测量点 Y 坐标（px，向上为正），不传由编辑器按默认偏移计算
 
@@ -259,8 +247,6 @@ measureEndY?: number;
 
 # IPNL\_PrimitiveDimensionLengthCoordinateSet.measureStartX property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 起点测量点 X 坐标（px），不传由编辑器按默认偏移计算
 
 ## Signature
@@ -272,8 +258,6 @@ measureStartX?: number;
 ### measurestarty
 
 # IPNL\_PrimitiveDimensionLengthCoordinateSet.measureStartY property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 起点测量点 Y 坐标（px，向上为正），不传由编辑器按默认偏移计算
 
@@ -287,8 +271,6 @@ measureStartY?: number;
 
 # IPNL\_PrimitiveDimensionLengthCoordinateSet.rotation property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 旋转角度（度，逆时针为正），不传为 0
 
 ## Signature
@@ -301,8 +283,6 @@ rotation?: number;
 
 # IPNL\_PrimitiveDimensionLengthCoordinateSet.startX property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 起点 X 坐标（px）
 
 ## Signature
@@ -314,8 +294,6 @@ startX: number;
 ### starty
 
 # IPNL\_PrimitiveDimensionLengthCoordinateSet.startY property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 起点 Y 坐标（px，向上为正）
 

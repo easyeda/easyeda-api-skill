@@ -91,7 +91,7 @@ _(Optional)_ 符合条件的总数
 
 ---
 
-## 属性详情
+## Property Details
 
 ### hasmore
 

@@ -62,7 +62,7 @@ Array&lt;Array&lt;number&gt;&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### curve
 

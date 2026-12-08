@@ -136,7 +136,7 @@ _(Optional)_ 单位
 
 ---
 
-## 属性详情
+## Property Details
 
 ### category
 

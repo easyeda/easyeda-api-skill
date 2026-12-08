@@ -132,7 +132,7 @@ _(Optional)_ 是否可搜索过滤
 
 ---
 
-## 属性详情
+## Property Details
 
 ### disabled
 

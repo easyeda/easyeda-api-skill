@@ -241,7 +241,7 @@ _(Optional)_ 扩散角
 
 ---
 
-## 属性详情
+## Property Details
 
 ### cameravisible
 

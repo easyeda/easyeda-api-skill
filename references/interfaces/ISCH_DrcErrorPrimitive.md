@@ -91,7 +91,7 @@ _(Optional)_ 所在图页 ID
 
 ---
 
-## 属性详情
+## Property Details
 
 ### designator
 

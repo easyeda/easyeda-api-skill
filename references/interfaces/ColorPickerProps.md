@@ -106,7 +106,7 @@ _(Optional)_ 当前颜色值（受控），合法形式 `#RGB` / `#RRGGBB`<!-- -
 
 ---
 
-## 属性详情
+## Property Details
 
 ### disabled
 

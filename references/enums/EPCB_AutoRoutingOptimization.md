@@ -49,4 +49,17 @@ FASTER
 优先布线速度
 
 </td></tr>
+<tr><td>
+
+ULTRA\_FAST
+
+</td><td>
+
+`2`
+
+</td><td>
+
+极速模式
+
+</td></tr>
 </tbody></table>

@@ -46,7 +46,7 @@ _(Optional)_ 各资源类型是否允许另存为
 
 ---
 
-## 属性详情
+## Property Details
 
 ### saveas
 

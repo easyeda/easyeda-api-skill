@@ -136,7 +136,7 @@ _(Optional)_ Associated value of the list item
 
 ---
 
-## 属性详情
+## Property Details
 
 ### children
 

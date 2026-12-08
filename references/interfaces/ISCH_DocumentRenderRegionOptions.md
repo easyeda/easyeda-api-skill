@@ -81,7 +81,7 @@ _(Optional)_ 渲染宽度，省略时由内部按区域尺寸决定分辨率
 
 ---
 
-## 属性详情
+## Property Details
 
 ### format
 

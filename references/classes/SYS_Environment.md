@@ -174,7 +174,7 @@ Whether it is in the browser environment
 
 ---
 
-## 方法详情
+## Method Details
 
 ### geteditorcomplieddate
 
@@ -271,18 +271,12 @@ Get user information
 ## Signature
 
 ```typescript
-function getUserInfo(): {
-	username?: string;
-	nickname?: string;
-	avatar?: string;
-	uuid?: string;
-	customerCode?: string;
-};
+function getUserInfo(): ISYS_UserInfo;
 ```
 
 ## Returns
 
-\{ username?: string; nickname?: string; avatar?: string; uuid?: string; customerCode?: string \}
+[ISYS\_UserInfo](../interfaces/ISYS_UserInfo.md)
 
 User information
 

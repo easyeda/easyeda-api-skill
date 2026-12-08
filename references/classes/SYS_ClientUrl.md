@@ -42,7 +42,7 @@ Make an immediate request
 
 ---
 
-## 方法详情
+## Method Details
 
 ### request
 
@@ -57,7 +57,7 @@ function request(
 	url: string,
 	method?: 'GET' | 'POST' | 'HEAD' | 'PUT' | 'DELETE' | 'PATCH',
 	data?: string | Blob | FormData | URLSearchParams,
-	options?: { headers?: { [header: string]: any }; integrity?: string },
+	options?: ISYS_ClientUrlRequestOptions,
 	succeedCallFn?: (data: Response) => void | Promise<void>,
 ): Promise<Response>;
 ```
@@ -122,7 +122,7 @@ options
 
 </td><td>
 
-\{ headers?: \{ \[header: string\]: any \}; integrity?: string \}
+[ISYS\_ClientUrlRequestOptions](../interfaces/ISYS_ClientUrlRequestOptions.md)
 
 </td><td>
 

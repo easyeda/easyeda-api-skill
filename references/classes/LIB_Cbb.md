@@ -115,7 +115,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### copy
 
@@ -942,6 +942,10 @@ _(Optional)_ Page count
 Promise&lt;Array&lt;[ILIB\_CbbSearchItem](../interfaces/ILIB_CbbSearchItem.md)<!-- -->&gt;&gt;
 
 List of searched reuse block properties
+
+## Remarks
+
+客户端冷启动后约 2 秒内库列表仍在初始化，此时本接口抛 `DOCUMENT_NOT_READY`<!-- -->；请稍后重试
 
 ## Example
 

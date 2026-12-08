@@ -40,7 +40,7 @@ Get the netlist
 </td></tr>
 <tr><td>
 
-[setNetlist(type, netlist)](./SCH_Netlist.md)
+[setNetlist(type, netlist, netType)](./SCH_Netlist.md)
 
 </td><td>
 
@@ -53,7 +53,7 @@ Get the netlist
 
 ---
 
-## 方法详情
+## Method Details
 
 ### getnetlist
 
@@ -107,6 +107,14 @@ Promise&lt;string&gt;
 
 Netlist data
 
+## Remarks
+
+本接口返回网表文本；如需网表文件，请使用 [SCH\_ManufactureData.getNetlistFile()](./SCH_ManufactureData.md)
+
+默认格式（`JLCEDA`<!-- -->）返回 JSON，连接关系在 `components[].pins` 里，没有顶层 `nets` 字段；需要按网络分组的文本网表请显式传 `Protel2`<!-- -->，两者字段集合不同，不能互相当作同一份数据解析
+
+`type` 必须是 [ESYS\_NetlistType](../enums/ESYS_NetlistType.md) 的\*\*枚举值\*\*（`'Allegro'` / `'PADS'` / `'Protel2'` / `'JLCEDA'` / `'EasyEDA'` / `'DISA'` / `'DSNET'`<!-- -->）， 传枚举成员名（如 `'JLCEDA_PRO'`<!-- -->）或不存在的格式会抛出 `SYS_ApiError`<!-- -->（`code === ESYS_ApiErrorCode.INVALID_PARAM`<!-- -->），不会静默返回空字符串
+
 ### setnetlist
 
 # SCH\_Netlist.setNetlist() method
@@ -118,7 +126,11 @@ Update the netlist
 ## Signature
 
 ```typescript
-function setNetlist(type: ESYS_NetlistType | undefined, netlist: string): Promise<void>;
+function setNetlist(
+	type: ESYS_NetlistType | undefined,
+	netlist: string,
+	netType?: ESCH_NetlistImportNetType,
+): Promise<void>;
 ```
 
 ## Parameters
@@ -162,11 +174,30 @@ string
 Netlist data
 
 </td></tr>
+<tr><td>
+
+netType
+
+</td><td>
+
+[ESCH\_NetlistImportNetType](../enums/ESCH_NetlistImportNetType.md)
+
+</td><td>
+
+_(Optional)_ 导入后的网络处理方式，缺省为 [ESCH\_NetlistImportNetType.NONE](../enums/ESCH_NetlistImportNetType.md)
+
+</td></tr>
 </tbody></table>
 
 ## Returns
 
 Promise&lt;void&gt;
+
+## Remarks
+
+`type` 必须是 [ESYS\_NetlistType](../enums/ESYS_NetlistType.md) 的\*\*枚举值\*\*，`netlist` 必须是非空字符串；任一参数不合法时抛出 `SYS_ApiError`<!-- -->（`code === ESYS_ApiErrorCode.INVALID_PARAM`<!-- -->），不会把空内容写回工程
+
+`netType` 用于选择生成导线和网络标签、仅渲染飞线或不处理网络，三种方式互斥。
 
 ## Example
 
@@ -176,8 +207,8 @@ try {
 	const netlist = await eda.sch_Netlist.getNetlist('Protel2');
 	console.log('写回前网表长度：', netlist.length);
 
-	// 2. 原样写回当前网表（返回 void，不抛错即表示写回成功）
-	await eda.sch_Netlist.setNetlist('Protel2', netlist);
+	// 2. 写回当前网表，以飞线指示网络连接关系
+	await eda.sch_Netlist.setNetlist('Protel2', netlist, ESCH_NetlistImportNetType.RATLINE);
 
 	// 3. 重新读取，确认网表内容未被破坏
 	const after = await eda.sch_Netlist.getNetlist('Protel2');

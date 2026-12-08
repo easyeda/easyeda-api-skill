@@ -5,8 +5,9 @@
 ## Signature
 
 ```typescript
-interface IPNL_EllipseCreateParameters
+interface IPNL_EllipseCreateParameters extends IPNL_PrimitiveStyleParameters
 ```
+**Extends:** [IPNL\_PrimitiveStyleParameters](./IPNL_PrimitiveStyleParameters.md)
 
 ## Remarks
 
@@ -67,51 +68,6 @@ number
 </td></tr>
 <tr><td>
 
-[fillColor?](./IPNL_EllipseCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-string
-
-</td><td>
-
-_(Optional)_ 填充颜色，不传用编辑器默认样式
-
-</td></tr>
-<tr><td>
-
-[layer?](./IPNL_EllipseCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-[EPNL\_LayerId](../enums/EPNL_LayerId.md)
-
-</td><td>
-
-_(Optional)_ 目标图层，不传落在当前绘制层
-
-</td></tr>
-<tr><td>
-
-[primitiveLock?](./IPNL_EllipseCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-boolean
-
-</td><td>
-
-_(Optional)_ 是否锁定，不传为不锁定
-
-</td></tr>
-<tr><td>
-
 [radiusX](./IPNL_EllipseCreateParameters.md)
 
 </td><td>
@@ -140,56 +96,11 @@ number
 Y 轴半径（px），与 radiusX 相等即为正圆
 
 </td></tr>
-<tr><td>
-
-[rotation?](./IPNL_EllipseCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-number
-
-</td><td>
-
-_(Optional)_ 旋转角度（度，绕椭圆心逆时针为正），不传为 0
-
-</td></tr>
-<tr><td>
-
-[strokeColor?](./IPNL_EllipseCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-string
-
-</td><td>
-
-_(Optional)_ 描边颜色，不传用编辑器默认样式
-
-</td></tr>
-<tr><td>
-
-[strokeWidth?](./IPNL_EllipseCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-number
-
-</td><td>
-
-_(Optional)_ 描边宽度，不传用编辑器默认样式
-
-</td></tr>
 </tbody></table>
 
 ---
 
-## 属性详情
+## Property Details
 
 ### centerx
 
@@ -215,42 +126,6 @@ centerX: number;
 centerY: number;
 ```
 
-### fillcolor
-
-# IPNL\_EllipseCreateParameters.fillColor property
-
-填充颜色，不传用编辑器默认样式
-
-## Signature
-
-```typescript
-fillColor?: string;
-```
-
-### layer
-
-# IPNL\_EllipseCreateParameters.layer property
-
-目标图层，不传落在当前绘制层
-
-## Signature
-
-```typescript
-layer?: EPNL_LayerId;
-```
-
-### primitivelock
-
-# IPNL\_EllipseCreateParameters.primitiveLock property
-
-是否锁定，不传为不锁定
-
-## Signature
-
-```typescript
-primitiveLock?: boolean;
-```
-
 ### radiusx
 
 # IPNL\_EllipseCreateParameters.radiusX property
@@ -273,40 +148,4 @@ Y 轴半径（px），与 radiusX 相等即为正圆
 
 ```typescript
 radiusY: number;
-```
-
-### rotation
-
-# IPNL\_EllipseCreateParameters.rotation property
-
-旋转角度（度，绕椭圆心逆时针为正），不传为 0
-
-## Signature
-
-```typescript
-rotation?: number;
-```
-
-### strokecolor
-
-# IPNL\_EllipseCreateParameters.strokeColor property
-
-描边颜色，不传用编辑器默认样式
-
-## Signature
-
-```typescript
-strokeColor?: string;
-```
-
-### strokewidth
-
-# IPNL\_EllipseCreateParameters.strokeWidth property
-
-描边宽度，不传用编辑器默认样式
-
-## Signature
-
-```typescript
-strokeWidth?: number;
 ```

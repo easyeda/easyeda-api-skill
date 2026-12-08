@@ -136,7 +136,7 @@ _(Optional)_ 是否使用纯色背景
 
 ---
 
-## 属性详情
+## Property Details
 
 ### color
 

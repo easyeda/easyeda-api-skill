@@ -95,7 +95,7 @@ _(Optional)_ 进度条标题，即 [SYS\_LoadingAndProgressBar.showProgressBar()
 
 ---
 
-## 属性详情
+## Property Details
 
 ### action
 

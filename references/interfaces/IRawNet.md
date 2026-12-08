@@ -70,7 +70,7 @@ Array&lt;[IRawWire](./IRawWire.md)<!-- -->&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### designatorpinname
 

@@ -360,7 +360,7 @@ Convert Primitive to Sync primitive
 
 ---
 
-## 方法详情
+## Method Details
 
 ### converttofill
 
@@ -495,6 +495,10 @@ function done(): Promise<IPCB_PrimitivePour>;
 Promise&lt;[IPCB\_PrimitivePour](./IPCB_PrimitivePour.md)<!-- -->&gt;
 
 Copper border primitive object
+
+## Remarks
+
+修改成功后，优先级以画布实际生效的同层顺序为准，可能与提交值不同；`0` 为合法优先级。
 
 ## Example
 
@@ -806,6 +810,10 @@ function getState_PourPriority(): number;
 number
 
 Copper priority
+
+## Remarks
+
+优先级为同层铺铜顺序，`0` 表示最先铺铜（同层置顶），数值越大越靠后
 
 ## Example
 

@@ -211,7 +211,7 @@ _(Optional)_ 是否支持 Shift 范围选，默认 true
 
 ---
 
-## 属性详情
+## Property Details
 
 ### align
 

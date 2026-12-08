@@ -61,7 +61,7 @@ Pad for array
 
 ---
 
-## 属性详情
+## Property Details
 
 ### name
 

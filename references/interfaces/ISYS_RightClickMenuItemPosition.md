@@ -84,7 +84,7 @@ _(Optional)_ 参照菜单项 ID，`mode` 为 `before`<!-- -->、`after` 时必�
 
 ---
 
-## 属性详情
+## Property Details
 
 ### index
 

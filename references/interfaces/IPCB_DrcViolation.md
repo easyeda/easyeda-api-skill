@@ -92,7 +92,7 @@ _(Optional)_ 最小间距
 
 ---
 
-## 属性详情
+## Property Details
 
 ### clearance
 

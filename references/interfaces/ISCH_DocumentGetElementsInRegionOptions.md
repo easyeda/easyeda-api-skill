@@ -66,7 +66,7 @@ _(Optional)_ 需要查询的元素类型集合，省略时返回全部 9 类可�
 
 ---
 
-## 属性详情
+## Property Details
 
 ### region
 

@@ -95,7 +95,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### closeiframe
 
@@ -438,17 +438,7 @@ function openIFrame(
 	width?: number,
 	height?: number,
 	id?: string,
-	props?: {
-		maximizeButton?: boolean;
-		minimizeButton?: boolean;
-		minimizeStyle?: 'collapsed' | 'constricted';
-		buttonCallbackFn?: (button: 'close' | 'minimize' | 'maximize') => void | Promise<void>;
-		onBeforeCloseCallFn?: () => boolean | undefined | Promise<boolean | undefined>;
-		grayscaleMask?: boolean;
-		title?: string;
-		x?: number;
-		y?: number;
-	},
+	props?: ISYS_IFrameOpenOptions,
 ): Promise<boolean>;
 ```
 
@@ -525,7 +515,7 @@ props
 
 </td><td>
 
-{ maximizeButton?: boolean; minimizeButton?: boolean; minimizeStyle?: 'collapsed' \| 'constricted'; buttonCallbackFn?: (button: 'close' \| 'minimize' \| 'maximize') =&gt; void \| Promise&lt;void&gt;; onBeforeCloseCallFn?: () =&gt; boolean \| undefined \| Promise&lt;boolean \| undefined&gt;; grayscaleMask?: boolean; title?: string; x?: number; y?: number; }
+[ISYS\_IFrameOpenOptions](../interfaces/ISYS_IFrameOpenOptions.md)
 
 </td><td>
 

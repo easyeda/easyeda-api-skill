@@ -1,7 +1,5 @@
 # IPNL\_GridSetting interface
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 栅格设置
 
 ## Signature
@@ -41,7 +39,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 栅格间距（px）
+栅格间距（px）
 
 </td></tr>
 <tr><td>
@@ -56,7 +54,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 绘制时是否吸附到栅格
+绘制时是否吸附到栅格
 
 </td></tr>
 <tr><td>
@@ -71,7 +69,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 栅格类型
+栅格类型
 
 </td></tr>
 <tr><td>
@@ -86,20 +84,18 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 栅格是否显示
+栅格是否显示
 
 </td></tr>
 </tbody></table>
 
 ---
 
-## 属性详情
+## Property Details
 
 ### size
 
 # IPNL\_GridSetting.size property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 栅格间距（px）
 
@@ -113,8 +109,6 @@ size: number;
 
 # IPNL\_GridSetting.snap property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 绘制时是否吸附到栅格
 
 ## Signature
@@ -127,8 +121,6 @@ snap: boolean;
 
 # IPNL\_GridSetting.type property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 栅格类型
 
 ## Signature
@@ -140,8 +132,6 @@ type: EPNL_GridType;
 ### visible
 
 # IPNL\_GridSetting.visible property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 栅格是否显示
 

@@ -65,7 +65,7 @@ Y 方向格栅间距
 
 ---
 
-## 属性详情
+## Property Details
 
 ### x
 

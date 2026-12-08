@@ -76,7 +76,7 @@ _(Optional)_ 是否显示拖拽图标，默认 true
 
 ---
 
-## 属性详情
+## Property Details
 
 ### handle
 

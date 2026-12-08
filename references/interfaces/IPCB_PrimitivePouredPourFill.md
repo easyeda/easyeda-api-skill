@@ -91,7 +91,7 @@ Complex polygon
 
 ---
 
-## 属性详情
+## Property Details
 
 ### fill
 

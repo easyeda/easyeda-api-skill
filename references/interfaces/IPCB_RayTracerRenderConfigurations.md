@@ -125,7 +125,7 @@ _(Optional)_ 渲染器配置
 
 ---
 
-## 属性详情
+## Property Details
 
 ### background
 

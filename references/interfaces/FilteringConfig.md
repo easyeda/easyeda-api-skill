@@ -151,7 +151,7 @@ _(Optional)_ 筛选位置：popover 弹窗 / inline 表头内联行，默认 'po
 
 ---
 
-## 属性详情
+## Property Details
 
 ### casesensitive
 

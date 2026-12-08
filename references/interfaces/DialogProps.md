@@ -226,7 +226,7 @@ _(Optional)_ Width ( pixels)
 
 ---
 
-## 属性详情
+## Property Details
 
 ### children
 

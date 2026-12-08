@@ -105,7 +105,7 @@ Create a polyline
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -212,6 +212,10 @@ _(Optional)_ Whether it is locked
 Promise&lt;[IPCB\_PrimitivePolyline](./IPCB_PrimitivePolyline.md) \| undefined&gt;
 
 Polyline primitive object
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -658,13 +662,7 @@ Modify the polyline
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitivePolyline,
-	property: {
-		net?: string;
-		layer?: TPCB_LayersOfLine;
-		polygon?: IPCB_Polygon;
-		lineWidth?: number;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitivePolylineModifyOptions,
 ): Promise<IPCB_PrimitivePolyline | undefined>;
 ```
 
@@ -702,7 +700,7 @@ property
 
 </td><td>
 
-{ net?: string; layer?: [TPCB\_LayersOfLine](../types/TPCB_LayersOfLine.md)<!-- -->; polygon?: [IPCB\_Polygon](./IPCB_Polygon.md)<!-- -->; lineWidth?: number; primitiveLock?: boolean }
+[IPCB\_PrimitivePolylineModifyOptions](../interfaces/IPCB_PrimitivePolylineModifyOptions.md)
 
 </td><td>
 

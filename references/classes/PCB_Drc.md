@@ -559,7 +559,7 @@ Get Specify design rule configuration
 
 ---
 
-## 方法详情
+## Method Details
 
 ### addnettoequallengthnetgroup
 
@@ -1297,6 +1297,12 @@ Net class color
 Promise&lt;boolean&gt;
 
 Whether the operation is successful
+
+## Remarks
+
+网络加入网络类时，网络类条目上的规则引用若为 `default`<!-- -->，网络自身已设置的显式规则会保留， 不会被重置为 `default`<!-- -->；网络类确实配置了规则时，才会以类规则覆盖成员网络的规则
+
+需要类级规则时，请在创建后按 `{@link PCB_Drc.getNetRules}` 返回的结构，对类条目\*\*和\*\*其每个 `sub` 条目分别设置规则字段并调用 [PCB\_Drc.overwriteNetRules()](./PCB_Drc.md)<!-- -->，最后重新读取核对
 
 ## Example
 
@@ -2039,6 +2045,16 @@ function getNetRules(): Promise<Array<Record<string, any>>>;
 Promise&lt;Array&lt;Record&lt;string, any&gt;&gt;&gt;
 
 All net rules of the current PCB
+
+## Remarks
+
+返回数组的元素分两类，二者的规则字段取值都是\*\*规则配置中的规则名\*\*（字符串）， `null` 表示未设置，`default` 表示使用默认规则：
+
+- `{ type: 'netClass', name, sub: Array<网络条目>, ...规则字段 }`<!-- -->：网络类条目，`sub` 为其成员网络； 成员网络\*\*不会\*\*再出现在数组顶层，只能从 `sub` 中读取 - `{ type: 'net', name, ...规则字段 }`<!-- -->：未归入任何网络类的网络
+
+类条目与其 `sub` 条目各自保存一套规则字段，二者可能不同。写回时需同时设置类条目与其 `sub` 条目， 否则只改一处会在其他入口（如新建网络类、增删成员）触发同步后被覆盖。规则字段包括 `Safe Spacing`<!-- -->、`Track`<!-- -->、`Via Size`<!-- -->、`Copper Zone`<!-- -->、`Plane Zone`<!-- -->、`Blind/Buried Via`<!-- -->、 `Net Length Range`<!-- -->、`Solder Mask Expansion`<!-- -->、`Paste Mask Expansion` 等
+
+规则名不做存在性校验：写入不存在的规则名同样会成功，读回得到悬空引用。写入前请先用 [PCB\_Drc.getCurrentRuleConfiguration()](./PCB_Drc.md) 核对目标分类下确实存在该规则名
 
 ### getpadpairgroupminwirelength
 
@@ -2865,6 +2881,8 @@ Overwrite whether it is successful
 ## Remarks
 
 It will overwrite all net rules of the current PCB. Please note the risk of data loss
+
+数组结构须与 [PCB\_Drc.getNetRules()](./PCB_Drc.md) 的返回值一致：网络类条目与其 `sub` 条目各自保存一套规则字段 该接口不对规则名做存在性校验，写入不存在的规则名也会返回成功，因此写回前应先核对规则配置
 
 ## Example
 

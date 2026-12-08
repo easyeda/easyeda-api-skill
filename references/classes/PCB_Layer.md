@@ -313,7 +313,7 @@ Select a layer
 
 ---
 
-## 方法详情
+## Method Details
 
 ### addcustomlayer
 
@@ -832,12 +832,7 @@ Modify Layer properties
 ```typescript
 function modifyLayer(
 	layer: TPCB_LayersInTheSelectable,
-	property: {
-		name?: string;
-		type?: TPCB_LayerTypesOfInnerLayer;
-		color?: string;
-		transparency?: number;
-	},
+	property: IPCB_LayerModifyOptions,
 ): Promise<boolean>;
 ```
 
@@ -875,7 +870,7 @@ property
 
 </td><td>
 
-{ name?: string; type?: [TPCB\_LayerTypesOfInnerLayer](../types/TPCB_LayerTypesOfInnerLayer.md)<!-- -->; color?: string; transparency?: number }
+[IPCB\_LayerModifyOptions](../interfaces/IPCB_LayerModifyOptions.md)
 
 </td><td>
 

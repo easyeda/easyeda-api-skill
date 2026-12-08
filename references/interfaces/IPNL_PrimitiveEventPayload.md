@@ -67,7 +67,7 @@ Array&lt;[EPNL\_PrimitiveType](../enums/EPNL_PrimitiveType.md)<!-- -->&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### primitiveids
 

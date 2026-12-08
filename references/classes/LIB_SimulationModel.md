@@ -93,7 +93,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### copy
 
@@ -249,10 +249,7 @@ Create a simulation model
 ```typescript
 function create(
 	libraryUuid: string,
-	model: { modelType: 'Ngspice' } & (
-		| { modelFile: Blob; modelName?: string; modelCategory?: string; modelPin?: string }
-		| { modelData: string; modelName?: string; modelCategory?: string; modelPin?: string }
-	),
+	model: ILIB_SimulationModelFileProps | ILIB_SimulationModelDataProps,
 	classification?: Array<string>,
 	description?: string,
 ): Promise<string | undefined>;
@@ -292,7 +289,7 @@ model
 
 </td><td>
 
-{ modelType: 'Ngspice' } &amp; ({ modelFile: Blob; modelName?: string; modelCategory?: string; modelPin?: string } \| { modelData: string; modelName?: string; modelCategory?: string; modelPin?: string })
+[ILIB\_SimulationModelFileProps](../interfaces/ILIB_SimulationModelFileProps.md) \| [ILIB\_SimulationModelDataProps](../interfaces/ILIB_SimulationModelDataProps.md)
 
 </td><td>
 
@@ -536,7 +533,7 @@ Modify the simulation model
 function modify(
 	simulationModelUuid: string,
 	libraryUuid: string,
-	modelProps?: { modelName?: string; modelCategory?: string; modelPin?: string },
+	modelProps?: ILIB_SimulationModelModifyProps,
 	classification?: Array<string> | null,
 	description?: string | null,
 ): Promise<boolean>;
@@ -589,7 +586,7 @@ modelProps
 
 </td><td>
 
-\{ modelName?: string; modelCategory?: string; modelPin?: string \}
+[ILIB\_SimulationModelModifyProps](../interfaces/ILIB_SimulationModelModifyProps.md)
 
 </td><td>
 
@@ -791,7 +788,7 @@ List of searched simulation model properties
 
 ## Remarks
 
-ADD since EDA v3.2.167
+客户端冷启动后约 2 秒内库列表仍在初始化，此时本接口抛 `DOCUMENT_NOT_READY`<!-- -->；请稍后重试 ADD since EDA v3.2.167
 
 ## Example
 

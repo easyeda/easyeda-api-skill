@@ -140,7 +140,7 @@ Array&lt;string&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### failed
 

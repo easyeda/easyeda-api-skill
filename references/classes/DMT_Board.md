@@ -110,7 +110,7 @@ Modify Board name
 
 ---
 
-## 方法详情
+## Method Details
 
 ### copyboard
 

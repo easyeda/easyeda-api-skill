@@ -91,7 +91,7 @@ _(Optional)_ Associated value of the option
 
 ---
 
-## 属性详情
+## Property Details
 
 ### children
 

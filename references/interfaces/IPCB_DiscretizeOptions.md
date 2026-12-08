@@ -46,7 +46,7 @@ _(Optional)_ 弦高容差，即弧/曲线被弦（相邻离散点连线）近似
 
 ---
 
-## 属性详情
+## Property Details
 
 ### tolerance
 

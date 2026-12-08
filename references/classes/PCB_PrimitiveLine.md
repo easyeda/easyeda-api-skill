@@ -109,7 +109,7 @@ Create a line
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -262,6 +262,8 @@ Line primitive object
 ## Remarks
 
 - 板框层（`BOARD_OUTLINE = 11`<!-- -->）须用 [Polyline](./PCB_PrimitivePolyline.md) 绘制，本接口不适用； - 走线与已有图元相交处会被原生分割（如调用 200 次可能得到 202 段），几何校验不能只比段数
+
+坐标非有限数值、或 `lineWidth` 小于等于 0 时抛 `SYS_ApiError`<!-- -->（`code === ESYS_ApiErrorCode.INVALID_PARAM`<!-- -->）；`lineWidth` 省略时按当前层默认线宽创建
 
 ## Example
 
@@ -699,16 +701,7 @@ Modify the line
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveLine,
-	property: {
-		net?: string;
-		layer?: TPCB_LayersOfLine;
-		startX?: number;
-		startY?: number;
-		endX?: number;
-		endY?: number;
-		lineWidth?: number;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitiveLineModifyOptions,
 ): Promise<IPCB_PrimitiveLine | undefined>;
 ```
 
@@ -746,7 +739,7 @@ property
 
 </td><td>
 
-{ net?: string; layer?: [TPCB\_LayersOfLine](../types/TPCB_LayersOfLine.md)<!-- -->; startX?: number; startY?: number; endX?: number; endY?: number; lineWidth?: number; primitiveLock?: boolean }
+[IPCB\_PrimitiveLineModifyOptions](../interfaces/IPCB_PrimitiveLineModifyOptions.md)
 
 </td><td>
 

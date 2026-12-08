@@ -13,8 +13,6 @@ interface ISCH_SourcePinNoConnectOptions extends ISCH_SourceIdentity
 
 No-Connect 是引脚自身的属性，不是独立图元
 
-本接口用于创建或取消该属性
-
 ## Properties
 
 <table><thead><tr><th>
@@ -46,7 +44,7 @@ boolean
 
 </td><td>
 
-_(Optional)_ 是否设置非连接标记；缺省为 `true`
+_(Optional)_ 是否设置 No-Connect 属性；缺省为 `true`
 
 </td></tr>
 <tr><td>
@@ -83,13 +81,13 @@ string
 
 ---
 
-## 属性详情
+## Property Details
 
 ### noconnect
 
 # ISCH\_SourcePinNoConnectOptions.noConnect property
 
-是否设置非连接标记；缺省为 `true`
+是否设置 No-Connect 属性；缺省为 `true`
 
 ## Signature
 
@@ -127,8 +125,4 @@ primitiveId: string;
 
 ## Remarks
 
-用于兼容旧数据与辅助定位
-
-`pinId` 已包含器件图元 ID，但部分历史 Source 数据与后端路径仍需 `primitiveId` 完成器件归属校验与回退查找
-
-新调用方应从器件查询结果同时传入二者，并保证 `primitiveId` 与 `pinId` 前缀一致
+必须与 `pinId` 的器件图元 ID 前缀一致

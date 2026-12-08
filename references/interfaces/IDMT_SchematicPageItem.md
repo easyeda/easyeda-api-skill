@@ -123,7 +123,7 @@ Schematic sheet UUID
 
 ---
 
-## 属性详情
+## Property Details
 
 ### itemtype
 

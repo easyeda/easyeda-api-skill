@@ -58,6 +58,17 @@ Description
 </td></tr>
 <tr><td>
 
+[generateFootprintByWizard(params)](./LIB_Footprint.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 通过向导生成封装
+
+</td></tr>
+<tr><td>
+
 [get(footprintUuid, libraryUuid)](./LIB_Footprint.md)
 
 </td><td>
@@ -161,7 +172,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### copy
 
@@ -314,7 +325,7 @@ function create(
 	classification?: ILIB_ClassificationIndex | Array<string>,
 	description?: string,
 	otherProperty?: Record<string, boolean | number | string | undefined>,
-	model3D?: { name: string; uuid: string; libraryUuid: string },
+	model3D?: ILIB_FootprintModel3D,
 ): Promise<string | undefined>;
 ```
 
@@ -404,11 +415,11 @@ model3D
 
 </td><td>
 
-\{ name: string; uuid: string; libraryUuid: string \}
+[ILIB\_FootprintModel3D](../interfaces/ILIB_FootprintModel3D.md)
 
 </td><td>
 
-_(Optional)_ 关联 3D 模型 ADD since EDA v4.1.22
+_(Optional)_ 关联 3D 模型（[ILIB\_FootprintModel3D](../interfaces/ILIB_FootprintModel3D.md)<!-- -->） ADD since EDA v4.1.22
 
 </td></tr>
 </tbody></table>
@@ -515,6 +526,70 @@ const deleted = await eda.lib_Footprint.delete(footprintUuid, libraryUuid);
 console.log('footprintUuid:', footprintUuid);
 console.log('deleted:', deleted);
 ```
+
+### generatefootprintbywizard
+
+# LIB\_Footprint.generateFootprintByWizard() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+通过向导生成封装
+
+## Signature
+
+```typescript
+function generateFootprintByWizard(params: TLIB_FootprintWizardParams): Promise<boolean>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+params
+
+</td><td>
+
+[TLIB\_FootprintWizardParams](../types/TLIB_FootprintWizardParams.md)
+
+</td><td>
+
+封装向导参数，按 `type` 传入对应封装向导类型的字段
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;boolean&gt;
+
+是否成功生成封装
+
+## Remarks
+
+需要当前激活的编辑页是封装编辑页；所有尺寸的单位为毫米
+
+调用会先清空画布上的图元（保留带关键字的属性文本），再按参数创建，存在数据丢失风险；清空与创建记为一次历史，可一次撤回
+
+未传入的字段使用该封装向导类型的默认值；不在封装编辑页或参数不合法时返回 `false`
+
+画布存在锁定图元（且未保存过「不再询问」）或元件删除确认时，生成会推迟到用户在确认框点确认之后：此时仍返回 `false`<!-- -->，用户确认后仍会执行生成。即 `false` 表示「本次同步未完成」，不保证画布未被改动；需要确定结果时请在返回后检查画布内容再决定是否重试
+
+入参边界，超出即返回 `false`<!-- -->：
+
+- `pins` 为 `1`<!-- -->\~`2000` 的整数 - `rowsPins` / `columnsPins` 各为 `1`<!-- -->\~`200` 的整数，且乘积不超过 `10000` - 所有长度字段为 `0`<!-- -->\~`10000`<!-- -->（毫米） - 尺寸数组长度不超过 `8` - `footprintName` 为 `0`<!-- -->\~`255` 字符，不含控制字符（空串视同未传） ADD since EDA v4.1.109
 
 ### get
 
@@ -721,6 +796,10 @@ Promise&lt;[ILIB\_FootprintGeometry](../interfaces/ILIB_FootprintGeometry.md) \|
 
 封装几何信息，获取失败返回 `undefined`
 
+## Exceptions
+
+UUID 缺失或不是非空字符串时抛出 `INVALID_PARAM`
+
 ## Remarks
 
 返回封装的本体 / 整体包围盒，以及全部焊盘的位置、尺寸、层与各自包围盒， 供外部布局器与自动布线器在写入 PCB 前完成摆放、间距校验与路径规划
@@ -742,10 +821,7 @@ Get the footprint render image
 ## Signature
 
 ```typescript
-function getRenderImage(source: {
-	footprintUuid: string;
-	libraryUuid: string;
-}): Promise<Blob | undefined>;
+function getRenderImage(source: ILIB_FootprintRenderImageSource): Promise<Blob | undefined>;
 ```
 
 ## Parameters
@@ -769,9 +845,11 @@ source
 
 </td><td>
 
-\{ footprintUuid: string; libraryUuid: string \}
+[ILIB\_FootprintRenderImageSource](../interfaces/ILIB_FootprintRenderImageSource.md)
 
 </td><td>
+
+封装索引（[ILIB\_FootprintRenderImageSource](../interfaces/ILIB_FootprintRenderImageSource.md)<!-- -->）：封装 UUID 与所属库 UUID
 
 </td></tr>
 </tbody></table>
@@ -818,7 +896,7 @@ function modify(
 	classification?: ILIB_ClassificationIndex | Array<string> | null,
 	description?: string | null,
 	otherProperty?: Record<string, boolean | number | string | undefined | null>,
-	model3D?: { name: string; uuid: string; libraryUuid: string },
+	model3D?: ILIB_FootprintModel3D,
 ): Promise<boolean>;
 ```
 
@@ -921,11 +999,11 @@ model3D
 
 </td><td>
 
-\{ name: string; uuid: string; libraryUuid: string \}
+[ILIB\_FootprintModel3D](../interfaces/ILIB_FootprintModel3D.md)
 
 </td><td>
 
-_(Optional)_ 关联 3D 模型 ADD since v4.1.22
+_(Optional)_ 关联 3D 模型（[ILIB\_FootprintModel3D](../interfaces/ILIB_FootprintModel3D.md)<!-- -->） ADD since v4.1.22
 
 </td></tr>
 </tbody></table>
@@ -1171,6 +1249,10 @@ _(Optional)_ Page count
 Promise&lt;Array&lt;[ILIB\_FootprintSearchItem](../interfaces/ILIB_FootprintSearchItem.md)<!-- -->&gt;&gt;
 
 List of searched footprint properties
+
+## Remarks
+
+客户端冷启动后约 2 秒内库列表仍在初始化，此时本接口抛 `DOCUMENT_NOT_READY`<!-- -->；请稍后重试
 
 ## Example
 

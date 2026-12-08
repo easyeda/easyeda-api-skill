@@ -184,7 +184,7 @@ _(Optional)_
 
 ---
 
-## 属性详情
+## Property Details
 
 ### centerx
 

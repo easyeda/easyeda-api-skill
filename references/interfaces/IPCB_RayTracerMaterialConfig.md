@@ -316,7 +316,7 @@ _(Optional)_ 粗糙度贴图文件
 
 ---
 
-## 属性详情
+## Property Details
 
 ### clearcoatintensity
 

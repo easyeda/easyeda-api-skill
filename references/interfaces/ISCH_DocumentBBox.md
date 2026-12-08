@@ -12,7 +12,7 @@ interface ISCH_DocumentBBox
 
 坐标系为原理图自身坐标系，坐标单位为 \*\*10 mil\*\*（与原理图图元坐标一致）； `minX <= maxX`<!-- -->、`minY <= maxY`
 
-与 PCB 侧的 `IPCB_DocumentBBox` 结构相同但单位不同，两者不可混用
+与 PCB 侧的 [IPCB\_DocumentBBox](./IPCB_DocumentBBox.md) 结构相同但单位不同，两者不可混用
 
 ## Properties
 
@@ -97,7 +97,7 @@ number
 
 ---
 
-## 属性详情
+## Property Details
 
 ### maxx
 

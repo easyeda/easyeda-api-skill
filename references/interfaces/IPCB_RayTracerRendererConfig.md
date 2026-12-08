@@ -121,7 +121,7 @@ _(Optional)_ 视图变换
 
 ---
 
-## 属性详情
+## Property Details
 
 ### displaydevice
 

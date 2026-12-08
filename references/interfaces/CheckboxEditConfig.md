@@ -102,7 +102,7 @@ _(Optional)_ 未勾选时的值，默认 false
 
 ---
 
-## 属性详情
+## Property Details
 
 ### checkedvalue
 

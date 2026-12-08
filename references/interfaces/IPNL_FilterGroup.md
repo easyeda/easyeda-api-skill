@@ -1,7 +1,5 @@
 # IPNL\_FilterGroup interface
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 过滤分组
 
 ## Signature
@@ -45,7 +43,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 本组「全部」项的标识，勾选它等于整组一起开关
+本组「全部」项的标识，勾选它等于整组一起开关
 
 </td></tr>
 <tr><td>
@@ -60,7 +58,7 @@ Array&lt;[IPNL\_FilterItem](./IPNL_FilterItem.md)<!-- -->&gt;
 
 </td><td>
 
-**_(ALPHA)_** 本组包含的过滤项
+本组包含的过滤项
 
 </td></tr>
 <tr><td>
@@ -75,20 +73,18 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 分组名，如按对象状态分组、按图元类型分组
+分组名，如按对象状态分组、按图元类型分组
 
 </td></tr>
 </tbody></table>
 
 ---
 
-## 属性详情
+## Property Details
 
 ### allkey
 
 # IPNL\_FilterGroup.allKey property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 本组「全部」项的标识，勾选它等于整组一起开关
 
@@ -102,8 +98,6 @@ allKey: string;
 
 # IPNL\_FilterGroup.items property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 本组包含的过滤项
 
 ## Signature
@@ -115,8 +109,6 @@ items: Array<IPNL_FilterItem>;
 ### title
 
 # IPNL\_FilterGroup.title property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 分组名，如按对象状态分组、按图元类型分组
 

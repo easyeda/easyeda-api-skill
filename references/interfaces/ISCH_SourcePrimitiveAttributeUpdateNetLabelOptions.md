@@ -107,7 +107,7 @@ _(Optional)_ 标签锚点 Y 坐标
 
 ---
 
-## 属性详情
+## Property Details
 
 ### net
 

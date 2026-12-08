@@ -110,7 +110,7 @@ Modify Panel name
 
 ---
 
-## 方法详情
+## Method Details
 
 ### copypanel
 

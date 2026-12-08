@@ -127,7 +127,7 @@ Set the property state: parent device primitive ID
 
 ---
 
-## 属性详情
+## Property Details
 
 ### primitivetype
 
@@ -144,7 +144,7 @@ function readonly primitiveType: EPCB_PrimitiveType.COMPONENT_PAD;
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 

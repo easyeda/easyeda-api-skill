@@ -1,7 +1,5 @@
 # IPNL\_PrimitiveDimensionAngleCoordinateSet interface
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 角度标注坐标集
 
 ## Signature
@@ -41,7 +39,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 角点 X 坐标（px）
+角点 X 坐标（px）
 
 </td></tr>
 <tr><td>
@@ -56,7 +54,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 角点 Y 坐标（px，向上为正）
+角点 Y 坐标（px，向上为正）
 
 </td></tr>
 <tr><td>
@@ -71,7 +69,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 第一条边上的点 X 坐标（px）
+第一条边上的点 X 坐标（px）
 
 </td></tr>
 <tr><td>
@@ -86,7 +84,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 第一条边上的点 Y 坐标（px，向上为正）
+第一条边上的点 Y 坐标（px，向上为正）
 
 </td></tr>
 <tr><td>
@@ -101,7 +99,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** _(Optional)_ 旋转角度（度，逆时针为正），不传为 0
+_(Optional)_ 旋转角度（度，逆时针为正），不传为 0
 
 </td></tr>
 <tr><td>
@@ -116,7 +114,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 第二条边上的点 X 坐标（px）
+第二条边上的点 X 坐标（px）
 
 </td></tr>
 <tr><td>
@@ -131,7 +129,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 第二条边上的点 Y 坐标（px，向上为正）
+第二条边上的点 Y 坐标（px，向上为正）
 
 </td></tr>
 <tr><td>
@@ -146,7 +144,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 标注文字位置 X 坐标（px）
+标注文字位置 X 坐标（px）
 
 </td></tr>
 <tr><td>
@@ -161,20 +159,18 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 标注文字位置 Y 坐标（px，向上为正）
+标注文字位置 Y 坐标（px，向上为正）
 
 </td></tr>
 </tbody></table>
 
 ---
 
-## 属性详情
+## Property Details
 
 ### anglex
 
 # IPNL\_PrimitiveDimensionAngleCoordinateSet.angleX property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 角点 X 坐标（px）
 
@@ -188,8 +184,6 @@ angleX: number;
 
 # IPNL\_PrimitiveDimensionAngleCoordinateSet.angleY property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 角点 Y 坐标（px，向上为正）
 
 ## Signature
@@ -201,8 +195,6 @@ angleY: number;
 ### firstedgex
 
 # IPNL\_PrimitiveDimensionAngleCoordinateSet.firstEdgeX property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 第一条边上的点 X 坐标（px）
 
@@ -216,8 +208,6 @@ firstEdgeX: number;
 
 # IPNL\_PrimitiveDimensionAngleCoordinateSet.firstEdgeY property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 第一条边上的点 Y 坐标（px，向上为正）
 
 ## Signature
@@ -229,8 +219,6 @@ firstEdgeY: number;
 ### rotation
 
 # IPNL\_PrimitiveDimensionAngleCoordinateSet.rotation property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 旋转角度（度，逆时针为正），不传为 0
 
@@ -244,8 +232,6 @@ rotation?: number;
 
 # IPNL\_PrimitiveDimensionAngleCoordinateSet.secondEdgeX property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 第二条边上的点 X 坐标（px）
 
 ## Signature
@@ -257,8 +243,6 @@ secondEdgeX: number;
 ### secondedgey
 
 # IPNL\_PrimitiveDimensionAngleCoordinateSet.secondEdgeY property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 第二条边上的点 Y 坐标（px，向上为正）
 
@@ -272,8 +256,6 @@ secondEdgeY: number;
 
 # IPNL\_PrimitiveDimensionAngleCoordinateSet.textX property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 标注文字位置 X 坐标（px）
 
 ## Signature
@@ -285,8 +267,6 @@ textX: number;
 ### texty
 
 # IPNL\_PrimitiveDimensionAngleCoordinateSet.textY property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 标注文字位置 Y 坐标（px，向上为正）
 

@@ -84,7 +84,7 @@ Replace top menu data
 
 ---
 
-## 方法详情
+## Method Details
 
 ### insertheadermenus
 
@@ -169,17 +169,7 @@ Insert a system header menu item at the specified position
 function insertSystemHeaderMenuItem(
 	env: ESYS_HeaderMenuEnvironment,
 	id: Array<string>,
-	props: {
-		title: string;
-		registerFn?: string;
-		icon?: string;
-		shortcutKey?: TSYS_ShortcutKeys;
-		menuItems?: Array<ISYS_HeaderMenuSub1MenuItem | ISYS_HeaderMenuSub2MenuItem | null>;
-		insertDividerBefore?: boolean;
-		insertDividerAfter?: boolean;
-		insertBefore?: string;
-		crossDividerWhenInsert?: boolean;
-	},
+	props: ISYS_HeaderMenuInsertSystemMenuItemOptions,
 ): Promise<string | undefined>;
 ```
 
@@ -230,7 +220,7 @@ props
 
 </td><td>
 
-{ title: string; registerFn?: string; icon?: string; shortcutKey?: [TSYS\_ShortcutKeys](../types/TSYS_ShortcutKeys.md)<!-- -->; menuItems?: Array&lt;[ISYS\_HeaderMenuSub1MenuItem](../interfaces/ISYS_HeaderMenuSub1MenuItem.md) \| [ISYS\_HeaderMenuSub2MenuItem](../interfaces/ISYS_HeaderMenuSub2MenuItem.md) \| null&gt;; insertDividerBefore?: boolean; insertDividerAfter?: boolean; insertBefore?: string; crossDividerWhenInsert?: boolean; }
+[ISYS\_HeaderMenuInsertSystemMenuItemOptions](../interfaces/ISYS_HeaderMenuInsertSystemMenuItemOptions.md)
 
 </td><td>
 
@@ -323,10 +313,7 @@ Remove a system header menu item
 ```typescript
 function removeSystemHeaderMenuItem(
 	id: Array<string>,
-	props?: {
-		removeTheBeforeDivider?: boolean;
-		removeTheAfterDivider?: boolean;
-	},
+	props?: ISYS_HeaderMenuRemoveSystemMenuItemOptions,
 ): Promise<boolean>;
 ```
 
@@ -364,7 +351,7 @@ props
 
 </td><td>
 
-\{ removeTheBeforeDivider?: boolean; removeTheAfterDivider?: boolean; \}
+[ISYS\_HeaderMenuRemoveSystemMenuItemOptions](../interfaces/ISYS_HeaderMenuRemoveSystemMenuItemOptions.md)
 
 </td><td>
 

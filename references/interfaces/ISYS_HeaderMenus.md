@@ -241,7 +241,7 @@ _(Optional)_ Symbol (including CBB symbols)
 
 ---
 
-## 属性详情
+## Property Details
 
 ### blank
 

@@ -105,7 +105,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -256,6 +256,10 @@ _(Optional)_ File name
 Promise&lt;[ISCH\_PrimitiveObject](./ISCH_PrimitiveObject.md) \| undefined&gt;
 
 Binary embedded object primitive object  cli - 画布图元创建需前端已打开对应图页；Source API 暂未提供对应 add 接口
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -577,16 +581,7 @@ Modify Binary embedded object
 ```typescript
 function modify(
 	primitiveId: string | ISCH_PrimitiveObject,
-	property: {
-		content?: File | string;
-		startX?: number;
-		startY?: number;
-		width?: number;
-		height?: number;
-		rotation?: number;
-		mirror?: boolean;
-		fileName?: string;
-	},
+	property: ISCH_PrimitiveObjectModifyOptions,
 ): Promise<ISCH_PrimitiveObject | undefined>;
 ```
 
@@ -624,7 +619,7 @@ property
 
 </td><td>
 
-\{ content?: File \| string; startX?: number; startY?: number; width?: number; height?: number; rotation?: number; mirror?: boolean; fileName?: string \}
+[ISCH\_PrimitiveObjectModifyOptions](../interfaces/ISCH_PrimitiveObjectModifyOptions.md)
 
 </td><td>
 

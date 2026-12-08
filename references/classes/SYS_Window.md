@@ -163,7 +163,7 @@ Modify the current URL history stack information
 
 ---
 
-## 方法详情
+## Method Details
 
 ### addeventlistener
 
@@ -177,7 +177,7 @@ Add an event listener
 function addEventListener(
 	type: ESYS_WindowEventType,
 	listener: (ev: any) => any,
-	options?: { capture?: boolean; once?: boolean; passive?: boolean; signal?: AbortSignal },
+	options?: ISYS_WindowAddEventListenerOptions,
 ): ISYS_WindowEventListenerRemovableObject | undefined;
 ```
 
@@ -228,7 +228,7 @@ options
 
 </td><td>
 
-\{ capture?: boolean; once?: boolean; passive?: boolean; signal?: AbortSignal \}
+[ISYS\_WindowAddEventListenerOptions](../interfaces/ISYS_WindowAddEventListenerOptions.md)
 
 </td><td>
 
@@ -411,12 +411,12 @@ Get the current viewport size of the page
 ## Signature
 
 ```typescript
-function getViewportSize(): { width: number; height: number };
+function getViewportSize(): ISYS_ViewportSize;
 ```
 
 ## Returns
 
-\{ width: number; height: number \}
+[ISYS\_ViewportSize](../interfaces/ISYS_ViewportSize.md)
 
 Viewport width and height (in pixels)
 

@@ -65,7 +65,7 @@ string \| null
 
 ---
 
-## 属性详情
+## Property Details
 
 ### connections
 

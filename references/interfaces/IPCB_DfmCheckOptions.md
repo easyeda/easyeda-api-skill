@@ -46,7 +46,7 @@ _(Optional)_ 参与检查的规则名称数组，不传入则检查全部可用�
 
 ---
 
-## 属性详情
+## Property Details
 
 ### rules
 

@@ -105,7 +105,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -228,6 +228,10 @@ _(Optional)_ Whether it is locked
 Promise&lt;[IPCB\_PrimitiveFill](./IPCB_PrimitiveFill.md) \| undefined&gt;
 
 Fill primitive object
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -696,14 +700,7 @@ Modify the fill
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveFill,
-	property: {
-		layer?: TPCB_LayersOfFill;
-		complexPolygon?: IPCB_Polygon;
-		net?: string;
-		fillMode?: EPCB_PrimitiveFillMode;
-		lineWidth?: number;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitiveFillModifyOptions,
 ): Promise<IPCB_PrimitiveFill | undefined>;
 ```
 
@@ -741,7 +738,7 @@ property
 
 </td><td>
 
-{ layer?: [TPCB\_LayersOfFill](../types/TPCB_LayersOfFill.md)<!-- -->; complexPolygon?: [IPCB\_Polygon](./IPCB_Polygon.md)<!-- -->; net?: string; fillMode?: [EPCB\_PrimitiveFillMode](../enums/EPCB_PrimitiveFillMode.md)<!-- -->; lineWidth?: number; primitiveLock?: boolean }
+[IPCB\_PrimitiveFillModifyOptions](../interfaces/IPCB_PrimitiveFillModifyOptions.md)
 
 </td><td>
 

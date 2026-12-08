@@ -61,7 +61,7 @@ _(Optional)_ 扇出作业 ID
 
 ---
 
-## 属性详情
+## Property Details
 
 ### accepted
 

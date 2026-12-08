@@ -105,7 +105,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -228,6 +228,10 @@ _(Optional)_ Whether it is locked
 Promise&lt;[IPCB\_PrimitiveRegion](./IPCB_PrimitiveRegion.md) \| undefined&gt;
 
 Region primitive object
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -678,14 +682,7 @@ Modify Region
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveRegion,
-	property: {
-		layer?: TPCB_LayersOfRegion;
-		complexPolygon?: IPCB_Polygon;
-		ruleType?: Array<EPCB_PrimitiveRegionRuleType>;
-		regionName?: string;
-		lineWidth?: number;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitiveRegionModifyOptions,
 ): Promise<IPCB_PrimitiveRegion | undefined>;
 ```
 
@@ -723,7 +720,7 @@ property
 
 </td><td>
 
-{ layer?: [TPCB\_LayersOfRegion](../types/TPCB_LayersOfRegion.md)<!-- -->; complexPolygon?: [IPCB\_Polygon](./IPCB_Polygon.md)<!-- -->; ruleType?: Array&lt;[EPCB\_PrimitiveRegionRuleType](../enums/EPCB_PrimitiveRegionRuleType.md)<!-- -->&gt;; regionName?: string; lineWidth?: number; primitiveLock?: boolean }
+[IPCB\_PrimitiveRegionModifyOptions](../interfaces/IPCB_PrimitiveRegionModifyOptions.md)
 
 </td><td>
 

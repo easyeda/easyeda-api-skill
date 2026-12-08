@@ -141,7 +141,7 @@ Output language text
 
 ---
 
-## 方法详情
+## Method Details
 
 ### addlanguagechangedeventlistener
 

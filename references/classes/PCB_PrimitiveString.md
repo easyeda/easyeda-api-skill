@@ -105,7 +105,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -326,6 +326,10 @@ Whether it is locked
 Promise&lt;[IPCB\_PrimitiveString](./IPCB_PrimitiveString.md) \| undefined&gt;
 
 Text primitive object
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -735,21 +739,7 @@ Modify Text
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveString,
-	property: {
-		layer?: TPCB_LayersOfImage;
-		x?: number;
-		y?: number;
-		text?: string;
-		fontFamily?: string;
-		fontSize?: number;
-		lineWidth?: number;
-		alignMode?: EPCB_PrimitiveStringAlignMode;
-		rotation?: number;
-		reverse?: boolean;
-		expansion?: number;
-		mirror?: boolean;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitiveStringModifyOptions,
 ): Promise<IPCB_PrimitiveString | undefined>;
 ```
 
@@ -787,7 +777,7 @@ property
 
 </td><td>
 
-{ layer?: [TPCB\_LayersOfImage](../types/TPCB_LayersOfImage.md)<!-- -->; x?: number; y?: number; text?: string; fontFamily?: string; fontSize?: number; lineWidth?: number; alignMode?: [EPCB\_PrimitiveStringAlignMode](../enums/EPCB_PrimitiveStringAlignMode.md)<!-- -->; rotation?: number; reverse?: boolean; expansion?: number; mirror?: boolean; primitiveLock?: boolean }
+[IPCB\_PrimitiveStringModifyOptions](../interfaces/IPCB_PrimitiveStringModifyOptions.md)
 
 </td><td>
 

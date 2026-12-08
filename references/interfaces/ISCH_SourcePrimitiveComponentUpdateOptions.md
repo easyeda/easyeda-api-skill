@@ -70,11 +70,11 @@ _(Optional)_ 是否镜像
 
 </td><td>
 
-\{ \[key: string\]: string \}
+{ \[key: string\]: string } \| null
 
 </td><td>
 
-_(Optional)_ 业务属性键值表，按键增量覆盖
+_(Optional)_ 业务属性键值表
 
 </td></tr>
 <tr><td>
@@ -126,7 +126,7 @@ _(Optional)_ 锚点 Y 坐标
 
 ---
 
-## 属性详情
+## Property Details
 
 ### designator
 
@@ -156,13 +156,17 @@ mirror?: boolean;
 
 # ISCH\_SourcePrimitiveComponentUpdateOptions.properties property
 
-业务属性键值表，按键增量覆盖
+业务属性键值表
 
 ## Signature
 
 ```typescript
-properties?: { [key: string]: string };
+properties?: { [key: string]: string } | null;
 ```
+
+## Remarks
+
+与 [add](../classes/SCH_SourcePrimitiveComponent.md) 的 `properties` 语义相同：按键处理， 只接受字符串值；\*\*传空对象 `{}` 不修改属性\*\*，省略或传 `null` 表示不改动； 值全部为非字符串时返回 `PARAM_INVALID`<!-- -->，且不写入任何属性；结构保留键同样会使整次调用失败
 
 ### rotation
 

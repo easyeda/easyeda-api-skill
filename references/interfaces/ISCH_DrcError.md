@@ -8,6 +8,12 @@ DRC 错误条目
 interface ISCH_DrcError
 ```
 
+## Remarks
+
+`rule` 为原理图设计规则 key，常见取值如下：
+
+- `ATTRMATCHCODE`<!-- -->：器件标准化检查，元件属性与供应商编号不匹配（`warn` 级别，默认启用）；`primitives` 为涉及的器件，处理方式是对相应器件执行「器件标准化」 - `CHECKFLOATPIN`<!-- -->：元件存在悬空引脚 - `IRRREFDES` / `AUTOREFDES` / `REPEATREFDES`<!-- -->：位号格式非法、未分配位号、位号重复 - `<引脚类型>-<引脚类型>`<!-- -->（如 `IN-IN`<!-- -->、`OUT-OUT`<!-- -->）：引脚连接方向冲突
+
 ## Properties
 
 <table><thead><tr><th>
@@ -91,7 +97,7 @@ string
 
 ---
 
-## 属性详情
+## Property Details
 
 ### net
 

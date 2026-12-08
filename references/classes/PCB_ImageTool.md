@@ -75,7 +75,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### processimage
 
@@ -94,15 +94,8 @@ Description
 ```typescript
 function processImage(
 	file: File,
-	options?: { maxBytes?: number; acceptableBytes?: number },
-): Promise<{
-	file: File;
-	dataURL: string;
-	width: number;
-	height: number;
-	actualFormat: string;
-	msg: string;
-}>;
+	options?: IPCB_ImageToolProcessImageOptions,
+): Promise<IPCB_ImageToolProcessImageResult>;
 ```
 
 ## Parameters
@@ -139,20 +132,20 @@ options
 
 </td><td>
 
-\{ maxBytes?: number; acceptableBytes?: number \}
+[IPCB\_ImageToolProcessImageOptions](../interfaces/IPCB_ImageToolProcessImageOptions.md)
 
 </td><td>
 
-_(Optional)_ .acceptableBytes - 可接受大小（超过则压缩），默认 2M
+_(Optional)_ 可选参数（[IPCB\_ImageToolProcessImageOptions](../interfaces/IPCB_ImageToolProcessImageOptions.md)<!-- -->）：大小上限与可接受大小（超过则压缩），均可不传
 
 </td></tr>
 </tbody></table>
 
 ## Returns
 
-Promise&lt;{ file: File; dataURL: string; width: number; height: number; actualFormat: string; msg: string; }&gt;
+Promise&lt;[IPCB\_ImageToolProcessImageResult](../interfaces/IPCB_ImageToolProcessImageResult.md)<!-- -->&gt;
 
-处理结果：`file` 压缩后文件；`dataURL` 预览图 dataURL（decode 失败为空字符串）；`width`<!-- -->/`height` 原始自然尺寸；`actualFormat` 原图实际格式（magic bytes 探测，识别失败为空串）；`msg` 提示消息
+处理结果（[IPCB\_ImageToolProcessImageResult](../interfaces/IPCB_ImageToolProcessImageResult.md)<!-- -->）：压缩后的文件、预览 dataURL、原始尺寸、实际格式与提示消息
 
 ## Remarks
 
@@ -216,13 +209,9 @@ Promise&lt;boolean&gt;
 ## Signature
 
 ```typescript
-function startPlaceTrueColorPicture(options: {
-	imageBlob: Blob;
-	width: number;
-	height: number;
-	unit?: 'mm' | 'mil';
-	fileName: string;
-}): Promise<boolean>;
+function startPlaceTrueColorPicture(
+	options: IPCB_ImageToolStartPlaceTrueColorPictureOptions,
+): Promise<boolean>;
 ```
 
 ## Parameters
@@ -246,11 +235,11 @@ options
 
 </td><td>
 
-{ imageBlob: Blob; width: number; height: number; unit?: 'mm' \| 'mil'; fileName: string }
+[IPCB\_ImageToolStartPlaceTrueColorPictureOptions](../interfaces/IPCB_ImageToolStartPlaceTrueColorPictureOptions.md)
 
 </td><td>
 
-.fileName - 文件名
+放置参数（[IPCB\_ImageToolStartPlaceTrueColorPictureOptions](../interfaces/IPCB_ImageToolStartPlaceTrueColorPictureOptions.md)<!-- -->）：图片、放置宽高、单位与文件名
 
 </td></tr>
 </tbody></table>
@@ -294,12 +283,9 @@ console.log('真彩放置已触发：', ok);
 ## Signature
 
 ```typescript
-function startPlaceVectorImage(options: {
-	path: string;
-	width: number;
-	height: number;
-	unit?: 'mm' | 'mil';
-}): Promise<boolean>;
+function startPlaceVectorImage(
+	options: IPCB_ImageToolStartPlaceVectorImageOptions,
+): Promise<boolean>;
 ```
 
 ## Parameters
@@ -323,11 +309,11 @@ options
 
 </td><td>
 
-{ path: string; width: number; height: number; unit?: 'mm' \| 'mil' }
+[IPCB\_ImageToolStartPlaceVectorImageOptions](../interfaces/IPCB_ImageToolStartPlaceVectorImageOptions.md)
 
 </td><td>
 
-.unit - 单位，默认 `mm`
+放置参数（[IPCB\_ImageToolStartPlaceVectorImageOptions](../interfaces/IPCB_ImageToolStartPlaceVectorImageOptions.md)<!-- -->）：矢量路径、放置宽高与单位
 
 </td></tr>
 </tbody></table>

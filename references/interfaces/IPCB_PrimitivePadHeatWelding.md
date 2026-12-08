@@ -95,7 +95,7 @@ _(Optional)_ Divergence spacing
 
 ---
 
-## 属性详情
+## Property Details
 
 ### divergenceangle
 
@@ -136,7 +136,7 @@ divergenceSpacing?: number;
 
 ---
 
-## 方法详情
+## Method Details
 
 ### connectionmethod
 

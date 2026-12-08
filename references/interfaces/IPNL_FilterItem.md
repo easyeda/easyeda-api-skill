@@ -1,7 +1,5 @@
 # IPNL\_FilterItem interface
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 过滤项
 
 ## Signature
@@ -45,7 +43,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** _(Optional)_ 勾选框：框选、点选时这类对象能否被选中
+_(Optional)_ 勾选框：框选、点选时这类对象能否被选中
 
 </td></tr>
 <tr><td>
@@ -60,7 +58,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 过滤项标识，勾选状态按它记录，切换方案不变
+过滤项标识，勾选状态按它记录，切换方案不变
 
 </td></tr>
 <tr><td>
@@ -75,7 +73,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 界面上显示的名字
+界面上显示的名字
 
 </td></tr>
 <tr><td>
@@ -90,20 +88,18 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** _(Optional)_ 眼睛开关：这类对象在画布上是否显示
+_(Optional)_ 眼睛开关：这类对象在画布上是否显示
 
 </td></tr>
 </tbody></table>
 
 ---
 
-## 属性详情
+## Property Details
 
 ### checked
 
 # IPNL\_FilterItem.checked property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 勾选框：框选、点选时这类对象能否被选中
 
@@ -117,8 +113,6 @@ checked?: boolean;
 
 # IPNL\_FilterItem.key property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 过滤项标识，勾选状态按它记录，切换方案不变
 
 ## Signature
@@ -131,8 +125,6 @@ key: string;
 
 # IPNL\_FilterItem.title property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 界面上显示的名字
 
 ## Signature
@@ -144,8 +136,6 @@ title: string;
 ### visible
 
 # IPNL\_FilterItem.visible property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 眼睛开关：这类对象在画布上是否显示
 

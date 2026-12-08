@@ -348,7 +348,7 @@ _(Optional)_ 列宽：number = 像素值，string = CSS 值（如 "50%"、"auto"
 
 ---
 
-## 属性详情
+## Property Details
 
 ### align
 

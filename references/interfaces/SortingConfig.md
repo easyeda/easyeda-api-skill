@@ -106,7 +106,7 @@ _(Optional)_ 受控：外部维护的排序状态
 
 ---
 
-## 属性详情
+## Property Details
 
 ### defaultstate
 

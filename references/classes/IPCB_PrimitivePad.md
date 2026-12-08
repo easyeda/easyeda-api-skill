@@ -844,7 +844,7 @@ Convert Primitive to Sync primitive
 
 ---
 
-## 属性详情
+## Property Details
 
 ### async
 
@@ -1089,7 +1089,7 @@ function y: number;
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -1110,6 +1110,10 @@ function create(): Promise<IPCB_PrimitivePad>;
 Promise&lt;[IPCB\_PrimitivePad](./IPCB_PrimitivePad.md)<!-- -->&gt;
 
 Pad primitive object
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -1221,6 +1225,10 @@ function getState_Hole(): TPCB_PrimitivePadHole | null;
 [TPCB\_PrimitivePadHole](../types/TPCB_PrimitivePadHole.md) \| null
 
 Hole
+
+## Remarks
+
+返回值中的孔径与槽长与 [getState\_X](./IPCB_PrimitivePad.md) 等坐标接口一致，单位为 `mil`
 
 ## Example
 

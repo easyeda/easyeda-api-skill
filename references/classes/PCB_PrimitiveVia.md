@@ -105,7 +105,7 @@ Create Via
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -268,6 +268,14 @@ _(Optional)_ Whether it is locked
 Promise&lt;[IPCB\_PrimitiveVia](./IPCB_PrimitiveVia.md) \| undefined&gt;
 
 Via primitive object
+
+## Remarks
+
+几何参数非法时抛 `SYS_ApiError`<!-- -->（`code === ESYS_ApiErrorCode.INVALID_PARAM`<!-- -->），不会留下半成品图元
+
+约束：`x` / `y` 为有限数值；`holeDiameter > 0`<!-- -->；`diameter > 0`<!-- -->；`diameter > holeDiameter`<!-- -->（否则环形焊环为 0 或负值）
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -672,17 +680,7 @@ Modify Via
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveVia,
-	property: {
-		net?: string;
-		x?: number;
-		y?: number;
-		holeDiameter?: number;
-		diameter?: number;
-		viaType?: EPCB_PrimitiveViaType;
-		designRuleBlindViaName?: string | null;
-		solderMaskExpansion?: IPCB_PrimitiveSolderMaskAndPasteMaskExpansion | null;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitiveViaModifyOptions,
 ): Promise<IPCB_PrimitiveVia | undefined>;
 ```
 
@@ -720,7 +718,7 @@ property
 
 </td><td>
 
-{ net?: string; x?: number; y?: number; holeDiameter?: number; diameter?: number; viaType?: [EPCB\_PrimitiveViaType](../enums/EPCB_PrimitiveViaType.md)<!-- -->; designRuleBlindViaName?: string \| null; solderMaskExpansion?: [IPCB\_PrimitiveSolderMaskAndPasteMaskExpansion](../interfaces/IPCB_PrimitiveSolderMaskAndPasteMaskExpansion.md) \| null; primitiveLock?: boolean }
+[IPCB\_PrimitiveViaModifyOptions](../interfaces/IPCB_PrimitiveViaModifyOptions.md)
 
 </td><td>
 

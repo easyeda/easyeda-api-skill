@@ -1,7 +1,5 @@
 # IPNL\_DocumentInfo interface
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 面板文档头属性
 
 ## Signature
@@ -45,7 +43,7 @@ Description
 
 </td><td>
 
-**_(ALPHA)_** 遮盖颜色
+遮盖颜色
 
 </td></tr>
 <tr><td>
@@ -60,7 +58,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 表面工艺
+表面工艺（随材质取值不同：acrylic 为 `Transparent` / `Black Translucent`<!-- -->，PVC 为 `Glossy Transparent` / `Frosted Translucent`<!-- -->）
 
 </td></tr>
 <tr><td>
@@ -75,7 +73,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 描述
+描述
 
 </td></tr>
 <tr><td>
@@ -90,7 +88,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 文档类型（面板 / 面板库）
+文档类型（面板 / 面板库）
 
 </td></tr>
 <tr><td>
@@ -105,7 +103,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 高度（带单位字符串，如 '579mm'）
+高度（带单位字符串，如 '579mm'）
 
 </td></tr>
 <tr><td>
@@ -120,7 +118,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 材质
+材质
 
 </td></tr>
 <tr><td>
@@ -135,7 +133,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 面板名称
+面板名称
 
 </td></tr>
 <tr><td>
@@ -150,7 +148,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 打印面
+打印面
 
 </td></tr>
 <tr><td>
@@ -165,7 +163,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 厚度（带单位字符串，随材质取值不同）
+厚度（带单位字符串，随材质取值不同：acrylic 为 `0.8mm`<!-- -->\~`3.0mm`<!-- -->，PVC 为 `0.175mm`<!-- -->\~`0.4mm`<!-- -->）
 
 </td></tr>
 <tr><td>
@@ -180,7 +178,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 标题
+标题
 
 </td></tr>
 <tr><td>
@@ -195,20 +193,18 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 宽度（带单位字符串，如 '393mm'）
+宽度（带单位字符串，如 '393mm'）
 
 </td></tr>
 </tbody></table>
 
 ---
 
-## 属性详情
+## Property Details
 
 ### covercolor
 
 # IPNL\_DocumentInfo.coverColor property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 遮盖颜色
 
@@ -222,9 +218,7 @@ coverColor: EPNL_CoverColor;
 
 # IPNL\_DocumentInfo.craft property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
-表面工艺
+表面工艺（随材质取值不同：acrylic 为 `Transparent` / `Black Translucent`<!-- -->，PVC 为 `Glossy Transparent` / `Frosted Translucent`<!-- -->）
 
 ## Signature
 
@@ -235,8 +229,6 @@ craft: string;
 ### desc
 
 # IPNL\_DocumentInfo.desc property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 描述
 
@@ -250,8 +242,6 @@ desc: string;
 
 # IPNL\_DocumentInfo.docType property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 文档类型（面板 / 面板库）
 
 ## Signature
@@ -263,8 +253,6 @@ docType: number;
 ### height
 
 # IPNL\_DocumentInfo.height property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 高度（带单位字符串，如 '579mm'）
 
@@ -278,8 +266,6 @@ height: string;
 
 # IPNL\_DocumentInfo.material property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 材质
 
 ## Signature
@@ -291,8 +277,6 @@ material: EPNL_Material;
 ### name
 
 # IPNL\_DocumentInfo.name property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 面板名称
 
@@ -306,8 +290,6 @@ name: string;
 
 # IPNL\_DocumentInfo.print property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 打印面
 
 ## Signature
@@ -320,9 +302,7 @@ print: EPNL_PrintSide;
 
 # IPNL\_DocumentInfo.thickness property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
-厚度（带单位字符串，随材质取值不同）
+厚度（带单位字符串，随材质取值不同：acrylic 为 `0.8mm`<!-- -->\~`3.0mm`<!-- -->，PVC 为 `0.175mm`<!-- -->\~`0.4mm`<!-- -->）
 
 ## Signature
 
@@ -333,8 +313,6 @@ thickness: string;
 ### title
 
 # IPNL\_DocumentInfo.title property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 标题
 
@@ -347,8 +325,6 @@ title: string;
 ### width
 
 # IPNL\_DocumentInfo.width property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 宽度（带单位字符串，如 '393mm'）
 

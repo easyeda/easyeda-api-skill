@@ -76,7 +76,7 @@ _(Optional)_ 触发 onScrollToEnd 的距底阈值，默认 200
 
 ---
 
-## 属性详情
+## Property Details
 
 ### onscrolltoend
 

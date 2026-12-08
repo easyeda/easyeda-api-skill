@@ -1,7 +1,5 @@
 # EPNL\_PrimitiveDimensionDirection enum
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 尺寸标注测量方向
 
 ## Signature
@@ -35,7 +33,7 @@ X
 
 </td><td>
 
-**_(ALPHA)_** 沿 X 轴测量
+沿 X 轴测量
 
 </td></tr>
 <tr><td>
@@ -48,7 +46,7 @@ XY
 
 </td><td>
 
-**_(ALPHA)_** 同时测量 X / Y 方向
+同时测量 X / Y 方向
 
 </td></tr>
 <tr><td>
@@ -61,7 +59,7 @@ Y
 
 </td><td>
 
-**_(ALPHA)_** 沿 Y 轴测量
+沿 Y 轴测量
 
 </td></tr>
 </tbody></table>

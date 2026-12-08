@@ -106,7 +106,7 @@ Document UUID
 
 ---
 
-## 属性详情
+## Property Details
 
 ### documenttype
 

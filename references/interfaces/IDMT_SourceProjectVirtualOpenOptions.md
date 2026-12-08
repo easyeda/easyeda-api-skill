@@ -65,7 +65,7 @@ _(Optional)_ 工程 UUID，与 `cPath` 二选一；在线模式下使用，客�
 
 ---
 
-## 属性详情
+## Property Details
 
 ### cpath
 

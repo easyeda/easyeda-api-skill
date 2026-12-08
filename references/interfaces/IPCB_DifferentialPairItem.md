@@ -76,7 +76,7 @@ Positive net
 
 ---
 
-## 属性详情
+## Property Details
 
 ### name
 

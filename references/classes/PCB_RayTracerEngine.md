@@ -73,17 +73,6 @@ Description
 </td></tr>
 <tr><td>
 
-[getLightConfigurations(lightName)](./PCB_RayTracerEngine.md)
-
-</td><td>
-
-</td><td>
-
-**_(BETA)_** Get the ray tracer light configurations
-
-</td></tr>
-<tr><td>
-
 [getRenderConfigurations()](./PCB_RayTracerEngine.md)
 
 </td><td>
@@ -174,7 +163,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### addsceneelement
 
@@ -364,60 +353,6 @@ const blob = await eda.pcb_RayTracerEngine.exportPackage('scene');
 await eda.sys_FileSystem.saveFile(blob, 'raytracer-scene.zip');
 console.log('场景资源包已导出，大小：', blob.size);
 ```
-
-### getlightconfigurations
-
-# PCB\_RayTracerEngine.getLightConfigurations() method
-
-> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
-Get the ray tracer light configurations
-
-## Signature
-
-```typescript
-function getLightConfigurations(lightName: string): Promise<any>;
-```
-
-## Parameters
-
-<table><thead><tr><th>
-
-Parameter
-
-</th><th>
-
-Type
-
-</th><th>
-
-Description
-
-</th></tr></thead>
-<tbody><tr><td>
-
-lightName
-
-</td><td>
-
-string
-
-</td><td>
-
-</td></tr>
-</tbody></table>
-
-## Returns
-
-Promise&lt;any&gt;
-
-Light configuration
-
-## Remarks
-
-The [get ray tracer render configurations](./PCB_RayTracerEngine.md) API contains a light configuration. This API is used to get different light configurations
-
-The configuration definition of this API is still in progress ADD since EDA v4.1.79
 
 ### getrenderconfigurations
 

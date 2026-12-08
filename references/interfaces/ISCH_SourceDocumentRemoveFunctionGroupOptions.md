@@ -62,7 +62,7 @@ _(Optional)_ 是否连带删除走线，缺省为 `false` 即保留走线
 
 ---
 
-## 属性详情
+## Property Details
 
 ### groupid
 

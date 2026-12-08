@@ -92,7 +92,7 @@ _(Optional)_ Row gap (pixels)
 
 ---
 
-## 属性详情
+## Property Details
 
 ### children
 

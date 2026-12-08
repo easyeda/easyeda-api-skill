@@ -61,7 +61,7 @@ Slot name (required)
 
 ---
 
-## 属性详情
+## Property Details
 
 ### children
 

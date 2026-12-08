@@ -159,7 +159,7 @@ Toggle the lock state of the right panel
 
 ---
 
-## 方法详情
+## Method Details
 
 ### closebottompanel
 

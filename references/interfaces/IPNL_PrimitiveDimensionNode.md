@@ -1,7 +1,5 @@
 # IPNL\_PrimitiveDimensionNode interface
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 智能尺寸标注节点
 
 ## Signature
@@ -41,7 +39,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 落点在源图元点集中的索引
+落点在源图元点集中的索引
 
 </td></tr>
 <tr><td>
@@ -56,7 +54,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 标注引线点 X 坐标（px）
+标注引线点 X 坐标（px）
 
 </td></tr>
 <tr><td>
@@ -71,7 +69,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 标注引线点 Y 坐标（px，向上为正）
+标注引线点 Y 坐标（px，向上为正）
 
 </td></tr>
 <tr><td>
@@ -86,7 +84,7 @@ string
 
 </td><td>
 
-**_(ALPHA)_** 被标注图元 ID
+被标注图元 ID
 
 </td></tr>
 <tr><td>
@@ -101,7 +99,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 图元上的落点 X 坐标（px）
+图元上的落点 X 坐标（px）
 
 </td></tr>
 <tr><td>
@@ -116,20 +114,18 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 图元上的落点 Y 坐标（px，向上为正）
+图元上的落点 Y 坐标（px，向上为正）
 
 </td></tr>
 </tbody></table>
 
 ---
 
-## 属性详情
+## Property Details
 
 ### index
 
 # IPNL\_PrimitiveDimensionNode.index property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 落点在源图元点集中的索引
 
@@ -143,8 +139,6 @@ index: number;
 
 # IPNL\_PrimitiveDimensionNode.otherPointX property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 标注引线点 X 坐标（px）
 
 ## Signature
@@ -156,8 +150,6 @@ otherPointX: number;
 ### otherpointy
 
 # IPNL\_PrimitiveDimensionNode.otherPointY property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 标注引线点 Y 坐标（px，向上为正）
 
@@ -171,8 +163,6 @@ otherPointY: number;
 
 # IPNL\_PrimitiveDimensionNode.primitiveId property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 被标注图元 ID
 
 ## Signature
@@ -185,8 +175,6 @@ primitiveId: string;
 
 # IPNL\_PrimitiveDimensionNode.primitivePointX property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 图元上的落点 X 坐标（px）
 
 ## Signature
@@ -198,8 +186,6 @@ primitivePointX: number;
 ### primitivepointy
 
 # IPNL\_PrimitiveDimensionNode.primitivePointY property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 图元上的落点 Y 坐标（px，向上为正）
 

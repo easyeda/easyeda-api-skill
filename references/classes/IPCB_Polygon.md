@@ -62,7 +62,7 @@ Get Single polygon data
 
 ---
 
-## 方法详情
+## Method Details
 
 ### discretize
 
@@ -129,12 +129,12 @@ Get Single polygon center point
 ## Signature
 
 ```typescript
-function getCenter(): Promise<{ x: number; y: number }>;
+function getCenter(): Promise<ISYS_MathPoint>;
 ```
 
 ## Returns
 
-Promise&lt;{ x: number; y: number }&gt;
+Promise&lt;[ISYS\_MathPoint](../interfaces/ISYS_MathPoint.md)<!-- -->&gt;
 
 Single polygon center point
 

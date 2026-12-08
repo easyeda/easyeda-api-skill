@@ -121,7 +121,7 @@ _(Optional)_ Currently selected value
 
 ---
 
-## 属性详情
+## Property Details
 
 ### gap
 

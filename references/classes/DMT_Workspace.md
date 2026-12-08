@@ -51,6 +51,19 @@ Get the detailed properties of the current workspace
 </td></tr>
 <tr><td>
 
+[getWorkspaceTree(workspaceUuid)](./DMT_Workspace.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 获取工作区的完整工程树
+
+ cli - 一次调用拿到工作区 → 团队 → 文件夹 → 工程的完整层级，无需逐层拼装
+
+</td></tr>
+<tr><td>
+
 [toggleToWorkspace(workspaceUuid)](./DMT_Workspace.md)
 
 </td><td>
@@ -64,7 +77,7 @@ Switch to workspace
 
 ---
 
-## 方法详情
+## Method Details
 
 ### getallworkspacesinfo
 
@@ -129,6 +142,70 @@ const workspace = await eda.dmt_Workspace.getCurrentWorkspaceInfo();
 console.log('当前工作区名称：', workspace?.name);
 console.log('当前工作区 uuid：', workspace?.uuid);
 ```
+
+### getworkspacetree
+
+# DMT\_Workspace.getWorkspaceTree() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+获取工作区的完整工程树
+
+ cli - 一次调用拿到工作区 → 团队 → 文件夹 → 工程的完整层级，无需逐层拼装
+
+## Signature
+
+```typescript
+function getWorkspaceTree(workspaceUuid?: string): Promise<IDMT_WorkspaceTreeItem | undefined>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+workspaceUuid
+
+</td><td>
+
+string
+
+</td><td>
+
+_(Optional)_ 工作区 UUID，如若不指定，则默认为当前工作区
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;[IDMT\_WorkspaceTreeItem](../interfaces/IDMT_WorkspaceTreeItem.md) \| undefined&gt;
+
+工作区树的根节点，获取失败时返回 `undefined`
+
+## Remarks
+
+返回指定工作区下的完整层级结构：工作区包含团队，团队与文件夹均包含直接归属的工程，文件夹按层级嵌套
+
+\*\*工程最后修改时间\*\*：工程节点的 `lastModifiedAt` 字段在不同运行环境下语义有区别，详见 [lastModifiedAt](../interfaces/IDMT_ProjectItem.md)
+
+\*\*工程树异步更新\*\*：创建、修改、删除、复制或移动文档后读取得到旧数据时，先调用 [waitForReady](./DMT_Project.md) 等待后重试
+
+未指定 `workspaceUuid` 时以当前工作区为准
+
+- 工程节点类型由 [IDMT\_ProjectItem](../interfaces/IDMT_ProjectItem.md) 收窄为 [IDMT\_WorkspaceTreeProjectItem](../types/IDMT_WorkspaceTreeProjectItem.md)<!-- -->： 不再包含 `data` / `description` / `collaborationMode`<!-- -->，读取 `team.projects[i].data` 等字段的代码升级后将编译失败， 需改用 [getCurrentProjectInfo](./DMT_Project.md) 按工程获取文档数据 - 本接口在此版本之前为设计阶段占位实现（始终返回 `undefined`<!-- -->），不存在依赖旧形状的已发布调用路径 ADD since EDA v4.1.117
 
 ### toggletoworkspace
 

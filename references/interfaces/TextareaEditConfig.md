@@ -117,7 +117,7 @@ _(Optional)_ 行数，默认 3
 
 ---
 
-## 属性详情
+## Property Details
 
 ### maxlength
 

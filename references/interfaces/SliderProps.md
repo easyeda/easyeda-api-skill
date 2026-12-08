@@ -91,7 +91,7 @@ _(Optional)_ 当前值（受控）
 
 ---
 
-## 属性详情
+## Property Details
 
 ### max
 

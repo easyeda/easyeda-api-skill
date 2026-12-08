@@ -104,7 +104,7 @@ string
 
 </td><td>
 
-_(Optional)_ 业务属性键值表，整表覆盖式写入
+_(Optional)_ 业务属性键值表，按键处理
 
 </td></tr>
 <tr><td>
@@ -171,7 +171,7 @@ number
 
 ---
 
-## 属性详情
+## Property Details
 
 ### designator
 
@@ -225,13 +225,21 @@ name: string;
 
 # ISCH\_SourcePrimitiveComponentAddOptions.properties property
 
-业务属性键值表，整表覆盖式写入
+业务属性键值表，按键处理
 
 ## Signature
 
 ```typescript
 properties?: { [key: string]: string };
 ```
+
+## Remarks
+
+只接受字符串值：`null` / `undefined` / 数字等非字符串值会被\*\*丢弃\*\*，其余键原样透传 （`Designator` / `Value` / `Name` 等自由属性都属这一类）
+
+\*\*结构保留键会使整次调用失败\*\*：`Symbol` / `SymbolName` / `Device` / `DeviceName` / `Devices` / `Footprint` / `FootprintName` / `Footprints` 描述器件与符号 / 封装 / 器件库的绑定关系， 由内部维护；上述任一键出现在 `properties` 中，整次调用即返回 `PARAM_INVALID` （一次列出全部越界键，并给出 `replace` / `updateAttribute` 替代路径），不会部分生效 把 [get](../classes/SCH_SourcePrimitiveComponent.md) 返回的 `properties` 整表回传前，须先剔除这些键
+
+传\*\*空对象\*\*不修改业务属性；\*\*省略该字段或传 `null`<!-- -->\*\* 均表示不改动属性
 
 ### rotation
 

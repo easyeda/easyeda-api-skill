@@ -137,7 +137,7 @@ _(Optional)_ 点击容器时触发
 
 ---
 
-## 属性详情
+## Property Details
 
 ### alignx
 

@@ -91,7 +91,7 @@ _(Optional)_ 连接点类型，如 `NetFlag`<!-- -->（仅网络符号连接点�
 
 ---
 
-## 属性详情
+## Property Details
 
 ### designator
 

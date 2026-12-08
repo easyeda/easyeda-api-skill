@@ -1,21 +1,23 @@
-# EasyEDA API 快速参考
+# EasyEDA API Quick Reference
 
-> 此文件提供所有类及其方法/属性的签名一览，便于 AI 快速查找。
-> 详细参数和返回值请查看 docs/classes/<ClassName>.md
+> This file lists every class with its method/property signatures for fast AI lookup.
+> See `docs/classes/<ClassName>.md` for parameters and return values.
 
-## 全局入口
+## Global entry
 
 ```typescript
 declare const eda: EDA;
 ```
 
-EDA 类的属性即为各模块的入口，如 `eda.dmt_Board`, `eda.pcb_PrimitiveLine` 等。
+Properties of the EDA class are the entry points of each module, e.g. `eda.dmt_Board`, `eda.pcb_PrimitiveLine`.
 
 ---
 
 ## DMT_Board
 
 Document tree / Board management class
+
+> Operations related to board management in the currently open project 工程树异步刷新；写操作或读取列表后得到旧数据时，先调用 [waitForReady](classes/DMT_Project.md) 等待后重试
 
 ```typescript
 class DMT_Board
@@ -35,6 +37,8 @@ class DMT_Board
 
 Document tree / Editor control class
 
+> Here the editor control is based on the sheets under the currently open engineering design. Any other `documentUuid` will be considered a non-existent document page
+
 ```typescript
 class DMT_EditorControl
 ```
@@ -42,8 +46,8 @@ class DMT_EditorControl
 - **activatedocument**: `function activateDocument(tabId: string): Promise<boolean>;`
 - **activatesplitscreen**: `function activateSplitScreen(splitScreenId: string): Promise<boolean>;`
 - **closedocument**: `function closeDocument(tabId: string): Promise<boolean>;`
-- **createsplitscreen**: `function createSplitScreen( 	splitScreenType: EDMT_EditorSplitScreenDirection, 	tabId: string, ): Promise<{ sourceSplitScreenId: string; newSplitScreenId: string } | undefined>;`
-- **generateindicatormarkers**: `function generateIndicatorMarkers( 	markers: Array<IDMT_IndicatorMarkerShape>, 	color?: { r: number; g: number; b: number; alpha: number }, 	lineWidth?: number, 	zoom?: boolean, 	tabId?: string, ): Promise<boolean>;`
+- **createsplitscreen**: `function createSplitScreen( 	splitScreenType: EDMT_EditorSplitScreenDirection, 	tabId: string, ): Promise<IDMT_CreateSplitScreenResult | undefined>;`
+- **generateindicatormarkers**: `function generateIndicatorMarkers( 	markers: Array<IDMT_IndicatorMarkerShape>, 	color?: IDMT_IndicatorMarkerColor, 	lineWidth?: number, 	zoom?: boolean, 	tabId?: string, ): Promise<boolean>;`
 - **getcurrentrenderedareaimage**: `function getCurrentRenderedAreaImage(tabId?: string): Promise<Blob | undefined>;`
 - **getdocumentreadystate**: `function getDocumentReadyState(documentUuidOrTabId: string): Promise<EDMT_ProjectReadyState>;`
 - **getsplitscreenidbytabid**: `function getSplitScreenIdByTabId(tabId: string): Promise<string | undefined>;`
@@ -53,19 +57,23 @@ class DMT_EditorControl
 - **movedocumenttosplitscreen**: `function moveDocumentToSplitScreen(tabId: string, splitScreenId: string): Promise<boolean>;`
 - **opendocument**: `function openDocument(documentUuid: string, splitScreenId?: string): Promise<string | undefined>;`
 - **openlibrarydocument**: `function openLibraryDocument( 	libraryUuid: string, 	libraryType: ELIB_LibraryType.SYMBOL | ELIB_LibraryType.FOOTPRINT, 	uuid: string, 	splitScreenId?: string, ): Promise<string | undefined>;`
+- **openpcb2dpreview**: `function openPcb2DPreview(tabId?: string, splitScreenId?: string): Promise<string | undefined>;`
+- **openpcb3dpreview**: `function openPcb3DPreview(tabId?: string, splitScreenId?: string): Promise<string | undefined>;`
 - **removeindicatormarkers**: `function removeIndicatorMarkers(tabId?: string): Promise<boolean>;`
 - **tilealldocumenttosplitscreen**: `function tileAllDocumentToSplitScreen(): Promise<boolean>;`
 - **waitfordocumentready**: `function waitForDocumentReady(documentUuidOrTabId: string, timeoutMs?: number): Promise<boolean>;`
-- **zoomto**: `function zoomTo( 	x?: number, 	y?: number, 	scaleRatio?: number, 	tabId?: string, ): Promise<{ left: number; right: number; top: number; bottom: number } | false>;`
-- **zoomtoallprimitives**: `function zoomToAllPrimitives( 	tabId?: string, ): Promise<{ left: number; right: number; top: number; bottom: number } | false>;`
+- **zoomto**: `function zoomTo( 	x?: number, 	y?: number, 	scaleRatio?: number, 	tabId?: string, ): Promise<IDMT_ViewportBounds | false>;`
+- **zoomtoallprimitives**: `function zoomToAllPrimitives(tabId?: string): Promise<IDMT_ViewportBounds | false>;`
 - **zoomtoregion**: `function zoomToRegion( 	left: number, 	right: number, 	top: number, 	bottom: number, 	tabId?: string, ): Promise<boolean>;`
-- **zoomtoselectedprimitives**: `function zoomToSelectedPrimitives( 	tabId?: string, ): Promise<{ left: number; right: number; top: number; bottom: number } | false>;`
+- **zoomtoselectedprimitives**: `function zoomToSelectedPrimitives(tabId?: string): Promise<IDMT_ViewportBounds | false>;`
 
 ---
 
 ## DMT_Event
 
 Document tree / event class
+
+> Register an event callback
 
 ```typescript
 class DMT_Event
@@ -80,6 +88,8 @@ class DMT_Event
 ## DMT_Folder
 
 Document tree / Folder class
+
+> 本类接口仅在 \*\*在线模式\*\* 下可用，客户端半离线 / 全离线环境下调用将失败 工程树异步刷新；写操作或读取列表后得到旧数据时，先调用 [waitForReady](classes/DMT_Project.md) 等待后重试
 
 ```typescript
 class DMT_Folder
@@ -99,6 +109,8 @@ class DMT_Folder
 
 Document tree / Panel management class
 
+> Operations related to panel management in the currently open project 工程树异步刷新；写操作或读取列表后得到旧数据时，先调用 [waitForReady](classes/DMT_Project.md) 等待后重试
+
 ```typescript
 class DMT_Panel
 ```
@@ -116,6 +128,8 @@ class DMT_Panel
 ## DMT_Pcb
 
 Document tree / PCB management class
+
+> Operations related to PCB management in the currently open project 工程树异步刷新；写操作或读取列表后得到旧数据时，先调用 [waitForReady](classes/DMT_Project.md) 等待后重试
 
 ```typescript
 class DMT_Pcb
@@ -154,6 +168,8 @@ class DMT_Project
 
 Document tree / Schematic management class
 
+> Operations related to schematic management in the currently open project
+
 ```typescript
 class DMT_Schematic
 ```
@@ -173,7 +189,7 @@ class DMT_Schematic
 - **getschematicpageinfo**: `function getSchematicPageInfo( 	schematicPageUuid: string, ): Promise<IDMT_SchematicPageItem | undefined>;`
 - **modifyschematicname**: `function modifySchematicName(schematicUuid: string, schematicName: string): Promise<boolean>;`
 - **modifyschematicpagename**: `function modifySchematicPageName( 	schematicPageUuid: string, 	schematicPageName: string, ): Promise<boolean>;`
-- **modifyschematicpagetitleblock**: `function modifySchematicPageTitleBlock( 	showTitleBlock?: boolean, 	titleBlockData?: Record<string, { showTitle: boolean; showValue: boolean; value?: any }>, ): Promise<boolean>;`
+- **modifyschematicpagetitleblock**: `function modifySchematicPageTitleBlock( 	showTitleBlock?: boolean, 	titleBlockData?: Record<string, IDMT_SchematicPageTitleBlockItem>, ): Promise<boolean>;`
 - **reorderschematicpages**: `function reorderSchematicPages( 	schematicUuid: string, 	schematicPageItemsArray: Array<IDMT_SchematicPageItem>, ): Promise<boolean>;`
 
 ---
@@ -181,6 +197,8 @@ class DMT_Schematic
 ## DMT_SelectControl
 
 Document tree / selection control class
+
+> Query and control of the selection focus in the document tree
 
 ```typescript
 class DMT_SelectControl
@@ -194,6 +212,8 @@ class DMT_SelectControl
 
 文档树 / 源数据板子类
 
+> 按名称寻址操作工程源数据的板子，不依赖前端已打开对应工程； 板子是一对「原理图 + PCB」文档的组合，创建原理图时可通过 `boardName` 指定归属板 \*\*当前为占位实现\*\*：所有方法均返回 [NOT\_IMPLEMENTED](enums/ESCH_SourceErrorCode.md)； 方法 JSDoc 中列出的业务错误码是未来实现目标，当前不会返回 本类接口是强制异步落盘的：调用返回并不表示数据已落盘生效， 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据
+
 ```typescript
 class DMT_SourceBoard
 ```
@@ -204,6 +224,8 @@ class DMT_SourceBoard
 ## DMT_SourcePcb
 
 文档树 / 源数据 PCB 类
+
+> 按名称寻址操作工程源数据的 PCB，不依赖前端已打开的 PCB \*\*当前为占位实现\*\*：所有方法均返回 [NOT\_IMPLEMENTED](enums/ESCH_SourceErrorCode.md)； 方法 JSDoc 中列出的业务错误码是未来实现目标，当前不会返回 本类接口是强制异步落盘的：调用返回并不表示数据已落盘生效， 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据
 
 ```typescript
 class DMT_SourcePcb
@@ -216,6 +238,8 @@ class DMT_SourcePcb
 
 文档树 / 源数据工程类
 
+> 按数据标识直接操作工程源数据，虚拟打开工程后即可针对其下具体文档进行操作，不依赖前端是否已打开该工程 \*\*当前为占位实现\*\*：所有方法均返回 [NOT\_IMPLEMENTED](enums/ESCH_SourceErrorCode.md)； 方法 JSDoc 中列出的业务错误码是未来实现目标，当前不会返回 本类接口是强制异步落盘的：调用返回并不表示数据已落盘生效， 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据
+
 ```typescript
 class DMT_SourceProject
 ```
@@ -227,6 +251,8 @@ class DMT_SourceProject
 
 文档树 / 源数据原理图类
 
+> 按名称寻址操作工程源数据的原理图与图页属性，不依赖当前打开的图页 \*\*当前为占位实现\*\*：所有方法均返回 [NOT\_IMPLEMENTED](enums/ESCH_SourceErrorCode.md)； 方法 JSDoc 中列出的业务错误码是未来实现目标，当前不会返回 本类接口是强制异步落盘的：调用返回并不表示数据已落盘生效， 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据
+
 ```typescript
 class DMT_SourceSchematic
 ```
@@ -237,6 +263,8 @@ class DMT_SourceSchematic
 ## DMT_Team
 
 Document tree / Team class
+
+> 本类接口仅在 \*\*在线模式\*\* 下可用，客户端半离线 / 全离线环境下调用将失败
 
 ```typescript
 class DMT_Team
@@ -252,12 +280,15 @@ class DMT_Team
 
 Document tree / Workspace class
 
+> 本类接口仅在 \*\*在线模式\*\* 下可用，客户端半离线 / 全离线环境下调用将失败
+
 ```typescript
 class DMT_Workspace
 ```
 
 - **getallworkspacesinfo**: `function getAllWorkspacesInfo(): Promise<Array<IDMT_WorkspaceItem>>;`
 - **getcurrentworkspaceinfo**: `function getCurrentWorkspaceInfo(): Promise<IDMT_WorkspaceItem | undefined>;`
+- **getworkspacetree**: `function getWorkspaceTree(workspaceUuid?: string): Promise<IDMT_WorkspaceTreeItem | undefined>;`
 - **toggletoworkspace**: `function toggleToWorkspace(workspaceUuid?: string): Promise<boolean>;`
 
 ---
@@ -295,6 +326,7 @@ eda: EDA;
 - **lib_selectcontrol**: `function lib_SelectControl: LIB_SelectControl;`
 - **lib_simulationmodel**: `function lib_SimulationModel: LIB_SimulationModel;`
 - **lib_symbol**: `function lib_Symbol: LIB_Symbol;`
+- **pcb_3dpreview**: `function pcb_3DPreview: PCB_3DPreview;`
 - **pcb_document**: `function pcb_Document: PCB_Document;`
 - **pcb_drc**: `function pcb_Drc: PCB_Drc;`
 - **pcb_event**: `function pcb_Event: PCB_Event;`
@@ -322,6 +354,7 @@ eda: EDA;
 - **pcb_raytracerengine**: `function pcb_RayTracerEngine: PCB_RayTracerEngine;`
 - **pcb_rightclickmenu**: `function pcb_RightClickMenu: PCB_RightClickMenu;`
 - **pcb_selectcontrol**: `function pcb_SelectControl: PCB_SelectControl;`
+- **pcb_sourceprimitivecomponent**: `function pcb_SourcePrimitiveComponent: PCB_SourcePrimitiveComponent;`
 - **pcb_tool**: `function pcb_Tool: PCB_Tool;`
 - **pnl_combination**: `function pnl_Combination: PNL_Combination;`
 - **pnl_document**: `function pnl_Document: PNL_Document;`
@@ -415,12 +448,14 @@ eda: EDA;
 
 Complex polygon
 
+> developer.mozilla.org/zh-CN/docs/Web/SVG/Attribute/fill-rule \| fill-rule} to combine them to achieve Boolean operations on polygons.
+
 ```typescript
 class IPCB_ComplexPolygon
 ```
 
 - **addsource**: `function addSource( 	complexPolygon: 		| TPCB_PolygonSourceArray 		| Array<TPCB_PolygonSourceArray> 		| IPCB_Polygon 		| Array<IPCB_Polygon>, ): IPCB_ComplexPolygon;`
-- **getcenter**: `function getCenter(): Promise<{ x: number; y: number }>;`
+- **getcenter**: `function getCenter(): Promise<ISYS_MathPoint>;`
 - **getsource**: `function getSource(): TPCB_PolygonSourceArray | Array<TPCB_PolygonSourceArray>;`
 - **getsourcestrictcomplex**: `function getSourceStrictComplex(): Array<TPCB_PolygonSourceArray>;`
 - **topolygon**: `function toPolygon(): Array<IPCB_Polygon>;`
@@ -436,7 +471,7 @@ class IPCB_Polygon
 ```
 
 - **discretize**: `function discretize(options?: IPCB_DiscretizeOptions): Promise<Array<IPCB_DiscretizedPoint> | null>;`
-- **getcenter**: `function getCenter(): Promise<{ x: number; y: number }>;`
+- **getcenter**: `function getCenter(): Promise<ISYS_MathPoint>;`
 - **getsource**: `function getSource(): TPCB_PolygonSourceArray;`
 
 ---
@@ -444,6 +479,8 @@ class IPCB_Polygon
 ## IPCB_PrimitiveArc
 
 Arc line primitive
+
+> Both lines and arc lines are wires, corresponding to the line traces and arc traces on the canvas
 
 ```typescript
 class IPCB_PrimitiveArc implements IPCB_Primitive
@@ -545,16 +582,16 @@ class IPCB_PrimitiveComponent implements IPCB_Primitive
 - **done**: `function done(): Promise<IPCB_PrimitiveComponent>;`
 - **getallpins**: `function getAllPins(): Promise<Array<IPCB_PrimitiveComponentPad>>;`
 - **getstate_addintobom**: `function getState_AddIntoBom(): boolean;`
-- **getstate_component**: `function getState_Component(): { libraryUuid: string; uuid: string; name?: string } | undefined;`
+- **getstate_component**: `function getState_Component(): IPCB_PrimitiveComponentLibraryItemInfo | undefined;`
 - **getstate_designator**: `function getState_Designator(): string | undefined;`
-- **getstate_footprint**: `function getState_Footprint(): { libraryUuid: string; uuid: string; name?: string } | undefined;`
+- **getstate_footprint**: `function getState_Footprint(): IPCB_PrimitiveComponentLibraryItemInfo | undefined;`
 - **getstate_layer**: `function getState_Layer(): TPCB_LayersOfComponent;`
 - **getstate_manufacturer**: `function getState_Manufacturer(): string | undefined;`
 - **getstate_manufacturerid**: `function getState_ManufacturerId(): string | undefined;`
-- **getstate_model3d**: `function getState_Model3D(): { libraryUuid: string; uuid: string; name?: string } | undefined;`
+- **getstate_model3d**: `function getState_Model3D(): IPCB_PrimitiveComponentLibraryItemInfo | undefined;`
 - **getstate_name**: `function getState_Name(): string | undefined;`
 - **getstate_otherproperty**: `function getState_OtherProperty(): Record<string, string | number | boolean> | undefined;`
-- **getstate_pads**: `function getState_Pads(): 	Array<{ primitiveId: string; net: string; padNumber: string }> | undefined;`
+- **getstate_pads**: `function getState_Pads(): Array<IPCB_PrimitiveComponentPadInfo> | undefined;`
 - **getstate_primitiveid**: `function getState_PrimitiveId(): string;`
 - **getstate_primitivelock**: `function getState_PrimitiveLock(): boolean;`
 - **getstate_primitivetype**: `function getState_PrimitiveType(): EPCB_PrimitiveType;`
@@ -589,6 +626,8 @@ class IPCB_PrimitiveComponent implements IPCB_Primitive
 ## IPCB_PrimitiveComponentPad
 
 Device pad primitive
+
+> A device pad primitive is a special primitive. It refers to the pad associated with a footprint on the PCB canvas You can only obtain a device pad primitive through [the getAllPinsByPrimitiveId method of the device class](classes/PCB_PrimitiveComponent.md) or [the getAllPads method of the device primitive](classes/IPCB_PrimitiveComponent.md)
 
 ```typescript
 class IPCB_PrimitiveComponentPad extends IPCB_PrimitivePad
@@ -707,6 +746,8 @@ class IPCB_PrimitiveImage implements IPCB_Primitive
 ## IPCB_PrimitiveLine
 
 Line primitive
+
+> Both lines and arc lines are wires, corresponding to the line traces and arc traces on the canvas
 
 ```typescript
 class IPCB_PrimitiveLine implements IPCB_Primitive
@@ -1062,6 +1103,8 @@ class IPCB_PrimitiveVia implements IPCB_Primitive
 
 圆弧图元
 
+> 圆弧图元对象，通过操作类创建或查询获得
+
 ```typescript
 class IPNL_PrimitiveArc implements IPNL_Primitive
 ```
@@ -1079,6 +1122,7 @@ class IPNL_PrimitiveArc implements IPNL_Primitive
 - **getstate_primitivetype**: `function getState_PrimitiveType(): EPNL_PrimitiveType;`
 - **getstate_radiusx**: `function getState_RadiusX(): number;`
 - **getstate_radiusy**: `function getState_RadiusY(): number;`
+- **getstate_rotation**: `function getState_Rotation(): number | undefined;`
 - **getstate_startx**: `function getState_StartX(): number;`
 - **getstate_starty**: `function getState_StartY(): number;`
 - **getstate_strokecolor**: `function getState_StrokeColor(): string | undefined;`
@@ -1096,6 +1140,7 @@ class IPNL_PrimitiveArc implements IPNL_Primitive
 - **setstate_primitivelock**: `function setState_PrimitiveLock(primitiveLock: boolean): IPNL_PrimitiveArc;`
 - **setstate_radiusx**: `function setState_RadiusX(radiusX: number): IPNL_PrimitiveArc;`
 - **setstate_radiusy**: `function setState_RadiusY(radiusY: number): IPNL_PrimitiveArc;`
+- **setstate_rotation**: `function setState_Rotation(rotation?: number): IPNL_PrimitiveArc;`
 - **setstate_startx**: `function setState_StartX(startX: number): IPNL_PrimitiveArc;`
 - **setstate_starty**: `function setState_StartY(startY: number): IPNL_PrimitiveArc;`
 - **setstate_strokecolor**: `function setState_StrokeColor(strokeColor?: string): IPNL_PrimitiveArc;`
@@ -1109,6 +1154,8 @@ class IPNL_PrimitiveArc implements IPNL_Primitive
 ## IPNL_PrimitiveAuxiliaryLine
 
 辅助线图元
+
+> 辅助线图元对象，通过操作类创建或查询获得
 
 ```typescript
 class IPNL_PrimitiveAuxiliaryLine implements IPNL_Primitive
@@ -1142,6 +1189,8 @@ class IPNL_PrimitiveAuxiliaryLine implements IPNL_Primitive
 
 辅助点图元
 
+> 辅助点图元对象，通过操作类创建或查询获得
+
 ```typescript
 class IPNL_PrimitiveAuxiliaryPoint implements IPNL_Primitive
 ```
@@ -1170,6 +1219,8 @@ class IPNL_PrimitiveAuxiliaryPoint implements IPNL_Primitive
 
 尺寸标注图元
 
+> 尺寸标注图元对象，通过操作类创建或查询获得
+
 ```typescript
 class IPNL_PrimitiveDimension implements IPNL_Primitive
 ```
@@ -1195,6 +1246,8 @@ class IPNL_PrimitiveDimension implements IPNL_Primitive
 ## IPNL_PrimitiveEllipse
 
 椭圆图元
+
+> 椭圆图元对象，通过操作类创建或查询获得
 
 ```typescript
 class IPNL_PrimitiveEllipse implements IPNL_Primitive
@@ -1234,28 +1287,30 @@ class IPNL_PrimitiveEllipse implements IPNL_Primitive
 
 图片图元
 
+> 图片图元对象，通过操作类创建或查询获得；图片来源（`File` / `Blob` 对象或内容字符串）经 [getState\_Source](classes/IPNL_PrimitiveImage.md) 读取；经内核返回数据刷新后恒为内容字符串
+
 ```typescript
 class IPNL_PrimitiveImage implements IPNL_Primitive
 ```
 
 - **done**: `function done(): Promise<IPNL_PrimitiveImage>;`
 - **getstate_height**: `function getState_Height(): number;`
-- **getstate_imagefile**: `function getState_ImageFile(): File | undefined;`
 - **getstate_layer**: `function getState_Layer(): EPNL_LayerId | undefined;`
 - **getstate_primitiveid**: `function getState_PrimitiveId(): string;`
 - **getstate_primitivelock**: `function getState_PrimitiveLock(): boolean;`
 - **getstate_primitivetype**: `function getState_PrimitiveType(): EPNL_PrimitiveType;`
 - **getstate_rotation**: `function getState_Rotation(): number | undefined;`
+- **getstate_source**: `function getState_Source(): File | Blob | string | undefined;`
 - **getstate_width**: `function getState_Width(): number;`
 - **getstate_x**: `function getState_X(): number;`
 - **getstate_y**: `function getState_Y(): number;`
 - **isasync**: `function isAsync(): boolean;`
 - **reset**: `function reset(): Promise<IPNL_PrimitiveImage>;`
 - **setstate_height**: `function setState_Height(height: number): IPNL_PrimitiveImage;`
-- **setstate_imagefile**: `function setState_ImageFile(imageFile?: File): IPNL_PrimitiveImage;`
 - **setstate_layer**: `function setState_Layer(layer?: EPNL_LayerId): IPNL_PrimitiveImage;`
 - **setstate_primitivelock**: `function setState_PrimitiveLock(primitiveLock: boolean): IPNL_PrimitiveImage;`
 - **setstate_rotation**: `function setState_Rotation(rotation?: number): IPNL_PrimitiveImage;`
+- **setstate_source**: `function setState_Source(source?: File | Blob | string): IPNL_PrimitiveImage;`
 - **setstate_width**: `function setState_Width(width: number): IPNL_PrimitiveImage;`
 - **setstate_x**: `function setState_X(x: number): IPNL_PrimitiveImage;`
 - **setstate_y**: `function setState_Y(y: number): IPNL_PrimitiveImage;`
@@ -1267,6 +1322,8 @@ class IPNL_PrimitiveImage implements IPNL_Primitive
 ## IPNL_PrimitivePath
 
 复合路径图元
+
+> 复合路径图元对象，通过操作类创建或查询获得；数据来源可能是点集或 SVG 路径字符串，二者同一时间只会使用其中一种。闭合状态随表示形式走：点集形式看 `close`，SVG 路径字符串形式看 `d` 里的 `Z` 指令
 
 ```typescript
 class IPNL_PrimitivePath implements IPNL_Primitive
@@ -1303,6 +1360,8 @@ class IPNL_PrimitivePath implements IPNL_Primitive
 ## IPNL_PrimitiveRectangle
 
 矩形图元
+
+> 矩形图元对象，通过操作类创建或查询获得
 
 ```typescript
 class IPNL_PrimitiveRectangle implements IPNL_Primitive
@@ -1345,6 +1404,8 @@ class IPNL_PrimitiveRectangle implements IPNL_Primitive
 ## IPNL_PrimitiveText
 
 文本图元
+
+> 文本图元对象，通过操作类创建或查询获得
 
 ```typescript
 class IPNL_PrimitiveText implements IPNL_Primitive
@@ -1479,6 +1540,8 @@ class ISCH_PrimitiveAttribute implements ISCH_Primitive
 
 Bus primitive
 
+> Unresolved issues: The `ISCH_PrimitiveWire.net` global net name property involves multi-sheet refresh, so the currently obtained value may be \*\*incorrect\*\*. When you try to set multiple names for a wire or bus (by placing multiple net labels), the obtained `net` property may not be the latest. You need to wait for the canvas event to asynchronously refresh the global nets before reading it again.
+
 ```typescript
 class ISCH_PrimitiveBus implements ISCH_Primitive
 ```
@@ -1511,8 +1574,8 @@ class ISCH_PrimitiveCbbSymbolComponent extends ISCH_PrimitiveComponent
 ```
 
 - **done**: `function done(): Promise<ISCH_PrimitiveCbbSymbolComponent>;`
-- **getstate_cbb**: `function getState_Cbb(): { libraryUuid: string; uuid: string };`
-- **getstate_cbbsymbol**: `function getState_CbbSymbol(): { 	libraryUuid: string; 	cbbUuid: string; 	uuid?: string; 	name?: string; };`
+- **getstate_cbb**: `function getState_Cbb(): ISCH_CbbInfo;`
+- **getstate_cbbsymbol**: `function getState_CbbSymbol(): ISCH_CbbSymbolInfo;`
 - **reset**: `function reset(): Promise<ISCH_PrimitiveCbbSymbolComponent>;`
 
 ---
@@ -1565,10 +1628,10 @@ class ISCH_PrimitiveComponent implements ISCH_Primitive
 - **getallpins**: `function getAllPins(): Promise<Array<ISCH_PrimitiveComponentPin> | undefined>;`
 - **getstate_addintobom**: `function getState_AddIntoBom(): boolean | undefined;`
 - **getstate_addintopcb**: `function getState_AddIntoPcb(): boolean | undefined;`
-- **getstate_component**: `function getState_Component(): { libraryUuid: string; uuid: string; name?: string } | undefined;`
+- **getstate_component**: `function getState_Component(): ISCH_LibraryObjectInfo | undefined;`
 - **getstate_componenttype**: `function getState_ComponentType(): ESCH_PrimitiveComponentType;`
 - **getstate_designator**: `function getState_Designator(): string | undefined;`
-- **getstate_footprint**: `function getState_Footprint(): { libraryUuid: string; uuid: string; name?: string } | undefined;`
+- **getstate_footprint**: `function getState_Footprint(): ISCH_LibraryObjectInfo | undefined;`
 - **getstate_manufacturer**: `function getState_Manufacturer(): string | undefined;`
 - **getstate_manufacturerid**: `function getState_ManufacturerId(): string | undefined;`
 - **getstate_mirror**: `function getState_Mirror(): boolean;`
@@ -1581,7 +1644,7 @@ class ISCH_PrimitiveComponent implements ISCH_Primitive
 - **getstate_subpartname**: `function getState_SubPartName(): string | undefined;`
 - **getstate_supplier**: `function getState_Supplier(): string | undefined;`
 - **getstate_supplierid**: `function getState_SupplierId(): string | undefined;`
-- **getstate_symbol**: `function getState_Symbol(): { libraryUuid: string; uuid: string; name?: string } | undefined;`
+- **getstate_symbol**: `function getState_Symbol(): ISCH_LibraryObjectInfo | undefined;`
 - **getstate_uniqueid**: `function getState_UniqueId(): string | undefined;`
 - **getstate_x**: `function getState_X(): number;`
 - **getstate_y**: `function getState_Y(): number;`
@@ -1617,6 +1680,8 @@ class ISCH_PrimitiveComponent implements ISCH_Primitive
 ## ISCH_PrimitiveComponentPin
 
 Device pin primitive
+
+> A device pin primitive is a special primitive. It refers to the pin associated with a symbol on the schematic canvas For a device pin primitive, only the `pinNumber` and `noConnected` properties can be changed; all other properties are read-only. And you can only obtain a device pin primitive through [the getAllPinsByPrimitiveId method of the device class](classes/SCH_PrimitiveComponent.md) or [the getAllPins method of the device primitive](classes/ISCH_PrimitiveComponent.md)
 
 ```typescript
 class ISCH_PrimitiveComponentPin extends ISCH_PrimitivePin
@@ -1714,6 +1779,8 @@ class ISCH_PrimitiveObject implements ISCH_Primitive
 ## ISCH_PrimitivePin
 
 Pin primitive
+
+> Pin primitives are only available in the symbol editor. In a schematic sheet, the pin associated with a symbol is called [a device pin primitive](classes/ISCH_PrimitiveComponentPin.md)
 
 ```typescript
 class ISCH_PrimitivePin implements ISCH_Primitive
@@ -1879,6 +1946,8 @@ class ISCH_PrimitiveText implements ISCH_Primitive
 
 Wire primitive
 
+> Unresolved issues: The `ISCH_PrimitiveWire.net` global net name property involves multi-sheet refresh, so the currently obtained value may be \*\*incorrect\*\*. When you try to set multiple names for a wire or bus (by placing multiple net labels), the obtained `net` property may not be the latest. You need to wait for the canvas event to asynchronously refresh the global nets before reading it again.
+
 ```typescript
 class ISCH_PrimitiveWire implements ISCH_Primitive
 ```
@@ -1950,10 +2019,10 @@ class LIB_Classification
 - **createsecondary**: `function createSecondary( 	libraryUuid: string, 	libraryType: ELIB_LibraryType, 	primaryClassificationUuid: string, 	secondaryClassificationName: string, ): Promise<ILIB_ClassificationIndex | undefined>;`
 - **deletebyindex**: `function deleteByIndex(classificationIndex: ILIB_ClassificationIndex): Promise<boolean>;`
 - **deletebyuuid**: `function deleteByUuid(libraryUuid: string, classificationUuid: string): Promise<boolean>;`
-- **getallclassificationtree**: `function getAllClassificationTree( 	libraryUuid: string, 	libraryType: ELIB_LibraryType, ): Promise< 	Array<{ 		name: string; 		uuid: string; 		children?: Array<{ name: string; uuid: string }> | undefined; 	}> >;`
+- **getallclassificationtree**: `function getAllClassificationTree( 	libraryUuid: string, 	libraryType: ELIB_LibraryType, ): Promise<Array<ILIB_ClassificationTreeNode>>;`
 - **getindexbyname**: `function getIndexByName( 	libraryUuid: string, 	libraryType: ELIB_LibraryType, 	primaryClassificationName: string, 	secondaryClassificationName?: string, ): Promise<ILIB_ClassificationIndex | undefined>;`
-- **getnamebyindex**: `function getNameByIndex( 	classificationIndex: ILIB_ClassificationIndex, ): Promise< 	| { primaryClassificationName: string; secondaryClassificationName?: string | undefined } 	| undefined >;`
-- **getnamebyuuid**: `function getNameByUuid( 	libraryUuid: string, 	libraryType: ELIB_LibraryType, 	primaryClassificationUuid: string, 	secondaryClassificationUuid?: string, ): Promise< 	| { primaryClassificationName: string; secondaryClassificationName?: string | undefined } 	| undefined >;`
+- **getnamebyindex**: `function getNameByIndex( 	classificationIndex: ILIB_ClassificationIndex, ): Promise<ILIB_ClassificationNameInfo | undefined>;`
+- **getnamebyuuid**: `function getNameByUuid( 	libraryUuid: string, 	libraryType: ELIB_LibraryType, 	primaryClassificationUuid: string, 	secondaryClassificationUuid?: string, ): Promise<ILIB_ClassificationNameInfo | undefined>;`
 
 ---
 
@@ -1965,13 +2034,14 @@ Comprehensive library / device class
 class LIB_Device
 ```
 
+- **batchsearchdevices**: `function batchSearchDevices( 	options: ILIB_DeviceBatchSearchOptions, ): Promise<Array<ILIB_DeviceBatchSearchGroup>>;`
 - **copy**: `function copy( 	deviceUuid: string, 	libraryUuid: string, 	targetLibraryUuid: string, 	targetClassification?: ILIB_ClassificationIndex | Array<string>, 	newDeviceName?: string, ): Promise<string | undefined>;`
-- **create**: *(签名过长，请查看详细文档)*
+- **create**: `function create( 	libraryUuid: string, 	deviceName: string, 	classification?: ILIB_ClassificationIndex | Array<string>, 	association?: ILIB_DeviceAssociation, 	description?: string, 	property?: ILIB_DeviceExtendPropertyItem, ): Promise<string | undefined>;`
 - **delete**: `function delete(deviceUuid: string, libraryUuid: string): Promise<boolean | undefined>;`
 - **get**: `function get(deviceUuid: string, libraryUuid?: string): Promise<ILIB_DeviceItem | undefined>;`
 - **getbylcscids**: `function getByLcscIds<T extends boolean>( 	lcscIds: string, 	libraryUuid?: string, 	allowMultiMatch?: T, ): Promise<T extends true ? Array<ILIB_DeviceSearchItem> : ILIB_DeviceSearchItem | undefined>;`
 - **getbylcscids_1**: `function getByLcscIds( 	lcscIds: Array<string>, 	libraryUuid?: string, 	allowMultiMatch?: boolean, ): Promise<Array<ILIB_DeviceSearchItem>>;`
-- **modify**: *(签名过长，请查看详细文档)*
+- **modify**: `function modify( 	deviceUuid: string, 	libraryUuid: string, 	deviceName?: string, 	classification?: ILIB_ClassificationIndex | Array<string> | null, 	association?: ILIB_DeviceModifyAssociation, 	description?: string | null, 	property?: ILIB_DeviceModifyProperty, ): Promise<boolean>;`
 - **search**: `function search( 	key: string, 	libraryUuid?: string, 	classification?: ILIB_ClassificationIndex | Array<string>, 	symbolType?: ELIB_SymbolType, 	itemsOfPage?: number, 	page?: number, ): Promise<Array<ILIB_DeviceSearchItem>>;`
 - **searchbyproperties**: `function searchByProperties( 	properties: ILIB_DevicePropertiesForSearch, 	libraryUuid?: string, 	classification?: Array<string>, 	symbolType?: ELIB_SymbolType, 	itemsOfPage?: number, 	page?: number, ): Promise<Array<ILIB_DeviceSearchItem>>;`
 
@@ -1986,13 +2056,14 @@ class LIB_Footprint
 ```
 
 - **copy**: `function copy( 	footprintUuid: string, 	libraryUuid: string, 	targetLibraryUuid: string, 	targetClassification?: ILIB_ClassificationIndex | Array<string>, 	newFootprintName?: string, ): Promise<string | undefined>;`
-- **create**: `function create( 	libraryUuid: string, 	footprintName: string, 	classification?: ILIB_ClassificationIndex | Array<string>, 	description?: string, 	otherProperty?: Record<string, boolean | number | string | undefined>, 	model3D?: { name: string; uuid: string; libraryUuid: string }, ): Promise<string | undefined>;`
+- **create**: `function create( 	libraryUuid: string, 	footprintName: string, 	classification?: ILIB_ClassificationIndex | Array<string>, 	description?: string, 	otherProperty?: Record<string, boolean | number | string | undefined>, 	model3D?: ILIB_FootprintModel3D, ): Promise<string | undefined>;`
 - **delete**: `function delete(footprintUuid: string, libraryUuid: string): Promise<boolean | undefined>;`
+- **generatefootprintbywizard**: `function generateFootprintByWizard(params: TLIB_FootprintWizardParams): Promise<boolean>;`
 - **get**: `function get(footprintUuid: string, libraryUuid?: string): Promise<ILIB_FootprintItem | undefined>;`
 - **getdocumentsource**: `function getDocumentSource( 	footprintUuid: string, 	libraryUuid?: string, ): Promise<string | undefined>;`
 - **getgeometry**: `function getGeometry( 	footprintUuid: string, 	libraryUuid: string, ): Promise<ILIB_FootprintGeometry | undefined>;`
-- **getrenderimage**: `function getRenderImage(source: { 	footprintUuid: string; 	libraryUuid: string; }): Promise<Blob | undefined>;`
-- **modify**: `function modify( 	footprintUuid: string, 	libraryUuid: string, 	footprintName?: string, 	classification?: ILIB_ClassificationIndex | Array<string> | null, 	description?: string | null, 	otherProperty?: Record<string, boolean | number | string | undefined | null>, 	model3D?: { name: string; uuid: string; libraryUuid: string }, ): Promise<boolean>;`
+- **getrenderimage**: `function getRenderImage(source: ILIB_FootprintRenderImageSource): Promise<Blob | undefined>;`
+- **modify**: `function modify( 	footprintUuid: string, 	libraryUuid: string, 	footprintName?: string, 	classification?: ILIB_ClassificationIndex | Array<string> | null, 	description?: string | null, 	otherProperty?: Record<string, boolean | number | string | undefined | null>, 	model3D?: ILIB_FootprintModel3D, ): Promise<boolean>;`
 - **openineditor**: `function openInEditor( 	footprintUuid: string, 	libraryUuid: string, 	splitScreenId?: string, ): Promise<string | undefined>;`
 - **search**: `function search( 	key: string, 	libraryUuid?: string, 	classification?: ILIB_ClassificationIndex | Array<string>, 	itemsOfPage?: number, 	page?: number, ): Promise<Array<ILIB_FootprintSearchItem>>;`
 - **searchbyproperties**: `function searchByProperties( 	properties: ILIB_FootprintPropertiesForSearch, 	libraryUuid?: string, ): Promise<Array<ILIB_FootprintSearchItem>>;`
@@ -2004,16 +2075,19 @@ class LIB_Footprint
 
 Comprehensive library / library list class
 
+> All APIs here are based on the current workspace environment of the editor. To switch to another workspace, use the [DMT\_Workspace.toggleToWorkspace()](classes/DMT_Workspace.md) API
+
 ```typescript
 class LIB_LibrariesList
 ```
 
 - **getalllibrarieslist**: `function getAllLibrariesList(): Promise<Array<ILIB_LibraryInfo>>;`
 - **getfavoritelibraryuuid**: `function getFavoriteLibraryUuid(): Promise<string | undefined>;`
+- **getlibrariesreadystate**: `function getLibrariesReadyState(): Promise<ELIB_LibrariesReadyState>;`
 - **getpersonallibraryuuid**: `function getPersonalLibraryUuid(): Promise<string | undefined>;`
 - **getprojectlibraryuuid**: `function getProjectLibraryUuid(): Promise<string | undefined>;`
 - **getsystemlibraryuuid**: `function getSystemLibraryUuid(): Promise<string | undefined>;`
-- **registerextendlibrary**: `function registerExtendLibrary( 	title: string, 	libraryFunctions: { 		device?: ILIB_ExtendLibraryDeviceFunctions; 		symbol?: ILIB_ExtendLibrarySymbolFunctions; 		footprint?: ILIB_ExtendLibraryFootprintFunctions; 		cbb?: ILIB_ExtendLibraryCbbFunctions; 		model3d?: ILIB_ExtendLibrary3DModelFunctions; 	}, 	props?: ILIB_RegisterExtendLibraryProps, ): Promise<string | undefined>;`
+- **registerextendlibrary**: `function registerExtendLibrary( 	title: string, 	libraryFunctions: ILIB_RegisterExtendLibraryFunctions, 	props?: ILIB_RegisterExtendLibraryProps, ): Promise<string | undefined>;`
 
 ---
 
@@ -2056,10 +2130,10 @@ class LIB_SimulationModel
 ```
 
 - **copy**: `function copy( 	simulationModelUuid: string, 	libraryUuid: string, 	targetLibraryUuid: string, 	targetClassification?: Array<string>, 	newSimulationModelName?: string, ): Promise<string | undefined>;`
-- **create**: `function create( 	libraryUuid: string, 	model: { modelType: 'Ngspice' } & ( 		| { modelFile: Blob; modelName?: string; modelCategory?: string; modelPin?: string } 		| { modelData: string; modelName?: string; modelCategory?: string; modelPin?: string } 	), 	classification?: Array<string>, 	description?: string, ): Promise<string | undefined>;`
+- **create**: `function create( 	libraryUuid: string, 	model: ILIB_SimulationModelFileProps | ILIB_SimulationModelDataProps, 	classification?: Array<string>, 	description?: string, ): Promise<string | undefined>;`
 - **delete**: `function delete(simulationModelUuid: string, libraryUuid: string): Promise<boolean | undefined>;`
 - **get**: `function get( 	simulationModelUuid: string, 	libraryUuid?: string, ): Promise<ILIB_SimulationModelItem | undefined>;`
-- **modify**: `function modify( 	simulationModelUuid: string, 	libraryUuid: string, 	modelProps?: { modelName?: string; modelCategory?: string; modelPin?: string }, 	classification?: Array<string> | null, 	description?: string | null, ): Promise<boolean>;`
+- **modify**: `function modify( 	simulationModelUuid: string, 	libraryUuid: string, 	modelProps?: ILIB_SimulationModelModifyProps, 	classification?: Array<string> | null, 	description?: string | null, ): Promise<boolean>;`
 - **search**: `function search( 	key: string, 	libraryUuid?: string, 	classification?: Array<string>, 	simulationModelType?: ELIB_SimulationModelType, 	itemsOfPage?: number, 	page?: number, ): Promise<Array<ILIB_SimulationModelSearchItem>>;`
 
 ---
@@ -2075,10 +2149,11 @@ class LIB_Symbol
 - **copy**: `function copy( 	symbolUuid: string, 	libraryUuid: string, 	targetLibraryUuid: string, 	targetClassification?: ILIB_ClassificationIndex | Array<string>, 	newSymbolName?: string, ): Promise<string | undefined>;`
 - **create**: `function create( 	libraryUuid: string, 	symbolName: string, 	classification?: ILIB_ClassificationIndex | Array<string>, 	symbolType?: ELIB_SymbolType, 	description?: string, 	otherProperty?: Record<string, boolean | number | string | undefined>, ): Promise<string | undefined>;`
 - **delete**: `function delete(symbolUuid: string, libraryUuid: string): Promise<boolean | undefined>;`
+- **generatesymbolbywizard**: `function generateSymbolByWizard(params: TLIB_SymbolWizardParams): Promise<boolean>;`
 - **get**: `function get(symbolUuid: string, libraryUuid?: string): Promise<ILIB_SymbolItem | undefined>;`
 - **getdocumentsource**: `function getDocumentSource(symbolUuid: string, libraryUuid?: string): Promise<string | undefined>;`
 - **getgeometry**: `function getGeometry( 	symbolUuid: string, 	libraryUuid: string, 	subPartName?: string, ): Promise<ILIB_SymbolGeometry | undefined>;`
-- **getrenderimage**: `function getRenderImage(source: { 	symbolUuid: string; 	libraryUuid: string; 	subPartName?: string; }): Promise<Blob | undefined>;`
+- **getrenderimage**: `function getRenderImage(source: ILIB_SymbolRenderImageSource): Promise<Blob | undefined>;`
 - **modify**: `function modify( 	symbolUuid: string, 	libraryUuid: string, 	symbolName?: string, 	classification?: ILIB_ClassificationIndex | Array<string> | null, 	description?: string | null, 	otherProperty?: Record<string, boolean | number | string | undefined | null>, ): Promise<boolean>;`
 - **openineditor**: `function openInEditor( 	symbolUuid: string, 	libraryUuid: string, 	splitScreenId?: string, ): Promise<string | undefined>;`
 - **search**: `function search( 	key: string, 	libraryUuid?: string, 	classification?: ILIB_ClassificationIndex | Array<string>, 	symbolType?: ELIB_SymbolType, 	itemsOfPage?: number, 	page?: number, ): Promise<Array<ILIB_SymbolSearchItem>>;`
@@ -2087,9 +2162,27 @@ class LIB_Symbol
 
 ---
 
+## PCB_3DPreview
+
+PCB 3D 预览管理类
+
+> 提供光栅化与光线追踪模式共用的引擎信息和相机控制接口
+
+```typescript
+class PCB_3DPreview
+```
+
+- **getcamera**: `function getCamera(): Promise<IPCB_3DPreviewCameraPose | null>;`
+- **getengineinfo**: `function getEngineInfo(): Promise<IPCB_3DPreviewEngineInfo>;`
+- **setcamera**: `function setCamera(config: IPCB_3DPreviewCameraPose): Promise<void>;`
+
+---
+
 ## PCB_Dfm
 
 PCB &amp; 封装 / 可制造性设计（DFM）类
+
+> DFM 仅在\*\*私有化构建\*\*可用，其它构建下无法执行 DFM 检查 可先调用 [PCB\_Dfm.getDfmAvailability()](classes/PCB_Dfm.md) 探测当前环境是否支持 DFM，再决定是否调用其余接口
 
 ```typescript
 class PCB_Dfm
@@ -2105,6 +2198,8 @@ class PCB_Dfm
 
 PCB &amp; footprint / document operation class
 
+> Operations performed on the design document as a whole
+
 ```typescript
 class PCB_Document
 ```
@@ -2115,13 +2210,13 @@ class PCB_Document
 - **cancelautojob**: `function cancelAutoJob(jobId: string): Promise<boolean>;`
 - **clearrouting**: `function clearRouting(type?: 'all' | 'net' | 'connection'): Promise<boolean>;`
 - **commitcommandgroup**: `function commitCommandGroup(groupId: string): Promise<boolean>;`
-- **convertcanvasorigintodataorigin**: `function convertCanvasOriginToDataOrigin(x: number, y: number): Promise<{ x: number; y: number }>;`
-- **convertdataorigintocanvasorigin**: `function convertDataOriginToCanvasOrigin(x: number, y: number): Promise<{ x: number; y: number }>;`
+- **convertcanvasorigintodataorigin**: `function convertCanvasOriginToDataOrigin(x: number, y: number): Promise<IPCB_Point>;`
+- **convertdataorigintocanvasorigin**: `function convertDataOriginToCanvasOrigin(x: number, y: number): Promise<IPCB_Point>;`
 - **fanout**: `function fanout(options: IPCB_FanoutOptions): Promise<IPCB_FanoutResult>;`
 - **getautojoblog**: `function getAutoJobLog(jobId: string): Promise<IPCB_AutoJobSnapshot>;`
 - **getautojobstatus**: `function getAutoJobStatus(jobId: string): Promise<ISYS_JobStatus | undefined>;`
 - **getcalculatingratlinestatus**: `function getCalculatingRatlineStatus(): Promise< 	EPCB_DocumentRatlineCalculatingActiveStatus | undefined >;`
-- **getcanvasorigin**: `function getCanvasOrigin(): Promise<{ offsetX: number; offsetY: number }>;`
+- **getcanvasorigin**: `function getCanvasOrigin(): Promise<IPCB_CanvasOriginOffset>;`
 - **getcanvasupdatecalculationstatus**: `function getCanvasUpdateCalculationStatus(): Promise< 	EPCB_DocumentCanvasUpdateCalculationActiveStatus | undefined >;`
 - **getcurrentfilterconfiguration**: `function getCurrentFilterConfiguration(): Promise<Record<string, any> | undefined>;`
 - **getprimitiveatpoint**: `function getPrimitiveAtPoint(x: number, y: number): Promise<IPCB_Primitive | undefined>;`
@@ -2152,6 +2247,8 @@ class PCB_Document
 ## PCB_Drc
 
 PCB &amp; footprint / design rule check (DRC) class
+
+> Check and set DRC rules
 
 ```typescript
 class PCB_Drc
@@ -2212,6 +2309,8 @@ class PCB_Drc
 
 PCB &amp; footprint / event class
 
+> Register an event callback
+
 ```typescript
 class PCB_Event
 ```
@@ -2233,14 +2332,16 @@ class PCB_Event
 
 PCB 图片工具类
 
+> ADD since EDA v5
+
 ```typescript
 class PCB_ImageTool
 ```
 
-- **processimage**: `function processImage( 	file: File, 	options?: { maxBytes?: number; acceptableBytes?: number }, ): Promise<{ 	file: File; 	dataURL: string; 	width: number; 	height: number; 	actualFormat: string; 	msg: string; }>;`
+- **processimage**: `function processImage( 	file: File, 	options?: IPCB_ImageToolProcessImageOptions, ): Promise<IPCB_ImageToolProcessImageResult>;`
 - **runinsertimagecommand**: `function runInsertImageCommand(): Promise<boolean>;`
-- **startplacetruecolorpicture**: `function startPlaceTrueColorPicture(options: { 	imageBlob: Blob; 	width: number; 	height: number; 	unit?: 'mm' | 'mil'; 	fileName: string; }): Promise<boolean>;`
-- **startplacevectorimage**: `function startPlaceVectorImage(options: { 	path: string; 	width: number; 	height: number; 	unit?: 'mm' | 'mil'; }): Promise<boolean>;`
+- **startplacetruecolorpicture**: `function startPlaceTrueColorPicture( 	options: IPCB_ImageToolStartPlaceTrueColorPictureOptions, ): Promise<boolean>;`
+- **startplacevectorimage**: `function startPlaceVectorImage( 	options: IPCB_ImageToolStartPlaceVectorImageOptions, ): Promise<boolean>;`
 
 ---
 
@@ -2263,7 +2364,7 @@ class PCB_Layer
 - **getphysicalstackingconfiguration**: `function getPhysicalStackingConfiguration( 	configurationName: string, 	physicalProps?: IPCB_SubstratePhysicalProperties, ): Promise<IPCB_PhysicalStackingConfiguration | undefined>;`
 - **getstackup**: `function getStackup(): Promise<IPCB_Stackup>;`
 - **locklayer**: `function lockLayer( 	layer?: TPCB_LayersInTheSelectable | Array<TPCB_LayersInTheSelectable>, ): Promise<boolean>;`
-- **modifylayer**: `function modifyLayer( 	layer: TPCB_LayersInTheSelectable, 	property: { 		name?: string; 		type?: TPCB_LayerTypesOfInnerLayer; 		color?: string; 		transparency?: number; 	}, ): Promise<boolean>;`
+- **modifylayer**: `function modifyLayer( 	layer: TPCB_LayersInTheSelectable, 	property: IPCB_LayerModifyOptions, ): Promise<boolean>;`
 - **overwritecurrentphysicalstackingconfiguration**: `function overwriteCurrentPhysicalStackingConfiguration( 	physicalStackingConfiguration: IPCB_PhysicalStackingConfiguration, ): Promise<boolean>;`
 - **removelayer**: `function removeLayer(layer: TPCB_LayersOfCustom): Promise<boolean>;`
 - **renamephysicalstackingconfiguration**: `function renamePhysicalStackingConfiguration( 	originalConfigurationName: string, 	configurationName: string, 	physicalProps?: IPCB_SubstratePhysicalProperties, ): Promise<boolean>;`
@@ -2285,6 +2386,8 @@ class PCB_Layer
 
 PCB &amp; footprint / manufacture data class
 
+> Get the manufacture data files of the current PCB and quick ordering
+
 ```typescript
 class PCB_ManufactureData
 ```
@@ -2292,28 +2395,37 @@ class PCB_ManufactureData
 - **deletebomtemplate**: `function deleteBomTemplate(template: string): Promise<boolean>;`
 - **get3dfile**: `function get3DFile( 	fileName?: string, 	fileType?: 'step' | 'obj', 	element?: Array<'Component Model' | 'Via' | 'Silkscreen' | 'Wire In Signal Layer'>, 	modelMode?: 'Outfit' | 'Parts', 	autoGenerateModels?: boolean, ): Promise<File | undefined>;`
 - **get3dshellfile**: `function get3DShellFile( 	fileName?: string, 	fileType?: 'stl' | 'step' | 'obj', ): Promise<File | undefined>;`
+- **get3dshellorderurl**: `function get3DShellOrderUrl(): Promise<string | undefined>;`
 - **getaltiumdesignerfile**: `function getAltiumDesignerFile(fileName?: string): Promise<File | undefined>;`
 - **getautolayoutjsonfile**: `function getAutoLayoutJsonFile(fileName?: string): Promise<File | undefined>;`
 - **getautoroutejsonfile**: `function getAutoRouteJsonFile(fileName?: string): Promise<File | undefined>;`
 - **getautoroutejsonfileforjrouter**: `function getAutoRouteJsonFileForJRouter(fileName?: string): Promise<File | undefined>;`
-- **getbomfile**: `function getBomFile( 	fileName?: string, 	fileType?: 'xlsx' | 'csv', 	template?: string, 	filterOptions?: Array<{ property: string; includeValue: boolean | string }>, 	statistics?: Array<string>, 	property?: Array<string>, 	columns?: Array<IPCB_BomPropertiesTableColumns>, ): Promise<File | undefined>;`
+- **getbomfile**: `function getBomFile( 	fileName?: string, 	fileType?: 'xlsx' | 'csv', 	template?: string, 	filterOptions?: Array<IPCB_ManufactureDataBomFilterOption>, 	statistics?: Array<string>, 	property?: Array<string>, 	columns?: Array<IPCB_BomPropertiesTableColumns>, ): Promise<File | undefined>;`
 - **getbomtemplatefile**: `function getBomTemplateFile(template: string): Promise<File | undefined>;`
 - **getbomtemplates**: `function getBomTemplates(): Promise<Array<string>>;`
+- **getcomponentsorderurl**: `function getComponentsOrderUrl(): Promise<string | undefined>;`
 - **getdsnfile**: `function getDsnFile(fileName?: string): Promise<File | undefined>;`
-- **getdxffile**: `function getDxfFile( 	fileName?: string, 	layers?: Array<{ layerId: EPCB_LayerId; mirror: boolean }>, 	objects?: Array<string>, ): Promise<File | undefined>;`
+- **getdxfconfigfile**: `function getDxfConfigFile(fileName?: string): Promise<File | undefined>;`
+- **getdxffile**: `function getDxfFile( 	fileName?: string, 	layers?: Array<IPCB_ManufactureDataLayerSelection>, 	objects?: Array<string>, ): Promise<File | undefined>;`
 - **getflyingprobetestfile**: `function getFlyingProbeTestFile(fileName?: string): Promise<File | undefined>;`
-- **getgerberfile**: *(签名过长，请查看详细文档)*
+- **getgerberfile**: *(signature too long, see the detailed docs)*
 - **getidxfile**: `function getIdxFile(fileName?: string): Promise<File | undefined>;`
 - **getipc2581cfile**: `function getIpc2581CFile( 	fileName?: string, 	fileType?: 'xml' | 'cvg' | '2581', 	unit?: ESYS_Unit.INCH | ESYS_Unit.MILLIMETER, 	oemNumber?: 'Device' | 'Manufacturer Part' | 'Supplier Part' | 'Comment', ): Promise<File | undefined>;`
 - **getipcd356afile**: `function getIpcD356AFile(fileName?: string): Promise<File | undefined>;`
+- **getlayoutorderurl**: `function getLayoutOrderUrl(): Promise<string | undefined>;`
 - **getmanufacturedata**: `function getManufactureData(): Promise<File | undefined>;`
 - **getnetlistfile**: `function getNetlistFile( 	fileName?: string, 	netlistType?: ESYS_NetlistType, ): Promise<File | undefined>;`
-- **getopendatabasedoubleplusfile**: `function getOpenDatabaseDoublePlusFile( 	fileName?: string, 	unit?: ESYS_Unit.INCH | ESYS_Unit.MILLIMETER, 	otherData?: { 		metallizedDrilledHoles?: boolean; 		nonMetallizedDrilledHoles?: boolean; 		drillTable?: boolean; 		flyingProbeTestFile?: boolean; 	}, 	layers?: Array<{ layerId: EPCB_LayerId; mirror: boolean }>, 	objects?: Array<{ objectName: string }>, ): Promise<File | undefined>;`
+- **getopendatabasedoubleplusfile**: `function getOpenDatabaseDoublePlusFile( 	fileName?: string, 	unit?: ESYS_Unit.INCH | ESYS_Unit.MILLIMETER, 	otherData?: IPCB_ManufactureDataOdbOtherData, 	layers?: Array<IPCB_ManufactureDataLayerSelection>, 	objects?: Array<IPCB_ManufactureDataObjectConfig>, ): Promise<File | undefined>;`
 - **getpadsfile**: `function getPadsFile(fileName?: string): Promise<File | undefined>;`
 - **getpcbinfofile**: `function getPcbInfoFile(fileName?: string): Promise<File | undefined>;`
-- **getpdffile**: *(签名过长，请查看详细文档)*
+- **getpcborderurl**: `function getPcbOrderUrl(): Promise<string | undefined>;`
+- **getpdfconfigfile**: `function getPdfConfigFile(fileName?: string): Promise<File | undefined>;`
+- **getpdffile**: `function getPdfFile( 	fileName?: string, 	outputMethod?: EPCB_PdfOutputMethod, 	contentConfig?: IPCB_ManufactureDataPdfContentConfig, 	watermark?: IPCB_ManufactureDataPdfWatermarkOptions, 	graphPageConfig?: Array<IPCB_ManufactureDataPdfGraphPageConfig>, ): Promise<File | undefined>;`
 - **getpickandplacefile**: `function getPickAndPlaceFile( 	fileName?: string, 	fileType?: 'xlsx' | 'csv', 	unit?: ESYS_Unit.MILLIMETER | ESYS_Unit.MIL, ): Promise<File | undefined>;`
+- **getsmtcomponentsorderurl**: `function getSmtComponentsOrderUrl(): Promise<string | undefined>;`
 - **gettestpointfile**: `function getTestPointFile(fileName?: string, fileType?: 'xlsx' | 'csv'): Promise<File | undefined>;`
+- **importdxfconfigfile**: `function importDxfConfigFile(configFile: File): Promise<File | undefined>;`
+- **importpdfconfigfile**: `function importPdfConfigFile(configFile: File): Promise<File | undefined>;`
 - **place3dshellorder**: `function place3DShellOrder(interactive?: boolean, ignoreWarning?: boolean): Promise<boolean>;`
 - **placecomponentsorder**: `function placeComponentsOrder(interactive?: boolean, ignoreWarning?: boolean): Promise<boolean>;`
 - **placepcborder**: `function placePcbOrder(interactive?: boolean, ignoreWarning?: boolean): Promise<boolean>;`
@@ -2339,7 +2451,7 @@ class PCB_MathPolygon
 - **discretize**: `function discretize( 	polygon: IPCB_Polygon | TPCB_PolygonSourceArray, 	options?: IPCB_DiscretizeOptions, ): Promise<Array<IPCB_DiscretizedPoint> | null>;`
 - **disposetrace**: `function disposeTrace(): Promise<void>;`
 - **splitpolygon**: `function splitPolygon(...complexPolygons: Array<IPCB_ComplexPolygon>): Array<IPCB_Polygon>;`
-- **traceimage**: `function traceImage(options: { 	imageBlob?: Blob; 	imageWidth?: number; 	imageHeight?: number; 	quality?: 'low' | 'high'; 	tolerance?: number; 	simplify?: number; 	smoothness?: number; 	despeckle?: number; 	whiteAsTransparent?: boolean; 	antiphase?: boolean; }): Promise< 	| { path: string; sourcePreviewUrl: string; previewUrl: string; width: number; height: number } 	| undefined >;`
+- **traceimage**: `function traceImage( 	options: IPCB_MathPolygonTraceImageOptions, ): Promise<IPCB_MathPolygonTraceImageResult | undefined>;`
 
 ---
 
@@ -2374,19 +2486,23 @@ class PCB_Net
 
 PCB &amp; footprint / primitive class
 
+> Unified operations on primitives
+
 ```typescript
 class PCB_Primitive
 ```
 
 - **findprimitives**: `function findPrimitives( 	options: IPCB_FindPrimitivesOptions, ): Promise<IPCB_PageResult<IPCB_PrimitiveSummary>>;`
 - **getprimitiveboardline**: `function getPrimitiveBoardLine( 	primitiveId: string, 	layers?: Array<EPCB_LayerId>, ): Promise<IPCB_ComplexPolygon | undefined>;`
-- **getprimitivesbbox**: `function getPrimitivesBBox( 	primitiveIds: Array<string | IPCB_Primitive>, ): Promise<{ minX: number; minY: number; maxX: number; maxY: number } | undefined>;`
+- **getprimitivesbbox**: `function getPrimitivesBBox( 	primitiveIds: Array<string | IPCB_Primitive>, ): Promise<IPCB_PrimitiveBBox | undefined>;`
 
 ---
 
 ## PCB_PrimitiveArc
 
 PCB &amp; footprint / arc line primitive class
+
+> Both lines and arc lines are wires, corresponding to the line traces and arc traces on the canvas
 
 ```typescript
 class PCB_PrimitiveArc implements IPCB_PrimitiveAPI
@@ -2398,7 +2514,7 @@ class PCB_PrimitiveArc implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveArc>>;`
 - **getall**: `function getAll( 	net?: string, 	layer?: TPCB_LayersOfLine, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitiveArc>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	net?: string, 	layer?: TPCB_LayersOfLine, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveArc, 	property: { 		net?: string; 		layer?: TPCB_LayersOfLine; 		startX?: number; 		startY?: number; 		endX?: number; 		endY?: number; 		arcAngle?: number; 		lineWidth?: number; 		interactiveMode?: EPCB_PrimitiveArcInteractiveMode; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitiveArc | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveArc, 	property: IPCB_PrimitiveArcModifyOptions, ): Promise<IPCB_PrimitiveArc | undefined>;`
 
 ---
 
@@ -2415,7 +2531,7 @@ class PCB_PrimitiveAttribute implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveAttribute>>;`
 - **getall**: `function getAll( 	parentPrimitiveId?: string, 	layer?: TPCB_LayersOfImage, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitiveAttribute>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	parentPrimitiveId?: string, 	layer?: TPCB_LayersOfImage, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveAttribute, 	property: { 		layer?: TPCB_LayersOfImage; 		x?: number; 		y?: number; 		key?: string; 		value?: string; 		keyVisible?: boolean; 		valueVisible?: boolean; 		fontFamily?: string; 		fontSize?: number; 		lineWidth?: number; 		alignMode?: EPCB_PrimitiveStringAlignMode; 		rotation?: number; 		reverse?: boolean; 		expansion?: number; 		mirror?: boolean; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitiveAttribute | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveAttribute, 	property: IPCB_PrimitiveAttributeModifyOptions, ): Promise<IPCB_PrimitiveAttribute | undefined>;`
 
 ---
 
@@ -2427,7 +2543,7 @@ PCB &amp; footprint / device primitive class
 class PCB_PrimitiveComponent implements IPCB_PrimitiveAPI
 ```
 
-- **create**: `function create( 	component: 		| { libraryUuid: string; uuid: string } 		| ILIB_DeviceItem 		| ILIB_DeviceSearchItem 		| { libraryType: ELIB_LibraryType.FOOTPRINT; libraryUuid: string; uuid: string } 		| ILIB_FootprintItem 		| ILIB_FootprintSearchItem, 	layer: TPCB_LayersOfComponent, 	x: number, 	y: number, 	rotation?: number, 	primitiveLock?: boolean, ): Promise<IPCB_PrimitiveComponent | undefined>;`
+- **create**: `function create( 	component: 		| IPCB_PrimitiveComponentLibraryItem 		| ILIB_DeviceItem 		| ILIB_DeviceSearchItem 		| IPCB_PrimitiveComponentFootprintLibraryItem 		| ILIB_FootprintItem 		| ILIB_FootprintSearchItem, 	layer: TPCB_LayersOfComponent, 	x: number, 	y: number, 	rotation?: number, 	primitiveLock?: boolean, ): Promise<IPCB_PrimitiveComponent | undefined>;`
 - **delete**: `function delete(primitiveIds: string | IPCB_PrimitiveComponent | Array<string> | Array<IPCB_PrimitiveComponent>): Promise<boolean>;`
 - **get**: `function get(primitiveIds: string): Promise<IPCB_PrimitiveComponent | undefined>;`
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveComponent>>;`
@@ -2435,9 +2551,9 @@ class PCB_PrimitiveComponent implements IPCB_PrimitiveAPI
 - **getallpinsbyprimitiveid**: `function getAllPinsByPrimitiveId( 	primitiveId: string, ): Promise<Array<IPCB_PrimitiveComponentPad> | undefined>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	layer?: TPCB_LayersOfComponent, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
 - **getallpropertynames**: `function getAllPropertyNames(): Promise<Array<string>>;`
-- **modify**: *(签名过长，请查看详细文档)*
-- **placecomponentwithmouse**: `function placeComponentWithMouse( 	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
-- **placefootprintwithmouse**: `function placeFootprintWithMouse( 	footprint: 		{ libraryUuid: string; uuid: string } | ILIB_FootprintItem | ILIB_FootprintSearchItem, 	properties?: Record<string, boolean | number | string | undefined>, ): Promise<boolean>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveComponent, 	property: IPCB_PrimitiveComponentModifyOptions, ): Promise<IPCB_PrimitiveComponent | undefined>;`
+- **placecomponentwithmouse**: `function placeComponentWithMouse( 	component: IPCB_PrimitiveComponentLibraryItem | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
+- **placefootprintwithmouse**: `function placeFootprintWithMouse( 	footprint: IPCB_PrimitiveComponentLibraryItem | ILIB_FootprintItem | ILIB_FootprintSearchItem, 	properties?: Record<string, boolean | number | string | undefined>, ): Promise<boolean>;`
 
 ---
 
@@ -2455,7 +2571,7 @@ class PCB_PrimitiveDimension implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveDimension>>;`
 - **getall**: `function getAll( 	layer?: TPCB_LayersOfDimension, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitiveDimension>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	layer?: TPCB_LayersOfDimension, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveDimension, 	property: { 		dimensionType?: EPCB_PrimitiveDimensionType; 		coordinateSet?: TPCB_PrimitiveDimensionCoordinateSet; 		layer?: TPCB_LayersOfDimension; 		unit?: ESYS_Unit.MILLIMETER | ESYS_Unit.CENTIMETER | ESYS_Unit.INCH | ESYS_Unit.MIL; 		lineWidth?: number; 		precision?: number; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitiveDimension | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveDimension, 	property: IPCB_PrimitiveDimensionModifyOptions, ): Promise<IPCB_PrimitiveDimension | undefined>;`
 
 ---
 
@@ -2473,7 +2589,7 @@ class PCB_PrimitiveFill implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveFill>>;`
 - **getall**: `function getAll( 	layer?: TPCB_LayersOfFill, 	net?: string, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitiveFill>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	layer?: TPCB_LayersOfFill, 	net?: string, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveFill, 	property: { 		layer?: TPCB_LayersOfFill; 		complexPolygon?: IPCB_Polygon; 		net?: string; 		fillMode?: EPCB_PrimitiveFillMode; 		lineWidth?: number; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitiveFill | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveFill, 	property: IPCB_PrimitiveFillModifyOptions, ): Promise<IPCB_PrimitiveFill | undefined>;`
 
 ---
 
@@ -2491,13 +2607,15 @@ class PCB_PrimitiveImage implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveImage>>;`
 - **getall**: `function getAll( 	layer?: TPCB_LayersOfImage, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitiveImage>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	layer?: TPCB_LayersOfImage, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveImage, 	property: { 		x?: number; 		y?: number; 		layer?: TPCB_LayersOfImage; 		width?: number; 		height?: number; 		rotation?: number; 		horizonMirror?: boolean; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitiveImage | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveImage, 	property: IPCB_PrimitiveImageModifyOptions, ): Promise<IPCB_PrimitiveImage | undefined>;`
 
 ---
 
 ## PCB_PrimitiveLine
 
 PCB &amp; footprint / line primitive class
+
+> Both lines and arc lines are wires, corresponding to the line traces and arc traces on the canvas
 
 ```typescript
 class PCB_PrimitiveLine implements IPCB_PrimitiveAPI
@@ -2509,13 +2627,15 @@ class PCB_PrimitiveLine implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveLine>>;`
 - **getall**: `function getAll( 	net?: string, 	layer?: TPCB_LayersOfLine, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitiveLine>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	net?: string, 	layer?: TPCB_LayersOfLine, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveLine, 	property: { 		net?: string; 		layer?: TPCB_LayersOfLine; 		startX?: number; 		startY?: number; 		endX?: number; 		endY?: number; 		lineWidth?: number; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitiveLine | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveLine, 	property: IPCB_PrimitiveLineModifyOptions, ): Promise<IPCB_PrimitiveLine | undefined>;`
 
 ---
 
 ## PCB_PrimitiveObject
 
 PCB &amp; footprint / binary embedded object primitive class
+
+> Color silkscreen images are binary embedded objects. They must be created and modified using the methods of binary embedded objects
 
 ```typescript
 class PCB_PrimitiveObject implements IPCB_PrimitiveAPI
@@ -2527,7 +2647,7 @@ class PCB_PrimitiveObject implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveObject>>;`
 - **getall**: `function getAll( 	layer?: TPCB_LayersOfObject, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitiveObject>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	layer?: TPCB_LayersOfObject, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveObject, 	property: { 		layer?: TPCB_LayersOfObject; 		topLeftX?: number; 		topLeftY?: number; 		binaryData?: string; 		width?: number; 		height?: number; 		rotation?: number; 		mirror?: boolean; 		fileName?: string; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitiveObject | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveObject, 	property: IPCB_PrimitiveObjectModifyOptions, ): Promise<IPCB_PrimitiveObject | undefined>;`
 
 ---
 
@@ -2539,13 +2659,13 @@ PCB &amp; footprint / pad primitive class
 class PCB_PrimitivePad implements IPCB_PrimitiveAPI
 ```
 
-- **create**: *(签名过长，请查看详细文档)*
+- **create**: *(signature too long, see the detailed docs)*
 - **delete**: `function delete(primitiveIds: string | IPCB_PrimitivePad | Array<string> | Array<IPCB_PrimitivePad>): Promise<boolean>;`
 - **get**: `function get(primitiveIds: string): Promise<IPCB_PrimitivePad | undefined>;`
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitivePad>>;`
 - **getall**: `function getAll( 	layer?: TPCB_LayersOfPad, 	net?: string, 	primitiveLock?: boolean, 	padType?: EPCB_PrimitivePadType, ): Promise<Array<IPCB_PrimitivePad>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	layer?: TPCB_LayersOfPad, 	net?: string, 	primitiveLock?: boolean, 	padType?: EPCB_PrimitivePadType, ): Promise<Array<string>>;`
-- **modify**: *(签名过长，请查看详细文档)*
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitivePad, 	property: IPCB_PrimitivePadModifyOptions, ): Promise<IPCB_PrimitivePad | undefined>;`
 
 ---
 
@@ -2563,7 +2683,7 @@ class PCB_PrimitivePolyline implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitivePolyline>>;`
 - **getall**: `function getAll( 	net?: string, 	layer?: TPCB_LayersOfLine, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitivePolyline>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	net?: string, 	layer?: TPCB_LayersOfLine, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitivePolyline, 	property: { 		net?: string; 		layer?: TPCB_LayersOfLine; 		polygon?: IPCB_Polygon; 		lineWidth?: number; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitivePolyline | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitivePolyline, 	property: IPCB_PrimitivePolylineModifyOptions, ): Promise<IPCB_PrimitivePolyline | undefined>;`
 
 ---
 
@@ -2581,7 +2701,7 @@ class PCB_PrimitivePour implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitivePour>>;`
 - **getall**: `function getAll( 	net?: string, 	layer?: TPCB_LayersOfCopper, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitivePour>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	net?: string, 	layer?: TPCB_LayersOfCopper, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitivePour, 	property: { 		net?: string; 		layer?: TPCB_LayersOfCopper; 		complexPolygon?: IPCB_Polygon; 		pourFillMethod?: EPCB_PrimitivePourFillMethod; 		preserveSilos?: boolean; 		pourName?: string; 		pourPriority?: number; 		lineWidth?: number; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitivePour | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitivePour, 	property: IPCB_PrimitivePourModifyOptions, ): Promise<IPCB_PrimitivePour | undefined>;`
 - **rebuildallcopperregions**: `function rebuildAllCopperRegions(): Promise<Array<IPCB_PrimitivePoured>>;`
 - **rebuildcopperregions**: `function rebuildCopperRegions(primitiveIds?: Array<string>): Promise<Array<IPCB_PrimitivePoured>>;`
 - **rebuildcopperregionsbylayer**: `function rebuildCopperRegionsByLayer( 	layer: TPCB_LayersOfCopper | Array<TPCB_LayersOfCopper>, ): Promise<Array<IPCB_PrimitivePoured>>;`
@@ -2618,7 +2738,7 @@ class PCB_PrimitiveRegion implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveRegion>>;`
 - **getall**: `function getAll( 	layer?: TPCB_LayersOfRegion, 	ruleType?: Array<EPCB_PrimitiveRegionRuleType>, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitiveRegion>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	layer?: TPCB_LayersOfRegion, 	ruleType?: Array<EPCB_PrimitiveRegionRuleType>, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveRegion, 	property: { 		layer?: TPCB_LayersOfRegion; 		complexPolygon?: IPCB_Polygon; 		ruleType?: Array<EPCB_PrimitiveRegionRuleType>; 		regionName?: string; 		lineWidth?: number; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitiveRegion | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveRegion, 	property: IPCB_PrimitiveRegionModifyOptions, ): Promise<IPCB_PrimitiveRegion | undefined>;`
 
 ---
 
@@ -2636,7 +2756,7 @@ class PCB_PrimitiveString implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveString>>;`
 - **getall**: `function getAll( 	layer?: TPCB_LayersOfImage, 	primitiveLock?: boolean, ): Promise<Array<IPCB_PrimitiveString>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	layer?: TPCB_LayersOfImage, 	primitiveLock?: boolean, ): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveString, 	property: { 		layer?: TPCB_LayersOfImage; 		x?: number; 		y?: number; 		text?: string; 		fontFamily?: string; 		fontSize?: number; 		lineWidth?: number; 		alignMode?: EPCB_PrimitiveStringAlignMode; 		rotation?: number; 		reverse?: boolean; 		expansion?: number; 		mirror?: boolean; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitiveString | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveString, 	property: IPCB_PrimitiveStringModifyOptions, ): Promise<IPCB_PrimitiveString | undefined>;`
 
 ---
 
@@ -2654,13 +2774,15 @@ class PCB_PrimitiveVia implements IPCB_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPCB_PrimitiveVia>>;`
 - **getall**: `function getAll(net?: string, primitiveLock?: boolean): Promise<Array<IPCB_PrimitiveVia>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(net?: string, primitiveLock?: boolean): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveVia, 	property: { 		net?: string; 		x?: number; 		y?: number; 		holeDiameter?: number; 		diameter?: number; 		viaType?: EPCB_PrimitiveViaType; 		designRuleBlindViaName?: string | null; 		solderMaskExpansion?: IPCB_PrimitiveSolderMaskAndPasteMaskExpansion | null; 		primitiveLock?: boolean; 	}, ): Promise<IPCB_PrimitiveVia | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | IPCB_PrimitiveVia, 	property: IPCB_PrimitiveViaModifyOptions, ): Promise<IPCB_PrimitiveVia | undefined>;`
 
 ---
 
 ## PCB_RayTracerEngine
 
 PCB &amp; footprint / ray tracer engine class
+
+> Controls the docking and interaction of the ray tracer engine
 
 ```typescript
 class PCB_RayTracerEngine
@@ -2670,7 +2792,6 @@ class PCB_RayTracerEngine
 - **dispose**: `function dispose(): Promise<void>;`
 - **exportimage**: `function exportImage(): Promise<Blob | null>;`
 - **exportpackage**: `function exportPackage(preset: 'geometry' | 'asset' | 'scene'): Promise<Blob>;`
-- **getlightconfigurations**: `function getLightConfigurations(lightName: string): Promise<any>;`
 - **getrenderconfigurations**: `function getRenderConfigurations(): Promise<IPCB_RayTracerRenderConfigurations>;`
 - **getsceneelements**: `function getSceneElements(): Promise<IPCB_RayTracerSceneElement[]>;`
 - **importpackage**: `function importPackage(file: Blob): Promise<void>;`
@@ -2685,6 +2806,8 @@ class PCB_RayTracerEngine
 ## PCB_RightClickMenu
 
 PCB / 右键菜单类
+
+> 用于在 PCB 画布的各处右键菜单中插入、修改、删除菜单项 本类只能操作 PCB 画布内的右键菜单；EDA 框架自身的右键菜单请使用 `eda.sys_RightClickMenu`，原理图画布请使用 `eda.sch_RightClickMenu` 菜单项结构复用 [ISYS\_RightClickMenuItem](interfaces/ISYS_RightClickMenuItem.md)，三处右键菜单语义一致 所有方法均需要使用者启用扩展的外部交互权限，如若未启用将始终 `throw Error`
 
 ```typescript
 class PCB_RightClickMenu
@@ -2703,6 +2826,8 @@ class PCB_RightClickMenu
 
 PCB &amp; footprint / selection control class
 
+> Get or operate the selected elements
+
 ```typescript
 class PCB_SelectControl
 ```
@@ -2712,8 +2837,21 @@ class PCB_SelectControl
 - **doselectprimitives**: `function doSelectPrimitives(primitiveIds: string | Array<string>): Promise<boolean>;`
 - **getallselectedprimitives**: `function getAllSelectedPrimitives(): Promise<Array<IPCB_Primitive>>;`
 - **getallselectedprimitives_primitiveid**: `function getAllSelectedPrimitives_PrimitiveId(): Promise<Array<string>>;`
-- **getcurrentmouseposition**: `function getCurrentMousePosition(): Promise<{ x: number; y: number } | undefined>;`
+- **getcurrentmouseposition**: `function getCurrentMousePosition(): Promise<IPCB_Point | undefined>;`
 - **getselectedprimitives**: `function getSelectedPrimitives(): Promise<Array<object>>;`
+
+---
+
+## PCB_SourcePrimitiveComponent
+
+PCB &amp; 封装 / 源数据器件类
+
+> 直接操作工程源数据的器件接口，按数据标识寻址，不依赖当前打开的 PCB 编辑器；入参仅保留业务必要属性 本类接口是强制异步落盘的：调用返回并不表示数据已落盘生效， 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据
+
+```typescript
+class PCB_SourcePrimitiveComponent
+```
+
 
 ---
 
@@ -2732,6 +2870,8 @@ class PCB_Tool
 
 面板 / 组合类
 
+> 组合（combination）是对象树容器，用于把多个图元 / 子组合组织在一起，与复合路径不同；组合操作不直接修改图元几何
+
 ```typescript
 class PNL_Combination
 ```
@@ -2743,17 +2883,42 @@ class PNL_Combination
 
 Panel / document operation class
 
+> Operations performed on the design document as a whole
+
 ```typescript
 class PNL_Document
 ```
 
+- **applyfilterconfiguration**: `function applyFilterConfiguration(name: string): Promise<boolean>;`
+- **getcanvasorigin**: `function getCanvasOrigin(): Promise<{ x: number; y: number } | undefined>;`
+- **getcurrentfilterconfiguration**: `function getCurrentFilterConfiguration(): Promise<IPNL_FilterConfiguration | undefined>;`
+- **getdocumentinfo**: `function getDocumentInfo(): Promise<IPNL_DocumentInfo | undefined>;`
+- **getdocumentstatus**: `function getDocumentStatus(): Promise<IPNL_DocumentStatus | undefined>;`
+- **getfilterconfigurations**: `function getFilterConfigurations(): Promise<Array<IPNL_FilterConfiguration>>;`
+- **getgridsetting**: `function getGridSetting(): Promise<IPNL_GridSetting | undefined>;`
+- **getprimitiveatpoint**: `function getPrimitiveAtPoint(x: number, y: number): Promise<IPNL_Primitive | undefined>;`
+- **getprimitivesinregion**: `function getPrimitivesInRegion( 	left: number, 	right: number, 	top: number, 	bottom: number, ): Promise<Array<IPNL_Primitive>>;`
+- **getproductsize**: `function getProductSize(): Promise<{ width: string; height: string } | undefined>;`
+- **mmtopixel**: `function mmToPixel(mm: number): number;`
+- **modifydocumentinfo**: `function modifyDocumentInfo( 	property: Partial<Omit<IPNL_DocumentInfo, 'docType'>>, ): Promise<boolean>;`
+- **navigatetocoordinates**: `function navigateToCoordinates(x: number, y: number): Promise<boolean>;`
+- **navigatetoregion**: `function navigateToRegion( 	left: number, 	right: number, 	top: number, 	bottom: number, ): Promise<boolean>;`
+- **pixeltomm**: `function pixelToMm(pixel: number): number;`
+- **redo**: `function redo(): Promise<boolean>;`
 - **save**: `function save(): Promise<boolean>;`
+- **setcanvasorigin**: `function setCanvasOrigin(x: number, y: number): Promise<boolean>;`
+- **setgridsetting**: `function setGridSetting(property: Partial<IPNL_GridSetting>): Promise<boolean>;`
+- **setoriginbycenter**: `function setOriginByCenter(): Promise<boolean>;`
+- **undo**: `function undo(): Promise<boolean>;`
+- **undodraw**: `function undoDraw(): Promise<boolean>;`
 
 ---
 
 ## PNL_Drc
 
 面板 / 设计规则检查类
+
+> 面板设计规则检查，覆盖板框层图元缺失、图元超出板框、板框图元间距小于 2mm、材质边框四角禁绘、板框互含 / 相交等规则
 
 ```typescript
 class PNL_Drc
@@ -2766,6 +2931,8 @@ class PNL_Drc
 
 面板 / 编辑命令类
 
+> 面板图元的批量编辑命令，覆盖对齐、布尔运算、阵列、层级调整、旋转 / 镜像、锁定 / 显隐和复制粘贴；调用前请确保传入图元都属于当前打开的面板文档
+
 ```typescript
 class PNL_EditControl
 ```
@@ -2776,6 +2943,8 @@ class PNL_EditControl
 ## PNL_Event
 
 面板 / 事件类
+
+> 订阅编辑器里发生的事：图元的新增 / 修改 / 删除、鼠标选中与移动。 回调只给必要信息（事件类型 + 相关 ID），要完整数据再调对应查询接口。 监听器按扩展内唯一的 ID 管理，可以只触发一次。
 
 ```typescript
 class PNL_Event
@@ -2788,6 +2957,8 @@ class PNL_Event
 
 面板导入类
 
+> 面板 DXF 导入流程：先初始化预览，再按需调整参数，最后导入到画布；预览和导入均使用同一份 DXF 数据
+
 ```typescript
 class PNL_Import
 ```
@@ -2798,6 +2969,8 @@ class PNL_Import
 ## PNL_Layer
 
 面板 / 工艺图层类
+
+> 面板的图层是固定的一套，用户不能加层也不能删层，这点和可以自由加层的 PCB 不一样。 每类图元只能放在特定的几个层上，放错会被拦下： - 文本：只能放打印层、遮盖层 - 矩形、椭圆、圆弧、折线 / 复合路径：可放打印层、遮盖层、板框层、槽孔层、背胶挖切层、灯光层、鼓包层 - 图片：只能放打印层 - 尺寸标注、辅助线、辅助点：只能放辅助层 材质外框层和「全部层」不对用户开放：前者是板子材料范围的边界，后者只在输出文件里用来追加图元。 创建或修改时传入不允许的层，接口直接返回 `false`，不会默默改到打印层——这种失败要调用方自己处理。
 
 ```typescript
 class PNL_Layer
@@ -2810,6 +2983,8 @@ class PNL_Layer
 
 面板 / 制造数据类
 
+> 面板制造数据与导出能力，覆盖 SVG / PDF 导出和下单生产文件生成；生产文件为加密包，具体格式由服务端 / 生产链路约定
+
 ```typescript
 class PNL_ManufactureData
 ```
@@ -2820,6 +2995,8 @@ class PNL_ManufactureData
 ## PNL_Primitive
 
 面板 / 图元类
+
+> 不分具体图元类型的通用入口：按 ID 查类型、查图元对象、算包围盒、读写公共属性
 
 ```typescript
 class PNL_Primitive
@@ -2832,6 +3009,8 @@ class PNL_Primitive
 
 面板 / 圆弧图元类
 
+> 圆弧的增删改查，支持两点式与圆心式两种绘制方式（由 `arcType` 记录，几何一律以起点 / 终点 / 半径 / x 轴旋转角表达）；坐标为画布坐标（px、Y 轴向上为正） 图元 ID（`primitiveId`）为稳定标识，对应数据模型 `gId`，会话内不变、跨保存有效；编辑器展示编号（`id`，形如 `e` + 序号）由编译器重排下发、会变化，不作为图元标识。
+
 ```typescript
 class PNL_PrimitiveArc implements IPNL_PrimitiveAPI
 ```
@@ -2842,6 +3021,8 @@ class PNL_PrimitiveArc implements IPNL_PrimitiveAPI
 ## PNL_PrimitiveAuxiliaryLine
 
 面板 / 辅助线图元类
+
+> 辅助线的增删改查；辅助线用于批量布局定位基准，不参与生产导出；坐标 `x` / `y` 为辅助线中心点，`orientation` 决定水平还是垂直；单建一条用 ，十字用 图元 ID（`primitiveId`）为稳定标识，对应数据模型 `gId`，会话内不变、跨保存有效；编辑器展示编号（`id`，形如 `e` + 序号）由编译器重排下发、会变化，不作为图元标识。
 
 ```typescript
 class PNL_PrimitiveAuxiliaryLine implements IPNL_PrimitiveAPI
@@ -2854,6 +3035,8 @@ class PNL_PrimitiveAuxiliaryLine implements IPNL_PrimitiveAPI
 
 面板 / 辅助点图元类
 
+> 辅助点的增删改查；辅助点用于批量布局定位基准，不参与生产导出；坐标为画布坐标（px、Y 轴向上为正） 图元 ID（`primitiveId`）为稳定标识，对应数据模型 `gId`，会话内不变、跨保存有效；编辑器展示编号（`id`，形如 `e` + 序号）由编译器重排下发、会变化，不作为图元标识。
+
 ```typescript
 class PNL_PrimitiveAuxiliaryPoint implements IPNL_PrimitiveAPI
 ```
@@ -2865,16 +3048,27 @@ class PNL_PrimitiveAuxiliaryPoint implements IPNL_PrimitiveAPI
 
 面板 / 尺寸标注图元类
 
+> 尺寸标注图元的增删改查；标注值随被测对象变化，单位为画布像素，毫米显示值由编辑器按文档单位换算；坐标为画布坐标（px、Y 轴向上为正） 图元 ID（`primitiveId`）为稳定标识，对应数据模型 `gId`，会话内不变、跨保存有效；编辑器展示编号（`id`，形如 `e` + 序号）由编译器重排下发、会变化，不作为图元标识。
+
 ```typescript
 class PNL_PrimitiveDimension implements IPNL_PrimitiveAPI
 ```
 
+- **create**: `function create( 	dimensionType: EPNL_PrimitiveDimensionType, 	coordinateSet: TPNL_PrimitiveDimensionCoordinateSet, 	primitiveLock?: boolean, 	layer?: EPNL_LayerId, ): Promise<IPNL_PrimitiveDimension | undefined>;`
+- **delete**: `function delete(primitiveIds: string | IPNL_PrimitiveDimension | Array<string> | Array<IPNL_PrimitiveDimension>): Promise<boolean>;`
+- **get**: `function get(primitiveIds: string): Promise<IPNL_PrimitiveDimension | undefined>;`
+- **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPNL_PrimitiveDimension>>;`
+- **getall**: `function getAll( 	layer?: EPNL_LayerId, 	primitiveLock?: boolean, ): Promise<Array<IPNL_PrimitiveDimension>>;`
+- **getallprimitiveid**: `function getAllPrimitiveId(): Promise<Array<string>>;`
+- **modify**: `function modify( 	primitiveId: string | IPNL_PrimitiveDimension, 	property: { 		dimensionType?: EPNL_PrimitiveDimensionType; 		coordinateSet?: TPNL_PrimitiveDimensionCoordinateSet; 		primitiveLock?: boolean; 		layer?: EPNL_LayerId; 	}, ): Promise<IPNL_PrimitiveDimension | undefined>;`
 
 ---
 
 ## PNL_PrimitiveEllipse
 
 面板 / 椭圆图元类
+
+> 椭圆图元的增删改查，radiusX / radiusY 相等即为正圆；坐标为笛卡尔坐标系（Y 轴向上为正） 图元 ID（`primitiveId`）为稳定标识，对应数据模型 `gId`，会话内不变、跨保存有效；编辑器展示编号（`id`，形如 `e` + 序号）由编译器重排下发、会变化，不作为图元标识。
 
 ```typescript
 class PNL_PrimitiveEllipse implements IPNL_PrimitiveAPI
@@ -2894,16 +3088,27 @@ class PNL_PrimitiveEllipse implements IPNL_PrimitiveAPI
 
 面板 / 图片图元类
 
+> 图片图元的增删改查；坐标为画布坐标（px、Y 轴向上为正），`x` / `y` / `width` / `height` / `rotation` 统一为\*\*未旋转底座语义\*\*，与创建 / 修改入参同向；异形轮廓图片属后续扩展形状能力，首版仅支持矩形 图元 ID（`primitiveId`）为稳定标识，对应数据模型 `gId`，会话内不变、跨保存有效；编辑器展示编号（`id`，形如 `e` + 序号）由编译器重排下发、会变化，不作为图元标识。
+
 ```typescript
 class PNL_PrimitiveImage implements IPNL_PrimitiveAPI
 ```
 
+- **create**: `function create(params: IPNL_ImageCreateParameters): Promise<IPNL_PrimitiveImage | undefined>;`
+- **delete**: `function delete(primitiveIds: string | IPNL_PrimitiveImage | Array<string> | Array<IPNL_PrimitiveImage>): Promise<boolean>;`
+- **get**: `function get(primitiveIds: string): Promise<IPNL_PrimitiveImage | undefined>;`
+- **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<IPNL_PrimitiveImage>>;`
+- **getall**: `function getAll(layer?: EPNL_LayerId, primitiveLock?: boolean): Promise<Array<IPNL_PrimitiveImage>>;`
+- **getallprimitiveid**: `function getAllPrimitiveId(): Promise<Array<string>>;`
+- **modify**: `function modify( 	primitiveId: string | IPNL_PrimitiveImage, 	property: IPNL_ImageModifyParameters, ): Promise<IPNL_PrimitiveImage | undefined>;`
 
 ---
 
 ## PNL_PrimitivePath
 
 面板 / 复合路径图元类
+
+> 面板里所有自由形状的入口：折线、多边形、带曲线的复合路径都用它，它们同属编辑器 `CmdKey.group` 数据桶，只是路径指令不同。布尔合并、钢笔、描边转形状的产物也是它。与组合容器无关（组合是对象树，不是几何形状）。坐标为画布坐标（px、Y 轴向上为正） 图元 ID（`primitiveId`）为稳定标识，对应数据模型 `gId`，会话内不变、跨保存有效；编辑器展示编号（`id`，形如 `e` + 序号）由编译器重排下发、会变化，不作为图元标识。
 
 ```typescript
 class PNL_PrimitivePath implements IPNL_PrimitiveAPI
@@ -2915,6 +3120,8 @@ class PNL_PrimitivePath implements IPNL_PrimitiveAPI
 ## PNL_PrimitiveRectangle
 
 面板 / 矩形图元类
+
+> 矩形图元的增删改查，含圆角能力；坐标为笛卡尔坐标系（Y 轴向上为正）
 
 ```typescript
 class PNL_PrimitiveRectangle implements IPNL_PrimitiveAPI
@@ -2934,6 +3141,8 @@ class PNL_PrimitiveRectangle implements IPNL_PrimitiveAPI
 
 面板 / 文本图元类
 
+> 文本图元的增删改查；坐标为画布坐标（px、Y 轴向上为正）
+
 ```typescript
 class PNL_PrimitiveText implements IPNL_PrimitiveAPI
 ```
@@ -2944,6 +3153,8 @@ class PNL_PrimitiveText implements IPNL_PrimitiveAPI
 ## PNL_SelectControl
 
 面板 / 选择控制类
+
+> 获取或操作当前画布的选择集，并提供高亮、选择模式、重叠选择等编辑器级选择能力
 
 ```typescript
 class PNL_SelectControl
@@ -2956,12 +3167,15 @@ class PNL_SelectControl
 
 Schematic &amp; symbol / document operation class
 
+> Operations performed on the design document as a whole
+
 ```typescript
 class SCH_Document
 ```
 
-- **autolayout**: `function autoLayout(props?: { 	uuids?: Array<string>; 	netlist?: { 		component: Record< 			string, 			{ 				pinInfoMap: Record< 					string, 					{ name: string; number: string; net: string; props: { 'Pin Number': string } } 				>; 			} 		>; 	}; 	designatorDeviceTypeMap?: Record< 		string, 		| 'resistor' 		| 'capacitor' 		| 'inductive' 		| 'diode' 		| 'triode' 		| 'oscillator' 		| 'chip' 		| 'otherDevice' 	>; }): Promise<any>;`
-- **autorouting**: `function autoRouting(props?: { 	uuids?: Array<string>; 	netlist?: { 		component: Record< 			string, 			{ 				pinInfoMap: Record< 					string, 					{ name: string; number: string; net: string; props: { 'Pin Number': string } } 				>; 			} 		>; 	}; 	designatorDeviceTypeMap?: Record< 		string, 		| 'resistor' 		| 'capacitor' 		| 'inductive' 		| 'diode' 		| 'triode' 		| 'oscillator' 		| 'chip' 		| 'otherDevice' 	>; }): Promise<any>;`
+- **autolayout**: `function autoLayout(props?: ISCH_DocumentAutoLayoutOptions): Promise<any>;`
+- **autorouting**: `function autoRouting(props?: ISCH_DocumentAutoRoutingOptions): Promise<any>;`
+- **checkcomponentoverlaps**: `function checkComponentOverlaps(): Promise<ISCH_DocumentComponentOverlapResult>;`
 - **getcurrentfilterconfiguration**: `function getCurrentFilterConfiguration(): Promise<Record<string, boolean> | undefined>;`
 - **getelementsinregion**: `function getElementsInRegion( 	options: ISCH_DocumentGetElementsInRegionOptions, ): Promise<TSCH_SourceResult<Array<ISCH_DocumentRegionElement>>>;`
 - **getprimitiveatpoint**: `function getPrimitiveAtPoint(x: number, y: number): Promise<ISCH_Primitive | undefined>;`
@@ -2971,12 +3185,15 @@ class SCH_Document
 - **navigatetoregion**: `function navigateToRegion( 	left: number, 	right: number, 	top: number, 	bottom: number, ): Promise<boolean>;`
 - **renderregion**: `function renderRegion(options: ISCH_DocumentRenderRegionOptions): Promise<TSCH_SourceResult<File>>;`
 - **save**: `function save(): Promise<boolean>;`
+- **waitforalldocsconsistent**: `function waitForAllDocsConsistent( 	params?: ISCH_DocumentWaitForAllDocsConsistentParams, ): Promise<ISCH_DocumentWaitForAllDocsConsistentResult>;`
 
 ---
 
 ## SCH_Drc
 
 Schematic &amp; symbol / design rule check (DRC) class
+
+> Check and set DRC rules
 
 ```typescript
 class SCH_Drc
@@ -2990,6 +3207,8 @@ class SCH_Drc
 ## SCH_Event
 
 Schematic &amp; symbol / event class
+
+> Register an event callback
 
 ```typescript
 class SCH_Event
@@ -3007,19 +3226,23 @@ class SCH_Event
 
 Schematic &amp; symbol / manufacture data class
 
+> Get the manufacture data files of the current schematic sheet and quick ordering
+
 ```typescript
 class SCH_ManufactureData
 ```
 
 - **deletebomtemplate**: `function deleteBomTemplate(template: string): Promise<boolean>;`
-- **getassemblyvariantsconfigs**: `function getAssemblyVariantsConfigs(): Promise<Array<{ text: string; value: string }>>;`
-- **getbomfile**: `function getBomFile( 	fileName?: string, 	fileType?: 'xlsx' | 'csv', 	template?: string, 	filterOptions?: Array<{ property: string; includeValue: boolean | string }>, 	statistics?: Array<string>, 	property?: Array<string>, 	columns?: Array<IPCB_BomPropertiesTableColumns>, 	assemblyVariantsConfig?: { text: string; value: string }, ): Promise<File | undefined>;`
+- **getassemblyvariantsconfigs**: `function getAssemblyVariantsConfigs(): Promise<Array<ISCH_AssemblyVariantsConfig>>;`
+- **getbomfile**: `function getBomFile( 	fileName?: string, 	fileType?: 'xlsx' | 'csv', 	template?: string, 	filterOptions?: Array<ISCH_BomFilterRule>, 	statistics?: Array<string>, 	property?: Array<string>, 	columns?: Array<IPCB_BomPropertiesTableColumns>, 	assemblyVariantsConfig?: ISCH_AssemblyVariantsConfig, ): Promise<File | undefined>;`
 - **getbomtemplatefile**: `function getBomTemplateFile(template: string): Promise<File | undefined>;`
 - **getbomtemplates**: `function getBomTemplates(): Promise<Array<string>>;`
-- **getexportdocumentfile**: *(签名过长，请查看详细文档)*
+- **getcomponentsorderurl**: `function getComponentsOrderUrl(): Promise<string | undefined>;`
+- **getexportdocumentfile**: `function getExportDocumentFile( 	fileName?: string, 	fileType?: ESCH_ExportDocumentFileType, 	typeSpecificParams?: ISCH_ExportDocumentTypeSpecificParams, 	object?: 'All Schematic' | 'Current Schematic' | 'Current Schematic Page' | string, 	objectSpecificParams?: ISCH_ExportDocumentObjectSpecificParams, ): Promise<File | undefined>;`
 - **getnetlistfile**: `function getNetlistFile( 	fileName?: string, 	netlistType?: ESYS_NetlistType, ): Promise<File | undefined>;`
 - **getpngfile**: `function getPngFile( 	fileName?: string, 	resolution?: ISCH_ExportPngResolution, ): Promise<File | undefined>;`
 - **getsimulationnetlistfile**: `function getSimulationNetlistFile( 	fileName?: string, 	netlistType?: ESCH_SimulationNetlistType, ): Promise<File | undefined>;`
+- **getsmtcomponentsorderurl**: `function getSmtComponentsOrderUrl(): Promise<string | undefined>;`
 - **getsvgfile**: `function getSvgFile(fileName?: string): Promise<File | undefined>;`
 - **placecomponentsorder**: `function placeComponentsOrder(interactive?: boolean, ignoreWarning?: boolean): Promise<boolean>;`
 - **placesmtcomponentsorder**: `function placeSmtComponentsOrder(interactive?: boolean, ignoreWarning?: boolean): Promise<boolean>;`
@@ -3046,12 +3269,14 @@ class SCH_Net
 
 Schematic &amp; symbol / netlist class
 
+> Get, update the netlist
+
 ```typescript
 class SCH_Netlist
 ```
 
 - **getnetlist**: `function getNetlist(type?: ESYS_NetlistType): Promise<string>;`
-- **setnetlist**: `function setNetlist(type: ESYS_NetlistType | undefined, netlist: string): Promise<void>;`
+- **setnetlist**: `function setNetlist( 	type: ESYS_NetlistType | undefined, 	netlist: string, 	netType?: ESCH_NetlistImportNetType, ): Promise<void>;`
 
 ---
 
@@ -3059,12 +3284,14 @@ class SCH_Netlist
 
 Schematic &amp; symbol / primitive class
 
+> Unified operations on primitives
+
 ```typescript
 class SCH_Primitive
 ```
 
 - **getprimitivebyprimitiveid**: `function getPrimitiveByPrimitiveId(id: string): Promise<ISCH_Primitive | undefined>;`
-- **getprimitivesbbox**: `function getPrimitivesBBox( 	primitiveIds: Array<string | ISCH_Primitive>, ): Promise<{ minX: number; minY: number; maxX: number; maxY: number } | undefined>;`
+- **getprimitivesbbox**: `function getPrimitivesBBox( 	primitiveIds: Array<string | ISCH_Primitive>, ): Promise<ISCH_PrimitiveBBox | undefined>;`
 - **getprimitivesbyprimitiveid**: `function getPrimitivesByPrimitiveId(ids: Array<string>): Promise<Array<ISCH_Primitive>>;`
 - **getprimitivetypebyprimitiveid**: `function getPrimitiveTypeByPrimitiveId(id: string): Promise<ESCH_PrimitiveType | undefined>;`
 
@@ -3084,7 +3311,7 @@ class SCH_PrimitiveArc implements ISCH_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<ISCH_PrimitiveArc>>;`
 - **getall**: `function getAll(): Promise<Array<ISCH_PrimitiveArc>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveArc, 	property: { 		startX?: number; 		startY?: number; 		referenceX?: number; 		referenceY?: number; 		endX?: number; 		endY?: number; 		color?: string | null; 		fillColor?: string | null; 		lineWidth?: number | null; 		lineType?: ESCH_PrimitiveLineType | null; 	}, ): Promise<ISCH_PrimitiveArc | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveArc, 	property: ISCH_PrimitiveArcModifyOptions, ): Promise<ISCH_PrimitiveArc | undefined>;`
 
 ---
 
@@ -3101,7 +3328,7 @@ class SCH_PrimitiveAttribute implements ISCH_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<ISCH_PrimitiveAttribute>>;`
 - **getall**: `function getAll(parentPrimitiveId?: string): Promise<Array<ISCH_PrimitiveAttribute>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(parentPrimitiveId?: string): Promise<Array<string>>;`
-- **modify**: *(签名过长，请查看详细文档)*
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveAttribute, 	property: ISCH_PrimitiveAttributeModifyOptions, ): Promise<ISCH_PrimitiveAttribute | undefined>;`
 
 ---
 
@@ -3119,7 +3346,7 @@ class SCH_PrimitiveBus implements ISCH_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<ISCH_PrimitiveBus>>;`
 - **getall**: `function getAll(): Promise<Array<ISCH_PrimitiveBus>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveBus, 	property: { 		busName?: string; 		line?: Array<number> | Array<Array<number>>; 		color?: string | null; 		lineWidth?: number | null; 		lineType?: ESCH_PrimitiveLineType | null; 	}, ): Promise<ISCH_PrimitiveBus | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveBus, 	property: ISCH_PrimitiveBusModifyOptions, ): Promise<ISCH_PrimitiveBus | undefined>;`
 
 ---
 
@@ -3137,7 +3364,7 @@ class SCH_PrimitiveCircle implements ISCH_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<ISCH_PrimitiveCircle>>;`
 - **getall**: `function getAll(): Promise<Array<ISCH_PrimitiveCircle>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveCircle, 	property: { 		centerX?: number; 		centerY?: number; 		radius?: number; 		color?: string | null; 		fillColor?: string | null; 		lineWidth?: number | null; 		lineType?: ESCH_PrimitiveLineType | null; 		fillStyle?: ESCH_PrimitiveFillStyle | null; 	}, ): Promise<ISCH_PrimitiveCircle | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveCircle, 	property: ISCH_PrimitiveCircleModifyOptions, ): Promise<ISCH_PrimitiveCircle | undefined>;`
 
 ---
 
@@ -3149,8 +3376,8 @@ Schematic &amp; symbol / device primitive class
 class SCH_PrimitiveComponent implements ISCH_PrimitiveAPI
 ```
 
-- **create**: *(签名过长，请查看详细文档)*
-- **createcbbsymbol**: `function createCbbSymbol( 	cbbSymbol: { libraryUuid: string; cbbUuid: string; uuid?: string }, 	x: number, 	y: number, 	rotation?: number, 	mirror?: boolean, ): Promise<ISCH_PrimitiveCbbSymbolComponent | undefined>;`
+- **create**: `function create( 	component: 		| ISCH_PrimitiveComponentDeviceRef 		| ILIB_DeviceItem 		| ILIB_DeviceSearchItem 		| ISCH_PrimitiveComponentSymbolRef 		| ILIB_SymbolItem 		| ILIB_SymbolSearchItem, 	x: number, 	y: number, 	subPartName?: string, 	rotation?: number, 	mirror?: boolean, 	addIntoBom?: boolean, 	addIntoPcb?: boolean, ): Promise<ISCH_PrimitiveComponent | undefined>;`
+- **createcbbsymbol**: `function createCbbSymbol( 	cbbSymbol: ISCH_CbbSymbolRef, 	x: number, 	y: number, 	rotation?: number, 	mirror?: boolean, ): Promise<ISCH_PrimitiveCbbSymbolComponent | undefined>;`
 - **createnetflag**: `function createNetFlag( 	identification: 'Power' | 'Ground' | 'AnalogGround' | 'ProtectGround', 	net: string, 	x: number, 	y: number, 	rotation?: number, 	mirror?: boolean, ): Promise<ISCH_PrimitiveComponent | undefined>;`
 - **createnetport**: `function createNetPort( 	direction: 'IN' | 'OUT' | 'BI', 	net: string, 	x: number, 	y: number, 	rotation?: number, 	mirror?: boolean, ): Promise<ISCH_PrimitiveComponent | undefined>;`
 - **createshortcircuitflag**: `function createShortCircuitFlag( 	x: number, 	y: number, 	rotation?: number, 	mirror?: boolean, ): Promise<ISCH_PrimitiveComponent | undefined>;`
@@ -3161,17 +3388,17 @@ class SCH_PrimitiveComponent implements ISCH_PrimitiveAPI
 - **getallpinsbyprimitiveid**: `function getAllPinsByPrimitiveId( 	primitiveId: string, ): Promise<Array<ISCH_PrimitiveComponentPin> | undefined>;`
 - **getallprimitiveid**: `function getAllPrimitiveId( 	componentType?: ESCH_PrimitiveComponentType, 	allSchematicPages?: boolean, ): Promise<Array<string>>;`
 - **getallpropertynames**: `function getAllPropertyNames(): Promise<Array<string>>;`
-- **modify**: *(签名过长，请查看详细文档)*
-- **placecbbschematicpage**: `function placeCbbSchematicPage( 	cbbSchematicPage: { libraryUuid: string; cbbUuid: string; uuid: string }, 	x: number, 	y: number, 	props?: { reimportWhenNameRepeated?: boolean }, ): Promise<boolean>;`
-- **placecomponentwithmouse**: `function placeComponentWithMouse( 	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem, 	subPartName?: string, ): Promise<boolean>;`
-- **placesymbolwithmouse**: `function placeSymbolWithMouse( 	symbol: { libraryUuid: string; uuid: string } | ILIB_SymbolItem | ILIB_SymbolSearchItem, 	subPartName?: string, 	properties?: Record<string, boolean | number | string | undefined>, ): Promise<boolean>;`
-- **setnetflagcomponentuuid_analogground**: `function setNetFlagComponentUuid_AnalogGround( 	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
-- **setnetflagcomponentuuid_ground**: `function setNetFlagComponentUuid_Ground( 	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
-- **setnetflagcomponentuuid_power**: `function setNetFlagComponentUuid_Power( 	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
-- **setnetflagcomponentuuid_protectground**: `function setNetFlagComponentUuid_ProtectGround( 	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
-- **setnetportcomponentuuid_bi**: `function setNetPortComponentUuid_BI( 	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
-- **setnetportcomponentuuid_in**: `function setNetPortComponentUuid_IN( 	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
-- **setnetportcomponentuuid_out**: `function setNetPortComponentUuid_OUT( 	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveComponent, 	property: ISCH_PrimitiveComponentModifyOptions, ): Promise<ISCH_PrimitiveComponent | undefined>;`
+- **placecbbschematicpage**: `function placeCbbSchematicPage( 	cbbSchematicPage: ISCH_CbbSchematicPageRef, 	x: number, 	y: number, 	props?: ISCH_CbbSchematicPagePlaceOptions, ): Promise<boolean>;`
+- **placecomponentwithmouse**: `function placeComponentWithMouse( 	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem, 	subPartName?: string, ): Promise<boolean>;`
+- **placesymbolwithmouse**: `function placeSymbolWithMouse( 	symbol: ISCH_PrimitiveComponentRef | ILIB_SymbolItem | ILIB_SymbolSearchItem, 	subPartName?: string, 	properties?: Record<string, boolean | number | string | undefined>, ): Promise<boolean>;`
+- **setnetflagcomponentuuid_analogground**: `function setNetFlagComponentUuid_AnalogGround( 	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
+- **setnetflagcomponentuuid_ground**: `function setNetFlagComponentUuid_Ground( 	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
+- **setnetflagcomponentuuid_power**: `function setNetFlagComponentUuid_Power( 	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
+- **setnetflagcomponentuuid_protectground**: `function setNetFlagComponentUuid_ProtectGround( 	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
+- **setnetportcomponentuuid_bi**: `function setNetPortComponentUuid_BI( 	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
+- **setnetportcomponentuuid_in**: `function setNetPortComponentUuid_IN( 	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
+- **setnetportcomponentuuid_out**: `function setNetPortComponentUuid_OUT( 	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem, ): Promise<boolean>;`
 
 ---
 
@@ -3183,7 +3410,7 @@ class SCH_PrimitiveComponent implements ISCH_PrimitiveAPI
 class SCH_PrimitiveGenericPort implements ISCH_PrimitiveAPI
 ```
 
-- **create**: *(签名过长，请查看详细文档)*
+- **create**: *(signature too long, see the detailed docs)*
 - **delete**: `function delete(primitiveIds: string | ISCH_PrimitiveGenericPort | Array<string> | Array<ISCH_PrimitiveGenericPort>): Promise<boolean>;`
 - **get**: `function get(primitiveIds: string): Promise<ISCH_PrimitiveGenericPort | undefined>;`
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<ISCH_PrimitiveGenericPort>>;`
@@ -3207,13 +3434,15 @@ class SCH_PrimitiveObject implements ISCH_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<ISCH_PrimitiveObject>>;`
 - **getall**: `function getAll(): Promise<Array<ISCH_PrimitiveObject>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveObject, 	property: { 		content?: File | string; 		startX?: number; 		startY?: number; 		width?: number; 		height?: number; 		rotation?: number; 		mirror?: boolean; 		fileName?: string; 	}, ): Promise<ISCH_PrimitiveObject | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveObject, 	property: ISCH_PrimitiveObjectModifyOptions, ): Promise<ISCH_PrimitiveObject | undefined>;`
 
 ---
 
 ## SCH_PrimitivePin
 
 Schematic &amp; symbol / pin primitive class
+
+> Pin primitives are only available in the symbol editor. In a schematic sheet, the pin associated with a symbol is called [a device pin primitive](classes/ISCH_PrimitiveComponentPin.md)
 
 ```typescript
 class SCH_PrimitivePin implements ISCH_PrimitiveAPI
@@ -3225,7 +3454,7 @@ class SCH_PrimitivePin implements ISCH_PrimitiveAPI
 - **get_1**: `function get( 	primitiveIds: Array<string>, ): Promise<Array<ISCH_PrimitivePin | ISCH_PrimitiveComponentPin>>;`
 - **getall**: `function getAll(): Promise<Array<ISCH_PrimitivePin>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitivePin | ISCH_PrimitiveComponentPin, 	property: { 		x?: number; 		y?: number; 		pinNumber?: string; 		pinName?: string; 		rotation?: number; 		pinLength?: number; 		pinColor?: string | null; 		pinShape?: ESCH_PrimitivePinShape; 		pinType?: ESCH_PrimitivePinType; 		noConnected?: boolean; 		otherProperty?: Record<string, string | number | boolean>; 	}, ): Promise<ISCH_PrimitivePin | ISCH_PrimitiveComponentPin | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitivePin | ISCH_PrimitiveComponentPin, 	property: ISCH_PrimitivePinModifyOptions, ): Promise<ISCH_PrimitivePin | ISCH_PrimitiveComponentPin | undefined>;`
 
 ---
 
@@ -3243,7 +3472,7 @@ class SCH_PrimitivePolygon implements ISCH_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<ISCH_PrimitivePolygon>>;`
 - **getall**: `function getAll(): Promise<Array<ISCH_PrimitivePolygon>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitivePolygon, 	property: { 		line?: Array<number>; 		color?: string | null; 		fillColor?: string | null; 		lineWidth?: number | null; 		lineType?: ESCH_PrimitiveLineType | null; 	}, ): Promise<ISCH_PrimitivePolygon | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitivePolygon, 	property: ISCH_PrimitivePolygonModifyOptions, ): Promise<ISCH_PrimitivePolygon | undefined>;`
 
 ---
 
@@ -3261,7 +3490,7 @@ class SCH_PrimitiveRectangle implements ISCH_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<ISCH_PrimitiveRectangle>>;`
 - **getall**: `function getAll(): Promise<Array<ISCH_PrimitiveRectangle>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveRectangle, 	property: { 		topLeftX?: number; 		topLeftY?: number; 		width?: number; 		height?: number; 		cornerRadius?: number; 		rotation?: number; 		color?: string | null; 		fillColor?: string | null; 		lineWidth?: number | null; 		lineType?: ESCH_PrimitiveLineType | null; 		fillStyle?: ESCH_PrimitiveFillStyle | null; 		bindSchematicPageUuid?: string | null; 	}, ): Promise<ISCH_PrimitiveRectangle | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveRectangle, 	property: ISCH_PrimitiveRectangleModifyOptions, ): Promise<ISCH_PrimitiveRectangle | undefined>;`
 
 ---
 
@@ -3279,13 +3508,15 @@ class SCH_PrimitiveText implements ISCH_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<ISCH_PrimitiveText>>;`
 - **getall**: `function getAll(): Promise<Array<ISCH_PrimitiveText>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveText, 	property: { 		x?: number; 		y?: number; 		content?: string; 		rotation?: number; 		textColor?: string | null; 		fontName?: string | null; 		fontSize?: number | null; 		bold?: boolean; 		italic?: boolean; 		underLine?: boolean; 		alignMode?: ESCH_PrimitiveTextAlignMode; 	}, ): Promise<ISCH_PrimitiveText | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveText, 	property: ISCH_PrimitiveTextModifyOptions, ): Promise<ISCH_PrimitiveText | undefined>;`
 
 ---
 
 ## SCH_PrimitiveWire
 
 Schematic &amp; symbol / wire primitive class
+
+> \*\*业务关联\*\*：一根导线在文件中不是单个图元，而是三件记录的组合 - \*\*WIRE 组\*\*（`WIRE` 记录）：一个连通分量，等价于「同一个网络」 - \*\*线段\*\*（`LINE` 记录，`lineGroup` 指向所属 WIRE 组）：组内的实际几何，恒为水平或垂直 - \*\*组级网络名\*\*（`ATTR { key: "NET" }`，`parentId` 为 WIRE 组 ID）：画在导线上的网络名 与其它网络类图元的对应关系 - \*\*网络标签\*\*：`NETLABEL` 图元，由 [addNetLabel](classes/SCH_SourcePrimitiveAttribute.md) 或 [createNetLabel](classes/SCH_PrimitiveAttribute.md) 创建；锚点落在导线上即把名字赋予该 WIRE 组 - \*\*网络符号 / 端口\*\*：特殊符号器件，由 [addNetFlag](classes/SCH_SourcePrimitiveComponent.md) 创建 （`Power` / `Ground` / `AnalogGround` / `ProtectGround`）；引脚落在导线上即把名字赋予该 WIRE 组 - \*\*网络标识符（组级网络名）\*\*：[create](classes/SCH_PrimitiveWire.md) 的 `net` 入参、 [getState\_Net](classes/ISCH_PrimitiveWire.md) 读写；名字落在 WIRE 组包围盒中心投影到宿主线段上的最近点，竖线段旋转 90° \*\*组 ID 由编辑器维护\*\*：`WIRE.groupId` 恒为空串，组归属只由 `LINE.lineGroup` 表达， 调用方无法读取也无法传入组 ID。[add](classes/SCH_SourcePrimitiveWire.md) 返回的 `primitiveId` 是\*\*宿主组\*\* ID， T 型并入既有组时返回该既有组，而非新分配的 ID \*\*连通性判据\*\*：电气是否连通只取决于是否落在同一个 WIRE 组，与几何是否相交无关 - 一段的\*\*端点\*\*落在另一段上（端点重合、T 型、端点命中长段中段）：并入同一组，\*\*连通\*\* - 两条正交线段的\*\*中段十字交叉\*\*（两端点均未落在对方线段上）：分属两个组，\*\*不连通\*\*，该设计允许导线交叉而不相连 - 同一组内\*\*共线相邻\*\*的线段会合并为一段，`[[0,0,100,0],[100,0,200,0]]` 简化为 `[[0,0,200,0]]` 坐标容差为 `0.25` 个源码单位（即 `2.5 mil`），距离小于该值的点视为同一点 \*\*junction（结点圆点）的生成规则\*\*：junction 不是可创建的图元，文件中没有对应记录， `ESCH_PrimitiveType` 与 `ESCH_SourceElementType` 均不含 Junction 成员，它只是由连通图\*\*派生\*\*的渲染标记， 因此不存在创建 junction 的接口。某点渲染 junction 的条件为： - 该点\*\*没有引脚\*\*：该点是 \*\*≥ 3 条\*\* `LINE` 线段的端点 - 该点\*\*有 1 个引脚\*\*：该点是 \*\*≥ 2 条\*\*线段的端点 - 该点\*\*有 ≥ 2 个引脚\*\*：该点是 ≥ 1 条线段的端点，且引脚数 ≥ 3 或该点没有零长度线段 由此可知，一条横线与一条竖线的端点落在横线中段时，该点只有 1 条线段端点，电气上连通但不渲染 junction， 并显示为灰色未连接点（`r = 1`），DRC 可能报 `SHOWFLOATING` / `SHOWDANDLING`；此时使该点成为\*\*多条线段的端点\*\* 才会渲染 junction：须把横线在该点拆成两条，且\*\*两段分两次调用\*\*，因为同一输入折线内的共线相邻段会合并回一条， 写在一次调用里无法形成两条独立线段；[create](classes/SCH_PrimitiveWire.md) 会在落点处自动打断既有线段， 是唯一的例外，[add](classes/SCH_SourcePrimitiveWire.md) 不会自动打断，须由调用方分次给出 \*\*T 型连接的最小正确写法\*\* ```javascript // 目标：A 点为 T 型交点（横线穿过 + 竖线端点），必须出现 junction // 关键：横线在 A 点拆成左右两段，且分两次 create 调用；同一次调用内的共线相邻段会被合并 const [ax, ay] = [1000, 1000]; const L = 200; // 1. 横线左段：端点落在 A 点 const g1 = await eda.sch_PrimitiveWire.create([ax - L, ay, ax, ay], 'SIG'); // 2. 横线右段：单独一次调用，保证 A 点是两段各自的端点 const g2 = await eda.sch_PrimitiveWire.create([ax, ay, ax + L, ay], 'SIG'); // 3. 竖线段：端点同样落在 A 点 const g3 = await eda.sch_PrimitiveWire.create([ax, ay, ax, ay + L], 'SIG'); // 4. 三次调用并入同一个 WIRE 组，返回的 primitiveId 完全一致 console.log('same wire group:', new Set([g1, g2, g3].map(w => w.getState_PrimitiveId())).size === 1); // 5. 组级网络名：net 只是「追加候选名」，并入既有组时返回宿主已有的名字 console.log('group net:', g1.getState_Net()); // 6. A 点此时是 3 条线段端点 → 渲染出 junction；没有查询接口，需要时用 // eda.sch_Document.renderRegion({ ..., format: 'svg' }) 渲染后核对 ``` \*\*约束与后果\*\* - \*\*拆段须分次调用\*\*：写入同一次 `create` / `add` 调用的共线相邻段会被合并，拆段随之失效， 交叉处不连通、T 型不渲染 junction - \*\*连通须依赖端点而非几何相交\*\*：十字交叉不连通属既定设计，需要连通时须让端点落在对方线段上 - \*\*T 型两侧不传不同网络名\*\*：新线并入同一 WIRE 组后，组上会同时存在两个 `NET` 名，DRC 报 `ONENETNAME` （一个网络多个名称），网表将两段并成同一个网络，相当于短接两个网络 - \*\*不同网络的走线不得几何重叠（共线重叠）\*\*：重叠段会被并入同一分量并\*\*静默\*\*短接，返回值仍为 `ok: true`； 布局侧须自行避免重叠，不能依赖接口报错 - \*\*`net` 表示追加候选名，而非重命名\*\*：返回值可能仍是宿主的既有名称 - \*\*junction 只能间接得到\*\*：不存在创建或读取 junction 的接口，须让该点成为多条线段的端点， 或用 [renderRegion](classes/SCH_Document.md) 渲染 SVG 后核对 ``
 
 ```typescript
 class SCH_PrimitiveWire implements ISCH_PrimitiveAPI
@@ -3297,13 +3528,15 @@ class SCH_PrimitiveWire implements ISCH_PrimitiveAPI
 - **get_1**: `function get(primitiveIds: Array<string>): Promise<Array<ISCH_PrimitiveWire>>;`
 - **getall**: `function getAll(net?: string | Array<string>): Promise<Array<ISCH_PrimitiveWire>>;`
 - **getallprimitiveid**: `function getAllPrimitiveId(net?: string | Array<string>): Promise<Array<string>>;`
-- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveWire, 	property: { 		line?: Array<number> | Array<Array<number>>; 		net?: string; 		color?: string | null; 		lineWidth?: number | null; 		lineType?: ESCH_PrimitiveLineType | null; 	}, ): Promise<ISCH_PrimitiveWire | undefined>;`
+- **modify**: `function modify( 	primitiveId: string | ISCH_PrimitiveWire, 	property: ISCH_PrimitiveWireModifyOptions, ): Promise<ISCH_PrimitiveWire | undefined>;`
 
 ---
 
 ## SCH_RightClickMenu
 
 原理图 / 右键菜单类
+
+> 用于在原理图画布的各处右键菜单中插入、修改、删除菜单项 本类只能操作原理图画布内的右键菜单；EDA 框架自身的右键菜单请使用 `eda.sys_RightClickMenu`，PCB 画布请使用 `eda.pcb_RightClickMenu` 菜单项结构复用 [ISYS\_RightClickMenuItem](interfaces/ISYS_RightClickMenuItem.md)，三处右键菜单语义一致 所有方法均需要使用者启用扩展的外部交互权限，如若未启用将始终 `throw Error`
 
 ```typescript
 class SCH_RightClickMenu
@@ -3322,6 +3555,8 @@ class SCH_RightClickMenu
 
 Schematic &amp; symbol / selection control class
 
+> Get or operate the selected elements
+
 ```typescript
 class SCH_SelectControl
 ```
@@ -3331,7 +3566,7 @@ class SCH_SelectControl
 - **doselectprimitives**: `function doSelectPrimitives(primitiveIds: string | Array<string>): Promise<boolean>;`
 - **getallselectedprimitives**: `function getAllSelectedPrimitives(): Promise<Array<ISCH_Primitive>>;`
 - **getallselectedprimitives_primitiveid**: `function getAllSelectedPrimitives_PrimitiveId(): Promise<Array<string>>;`
-- **getcurrentmouseposition**: `function getCurrentMousePosition(): Promise<{ x: number; y: number } | undefined>;`
+- **getcurrentmouseposition**: `function getCurrentMousePosition(): Promise<ISCH_CanvasPoint | undefined>;`
 - **getselectedprimitives**: `function getSelectedPrimitives(): Promise<Array<object>>;`
 - **getselectedprimitives_primitiveid**: `function getSelectedPrimitives_PrimitiveId(): Promise<Array<string>>;`
 
@@ -3340,6 +3575,8 @@ class SCH_SelectControl
 ## SCH_SimulationEngine
 
 Schematic &amp; symbol / simulation engine class
+
+> Controls the docking and interaction of the simulation engine
 
 ```typescript
 class SCH_SimulationEngine
@@ -3353,19 +3590,25 @@ class SCH_SimulationEngine
 
 原理图 &amp; 符号 / 源数据文档类
 
+> 直接操作工程源数据的图页级接口，按数据标识寻址，不依赖当前打开的图页 本类接口是\*\*强制异步落盘\*\*的：调用返回 `ok` 只表示改动已进入落盘队列，数据可能还没写到磁盘； 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据 \*\*依赖磁盘文件时\*\*（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件），写完之后必须用 [SCH\_SourceDocument.waitForPersistReady](classes/SCH_SourceDocument.md) 等到真正落盘； 只想查当前是否还在落盘，用 [SCH\_SourceDocument.getPersistState](classes/SCH_SourceDocument.md) \*\*落盘与画布计算是两条独立链路，各有一个等待接口\*\*： - 需要磁盘文件为最新（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件）→ [waitForPersistReady](classes/SCH_SourceDocument.md) - 需要画布重建到最新（读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口）→ [waitForAllDocsConsistent](classes/SCH_Document.md) 后者等待文档创建、初始化、实时同步批次与源码应用全部落定，并强制一轮拉取校验。写完 Source 后先调用它，可避免读到尚未重建的旧数据
+
 ```typescript
 class SCH_SourceDocument
 ```
 
 - **getfunctiongroups**: `function getFunctionGroups( 	options: ISCH_SourceIdentity, ): Promise<TSCH_SourceResult<Array<ISCH_SourceDocumentFunctionGroup>>>;`
+- **getpersiststate**: `function getPersistState( 	options: ISCH_SourceIdentity, ): Promise<TSCH_SourceResult<ISCH_SourceDocumentPersistState>>;`
 - **removefunctiongroup**: `function removeFunctionGroup( 	options: ISCH_SourceDocumentRemoveFunctionGroupOptions, ): Promise<TSCH_SourceResult<ISCH_SourceDocumentRemoveFunctionGroupResult>>;`
 - **transformfunctiongroup**: `function transformFunctionGroup( 	options: ISCH_SourceDocumentTransformFunctionGroupOptions, ): Promise<TSCH_SourceResult<ISCH_SourceDocumentTransformFunctionGroupResult>>;`
+- **waitforpersistready**: `function waitForPersistReady( 	options: ISCH_SourceIdentity & ISCH_SourceDocumentWaitPersistOptions, ): Promise< 	TSCH_SourceResult< 		{ waitedMs: number; pendingDocs: Array<string> } | { notApplicable: true; waitedMs: number } 	> >;`
 
 ---
 
 ## SCH_SourceDrc
 
 原理图 &amp; 符号 / 源数据 DRC 类
+
+> 提供源数据层的业务规则检查，判定阈值属内部逻辑，不进参数、不返回差值 \*\*当前为占位实现\*\*：所有方法均返回 [NOT\_IMPLEMENTED](enums/ESCH_SourceErrorCode.md)； 方法 JSDoc 中列出的业务错误码是未来实现目标，当前不会返回 本类接口是强制异步落盘的：调用返回并不表示数据已落盘生效， 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据
 
 ```typescript
 class SCH_SourceDrc
@@ -3378,6 +3621,8 @@ class SCH_SourceDrc
 
 原理图 &amp; 符号 / 源数据网络类
 
+> 提供源数据层的网络与连接关系查询，按数据标识寻址，不依赖当前打开的图页 \*\*当前为占位实现\*\*：所有方法均返回 [NOT\_IMPLEMENTED](enums/ESCH_SourceErrorCode.md)； 方法 JSDoc 中列出的业务错误码是未来实现目标，当前不会返回 本类接口是强制异步落盘的：调用返回并不表示数据已落盘生效， 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据
+
 ```typescript
 class SCH_SourceNet
 ```
@@ -3388,6 +3633,8 @@ class SCH_SourceNet
 ## SCH_SourceNetlist
 
 原理图 &amp; 符号 / 源数据网表类
+
+> 提供源数据层的网表查询，按数据标识寻址，不依赖当前打开的图页 \*\*当前为占位实现\*\*：所有方法均返回 [NOT\_IMPLEMENTED](enums/ESCH_SourceErrorCode.md)； 方法 JSDoc 中列出的业务错误码是未来实现目标，当前不会返回 本类接口是强制异步落盘的：调用返回并不表示数据已落盘生效， 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据
 
 ```typescript
 class SCH_SourceNetlist
@@ -3400,17 +3647,22 @@ class SCH_SourceNetlist
 
 原理图 &amp; 符号 / 源数据引脚类
 
+> 提供源数据层的引脚几何查询与引脚属性设置，按数据标识寻址，不依赖当前打开的图页 本类接口是\*\*强制异步落盘\*\*的：调用返回 `ok` 只表示改动已进入落盘队列，数据可能还没写到磁盘； 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据 \*\*依赖磁盘文件时\*\*（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件），写完之后必须用 [SCH\_SourceDocument.waitForPersistReady](classes/SCH_SourceDocument.md) 等到真正落盘； 只想查当前是否还在落盘，用 [SCH\_SourceDocument.getPersistState](classes/SCH_SourceDocument.md) \*\*落盘与画布计算是两条独立链路，各有一个等待接口\*\*： - 需要磁盘文件为最新（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件）→ [waitForPersistReady](classes/SCH_SourceDocument.md) - 需要画布重建到最新（读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口）→ [waitForAllDocsConsistent](classes/SCH_Document.md) 后者等待文档创建、初始化、实时同步批次与源码应用全部落定，并强制一轮拉取校验。写完 Source 后先调用它，可避免读到尚未重建的旧数据
+
 ```typescript
 class SCH_SourcePin
 ```
 
 - **getgeometry**: `function getGeometry( 	options: ISCH_SourcePinGetGeometryOptions, ): Promise<TSCH_SourceResult<Array<ISCH_SourcePinGeometryItem>>>;`
+- **setnoconnect**: `function setNoConnect( 	options: ISCH_SourcePinNoConnectOptions, ): Promise<TSCH_SourceResult<ISCH_SourcePinNoConnectResult>>;`
 
 ---
 
 ## SCH_SourcePrimitiveArc
 
 原理图 &amp; 符号 / 源数据圆弧类
+
+> 直接操作工程源数据的圆弧接口，按数据标识寻址，不依赖当前打开的图页 本类接口是\*\*强制异步落盘\*\*的：调用返回 `ok` 只表示改动已进入落盘队列，数据可能还没写到磁盘； 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据 \*\*依赖磁盘文件时\*\*（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件），写完之后必须用 [SCH\_SourceDocument.waitForPersistReady](classes/SCH_SourceDocument.md) 等到真正落盘； 只想查当前是否还在落盘，用 [SCH\_SourceDocument.getPersistState](classes/SCH_SourceDocument.md) \*\*落盘与画布计算是两条独立链路，各有一个等待接口\*\*： - 需要磁盘文件为最新（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件）→ [waitForPersistReady](classes/SCH_SourceDocument.md) - 需要画布重建到最新（读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口）→ [waitForAllDocsConsistent](classes/SCH_Document.md) 后者等待文档创建、初始化、实时同步批次与源码应用全部落定，并强制一轮拉取校验。写完 Source 后先调用它，可避免读到尚未重建的旧数据
 
 ```typescript
 class SCH_SourcePrimitiveArc
@@ -3424,6 +3676,8 @@ class SCH_SourcePrimitiveArc
 ## SCH_SourcePrimitiveAttribute
 
 原理图 &amp; 符号 / 源数据属性类
+
+> 直接操作工程源数据的属性接口，按数据标识寻址，不依赖当前打开的图页； 网络标签在源数据层归属本类，不在文本类下 本类接口是\*\*强制异步落盘\*\*的：调用返回 `ok` 只表示改动已进入落盘队列，数据可能还没写到磁盘； 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据 \*\*依赖磁盘文件时\*\*（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件），写完之后必须用 [SCH\_SourceDocument.waitForPersistReady](classes/SCH_SourceDocument.md) 等到真正落盘； 只想查当前是否还在落盘，用 [SCH\_SourceDocument.getPersistState](classes/SCH_SourceDocument.md) \*\*落盘与画布计算是两条独立链路，各有一个等待接口\*\*： - 需要磁盘文件为最新（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件）→ [waitForPersistReady](classes/SCH_SourceDocument.md) - 需要画布重建到最新（读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口）→ [waitForAllDocsConsistent](classes/SCH_Document.md) 后者等待文档创建、初始化、实时同步批次与源码应用全部落定，并强制一轮拉取校验。写完 Source 后先调用它，可避免读到尚未重建的旧数据
 
 ```typescript
 class SCH_SourcePrimitiveAttribute
@@ -3439,6 +3693,8 @@ class SCH_SourcePrimitiveAttribute
 
 原理图 &amp; 符号 / 源数据圆形类
 
+> 直接操作工程源数据的圆形接口，按数据标识寻址，不依赖当前打开的图页 本类接口是\*\*强制异步落盘\*\*的：调用返回 `ok` 只表示改动已进入落盘队列，数据可能还没写到磁盘； 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据 \*\*依赖磁盘文件时\*\*（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件），写完之后必须用 [SCH\_SourceDocument.waitForPersistReady](classes/SCH_SourceDocument.md) 等到真正落盘； 只想查当前是否还在落盘，用 [SCH\_SourceDocument.getPersistState](classes/SCH_SourceDocument.md) \*\*落盘与画布计算是两条独立链路，各有一个等待接口\*\*： - 需要磁盘文件为最新（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件）→ [waitForPersistReady](classes/SCH_SourceDocument.md) - 需要画布重建到最新（读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口）→ [waitForAllDocsConsistent](classes/SCH_Document.md) 后者等待文档创建、初始化、实时同步批次与源码应用全部落定，并强制一轮拉取校验。写完 Source 后先调用它，可避免读到尚未重建的旧数据
+
 ```typescript
 class SCH_SourcePrimitiveCircle
 ```
@@ -3451,6 +3707,8 @@ class SCH_SourcePrimitiveCircle
 ## SCH_SourcePrimitiveComponent
 
 原理图 &amp; 符号 / 源数据器件类
+
+> 直接操作工程源数据的器件接口，按数据标识寻址，不依赖当前打开的图页；入参仅保留业务必要属性 本类接口是\*\*强制异步落盘\*\*的：调用返回 `ok` 只表示改动已进入落盘队列，数据可能还没写到磁盘； 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据 \*\*依赖磁盘文件时\*\*（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件），写完之后必须用 [SCH\_SourceDocument.waitForPersistReady](classes/SCH_SourceDocument.md) 等到真正落盘； 只想查当前是否还在落盘，用 [SCH\_SourceDocument.getPersistState](classes/SCH_SourceDocument.md) \*\*落盘与画布计算是两条独立链路，各有一个等待接口\*\*： - 需要磁盘文件为最新（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件）→ [waitForPersistReady](classes/SCH_SourceDocument.md) - 需要画布重建到最新（读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口）→ [waitForAllDocsConsistent](classes/SCH_Document.md) 后者等待文档创建、初始化、实时同步批次与源码应用全部落定，并强制一轮拉取校验。写完 Source 后先调用它，可避免读到尚未重建的旧数据
 
 ```typescript
 class SCH_SourcePrimitiveComponent
@@ -3471,6 +3729,8 @@ class SCH_SourcePrimitiveComponent
 
 原理图 &amp; 符号 / 源数据多边形类
 
+> 直接操作工程源数据的多边形接口，按数据标识寻址，不依赖当前打开的图页 本类接口是\*\*强制异步落盘\*\*的：调用返回 `ok` 只表示改动已进入落盘队列，数据可能还没写到磁盘； 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据 \*\*依赖磁盘文件时\*\*（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件），写完之后必须用 [SCH\_SourceDocument.waitForPersistReady](classes/SCH_SourceDocument.md) 等到真正落盘； 只想查当前是否还在落盘，用 [SCH\_SourceDocument.getPersistState](classes/SCH_SourceDocument.md) \*\*落盘与画布计算是两条独立链路，各有一个等待接口\*\*： - 需要磁盘文件为最新（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件）→ [waitForPersistReady](classes/SCH_SourceDocument.md) - 需要画布重建到最新（读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口）→ [waitForAllDocsConsistent](classes/SCH_Document.md) 后者等待文档创建、初始化、实时同步批次与源码应用全部落定，并强制一轮拉取校验。写完 Source 后先调用它，可避免读到尚未重建的旧数据
+
 ```typescript
 class SCH_SourcePrimitivePolygon
 ```
@@ -3483,6 +3743,8 @@ class SCH_SourcePrimitivePolygon
 ## SCH_SourcePrimitiveRectangle
 
 原理图 &amp; 符号 / 源数据矩形类
+
+> 直接操作工程源数据的矩形接口，按数据标识寻址，不依赖当前打开的图页 本类接口是\*\*强制异步落盘\*\*的：调用返回 `ok` 只表示改动已进入落盘队列，数据可能还没写到磁盘； 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据 \*\*依赖磁盘文件时\*\*（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件），写完之后必须用 [SCH\_SourceDocument.waitForPersistReady](classes/SCH_SourceDocument.md) 等到真正落盘； 只想查当前是否还在落盘，用 [SCH\_SourceDocument.getPersistState](classes/SCH_SourceDocument.md) \*\*落盘与画布计算是两条独立链路，各有一个等待接口\*\*： - 需要磁盘文件为最新（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件）→ [waitForPersistReady](classes/SCH_SourceDocument.md) - 需要画布重建到最新（读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口）→ [waitForAllDocsConsistent](classes/SCH_Document.md) 后者等待文档创建、初始化、实时同步批次与源码应用全部落定，并强制一轮拉取校验。写完 Source 后先调用它，可避免读到尚未重建的旧数据
 
 ```typescript
 class SCH_SourcePrimitiveRectangle
@@ -3497,6 +3759,8 @@ class SCH_SourcePrimitiveRectangle
 
 原理图 &amp; 符号 / 源数据文本类
 
+> 直接操作工程源数据的文本接口，按数据标识寻址，不依赖当前打开的图页 \*\*样式参数\*\* - 本接口\*\*故意不提供\*\*字体、字号、颜色、对齐等样式参数 - Source API 以极简、可被 AI 稳定调用为设计目标，只保留定位文本所需的最小字段 - 文本样式由内部默认规则决定 - 需要精细排版时，使用旧图元 API 或编辑器界面 \*\*写入时序\*\* 本类接口是\*\*强制异步落盘\*\*的：调用返回 `ok` 只表示改动已进入落盘队列，数据可能还没写到磁盘； 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据 \*\*依赖磁盘文件时\*\*（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件），写完之后必须用 [SCH\_SourceDocument.waitForPersistReady](classes/SCH_SourceDocument.md) 等到真正落盘； 只想查当前是否还在落盘，用 [SCH\_SourceDocument.getPersistState](classes/SCH_SourceDocument.md) \*\*落盘与画布计算是两条独立链路，各有一个等待接口\*\*： - 需要磁盘文件为最新（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件）→ [waitForPersistReady](classes/SCH_SourceDocument.md) - 需要画布重建到最新（读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口）→ [waitForAllDocsConsistent](classes/SCH_Document.md) 后者等待文档创建、初始化、实时同步批次与源码应用全部落定，并强制一轮拉取校验。写完 Source 后先调用它，可避免读到尚未重建的旧数据
+
 ```typescript
 class SCH_SourcePrimitiveText
 ```
@@ -3509,6 +3773,8 @@ class SCH_SourcePrimitiveText
 ## SCH_SourcePrimitiveWire
 
 原理图 &amp; 符号 / 源数据导线类
+
+> 直接操作工程源数据的导线接口，按数据标识寻址，不依赖当前打开的图页 本类接口是\*\*强制异步落盘\*\*的：调用返回 `ok` 只表示改动已进入落盘队列，数据可能还没写到磁盘； 紧接着调用其它接口（尤其是读取类）可能拿到尚未更新的数据 \*\*依赖磁盘文件时\*\*（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件），写完之后必须用 [SCH\_SourceDocument.waitForPersistReady](classes/SCH_SourceDocument.md) 等到真正落盘； 只想查当前是否还在落盘，用 [SCH\_SourceDocument.getPersistState](classes/SCH_SourceDocument.md) \*\*落盘与画布计算是两条独立链路，各有一个等待接口\*\*： - 需要磁盘文件为最新（关工程 / 换会话 / 交付 / 被其它进程读取 eprj3 文件）→ [waitForPersistReady](classes/SCH_SourceDocument.md) - 需要画布重建到最新（读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口）→ [waitForAllDocsConsistent](classes/SCH_Document.md) 后者等待文档创建、初始化、实时同步批次与源码应用全部落定，并强制一轮拉取校验。写完 Source 后先调用它，可避免读到尚未重建的旧数据
 
 ```typescript
 class SCH_SourcePrimitiveWire
@@ -3536,6 +3802,8 @@ class SCH_Utils
 
 扩展 API 错误
 
+> 未实现、不支持或执行失败的接口统一抛出该错误，调用方可通过 `error instanceof SYS_ApiError && error.code === ESYS_ApiErrorCode.XXX` 精确判别
+
 ```typescript
 class SYS_ApiError extends Error
 ```
@@ -3550,17 +3818,21 @@ class SYS_ApiError extends Error
 
 System / external request class
 
+> Make secure cURL requests to external servers
+
 ```typescript
 class SYS_ClientUrl
 ```
 
-- **request**: `function request( 	url: string, 	method?: 'GET' | 'POST' | 'HEAD' | 'PUT' | 'DELETE' | 'PATCH', 	data?: string | Blob | FormData | URLSearchParams, 	options?: { headers?: { [header: string]: any }; integrity?: string }, 	succeedCallFn?: (data: Response) => void | Promise<void>, ): Promise<Response>;`
+- **request**: `function request( 	url: string, 	method?: 'GET' | 'POST' | 'HEAD' | 'PUT' | 'DELETE' | 'PATCH', 	data?: string | Blob | FormData | URLSearchParams, 	options?: ISYS_ClientUrlRequestOptions, 	succeedCallFn?: (data: Response) => void | Promise<void>, ): Promise<Response>;`
 
 ---
 
 ## SYS_Dialog
 
 System / dialog class
+
+> Generate dialog windows
 
 ```typescript
 class SYS_Dialog
@@ -3569,9 +3841,9 @@ class SYS_Dialog
 - **createdesignportal**: `function createDesignPortal(): IDesignPortal;`
 - **showconfirmationmessage**: `function showConfirmationMessage( 	content: string, 	title?: string, 	mainButtonTitle?: string, 	buttonTitle?: string, 	callbackFn?: (mainButtonClicked: boolean) => void, ): void;`
 - **showinformationmessage**: `function showInformationMessage(content: string, title?: string, buttonTitle?: string): void;`
-- **showinputdialog**: *(签名过长，请查看详细文档)*
-- **showselectdialog**: `function showSelectDialog( 	options: Array<string> | Array<{ value: string; displayContent: string }>, 	beforeContent?: string, 	afterContent?: string, 	title?: string, 	defaultOption?: string, 	multiple?: false, 	callbackFn?: (value: string) => void | Promise<void>, ): void;`
-- **showselectdialog_1**: `function showSelectDialog( 	options: Array<string> | Array<{ value: string; displayContent: string }>, 	beforeContent?: string, 	afterContent?: string, 	title?: string, 	defaultOption?: Array<string>, 	multiple?: true, 	callbackFn?: (value: Array<string>) => void | Promise<void>, ): void;`
+- **showinputdialog**: `function showInputDialog( 	beforeContent?: string, 	afterContent?: string, 	title?: string, 	type?: 		| 'color' 		| 'date' 		| 'datetime-local' 		| 'email' 		| 'mouth' 		| 'number' 		| 'password' 		| 'tel' 		| 'text' 		| 'time' 		| 'url' 		| 'week', 	value?: string | number, 	otherProperty?: ISYS_DialogShowInputOptions, 	callbackFn?: (value: any) => void, ): void;`
+- **showselectdialog**: `function showSelectDialog( 	options: Array<string> | Array<ISYS_DialogSelectOption>, 	beforeContent?: string, 	afterContent?: string, 	title?: string, 	defaultOption?: string, 	multiple?: false, 	callbackFn?: (value: string) => void | Promise<void>, ): void;`
+- **showselectdialog_1**: `function showSelectDialog( 	options: Array<string> | Array<ISYS_DialogSelectOption>, 	beforeContent?: string, 	afterContent?: string, 	title?: string, 	defaultOption?: Array<string>, 	multiple?: true, 	callbackFn?: (value: Array<string>) => void | Promise<void>, ): void;`
 
 ---
 
@@ -3579,13 +3851,15 @@ class SYS_Dialog
 
 System / runtime environment class
 
+> Get the runtime environment parameters of EasyEDA Pro
+
 ```typescript
 class SYS_Environment
 ```
 
 - **geteditorcomplieddate**: `function getEditorCompliedDate(): string;`
 - **geteditorcurrentversion**: `function getEditorCurrentVersion(onlySemantic?: boolean): string;`
-- **getuserinfo**: `function getUserInfo(): { 	username?: string; 	nickname?: string; 	avatar?: string; 	uuid?: string; 	customerCode?: string; };`
+- **getuserinfo**: `function getUserInfo(): ISYS_UserInfo;`
 - **isclient**: `function isClient(): boolean;`
 - **iseasyedaproedition**: `function isEasyEDAProEdition(): boolean;`
 - **iseditorcurrentversiongreaterthanorequal**: `function isEditorCurrentVersionGreaterThanOrEqual(version: string): boolean;`
@@ -3603,6 +3877,8 @@ class SYS_Environment
 
 系统 / 事件类
 
+> 注册系统级事件回调
+
 ```typescript
 class SYS_Event
 ```
@@ -3616,6 +3892,8 @@ class SYS_Event
 ## SYS_ExternalApi
 
 外部接口注入管理类
+
+> 提供扩展注入自己开发的上层接口的能力，供其他扩展、独立脚本与 runApi 调用； - 支持命名冲突检测：多个扩展注册同名接口时，输出冲突警告日志，调用时默认走最早注册的那个； - 支持生命周期管理：扩展卸载时自动注销其注册的接口，其他扩展再次调用该接口将报错； - 支持注入 Help 元数据：注册时附带说明、参数、返回值、示例，供 [SYS\_Help](classes/SYS_Help.md) 渐进式披露 调用入口为沙盒内的 `external` 对象（Proxy 动态调用），注册 / 注销统一通过本类的 `register` / `unregister`
 
 ```typescript
 class SYS_ExternalApi
@@ -3636,10 +3914,10 @@ class SYS_FileManager
 
 - **extractlibinfo**: `function extractLibInfo(data: File | Array<File>): Promise<any>;`
 - **extractprojectinfo**: `function extractProjectInfo(data: File): Promise<any>;`
-- **getcbbfilebycbbuuid**: `function getCbbFileByCbbUuid( 	cbbUuid: string, 	libraryUuid?: string, 	props?: { 		fileName?: string; 		password?: string; 		fileType?: 'epro' | 'epro2'; 		templateSchematicUuid?: string; 		templatePcbUuid?: string; 	}, ): Promise<File | undefined>;`
+- **getcbbfilebycbbuuid**: `function getCbbFileByCbbUuid( 	cbbUuid: string, 	libraryUuid?: string, 	props?: ISYS_FileManagerCbbFileOptions, ): Promise<File | undefined>;`
 - **getdevicefilebydeviceuuid**: `function getDeviceFileByDeviceUuid( 	deviceUuid: string | Array<string>, 	libraryUuid?: string, 	fileType?: 'elibz' | 'elibz2', ): Promise<File | undefined>;`
 - **getdocumentfile**: `function getDocumentFile( 	fileName?: string, 	password?: string, 	fileType?: 'epro' | 'epro2', ): Promise<File | undefined>;`
-- **getdocumentfootprintsources**: `function getDocumentFootprintSources(): Promise< 	Array<{ footprintUuid: string; documentSource: string }> >;`
+- **getdocumentfootprintsources**: `function getDocumentFootprintSources(): Promise<Array<ISYS_FileManagerDocumentFootprintSourceItem>>;`
 - **getdocumentsource**: `function getDocumentSource(): Promise<string | undefined>;`
 - **getfootprintfilebyfootprintuuid**: `function getFootprintFileByFootprintUuid( 	footprintUuid: string | Array<string>, 	libraryUuid?: string, 	fileType?: 'elibz' | 'elibz2', ): Promise<File | undefined>;`
 - **getpanellibraryfilebypanellibraryuuid**: `function getPanelLibraryFileByPanelLibraryUuid( 	panelLibraryUuid: string | Array<string>, 	libraryUuid?: string, 	fileType?: 'elibz' | 'elibz2', ): Promise<File | undefined>;`
@@ -3647,8 +3925,9 @@ class SYS_FileManager
 - **getprojectfilebyprojectuuid**: `function getProjectFileByProjectUuid( 	projectUuid: string, 	fileName?: string, 	password?: string, 	fileType?: 'epro' | 'epro2', ): Promise<File | undefined>;`
 - **getschematicfile**: `function getSchematicFile( 	fileName?: string, 	password?: string, 	fileType?: 'epro' | 'epro2', ): Promise<File | undefined>;`
 - **getsymbolfilebysymboluuid**: `function getSymbolFileBySymbolUuid( 	symbolUuid: string | Array<string>, 	libraryUuid?: string, 	fileType?: 'elibz' | 'elibz2', ): Promise<File | undefined>;`
-- **importprojectbyprojectfile**: *(签名过长，请查看详细文档)*
-- **importprojectbyprojectfile_1**: *(签名过长，请查看详细文档)*
+- **importlibrary**: `function importLibrary( 	libraryUuid: string, 	libraryFile: File, ): Promise<ILIB_LibraryFileImportResult | undefined>;`
+- **importprojectbyprojectfile**: `function importProjectByProjectFile( 	projectFile: File, 	fileType?: 		| 'JLCEDA' 		| 'JLCEDA Pro' 		| 'EasyEDA' 		| 'EasyEDA Pro' 		| 'Allegro' 		| 'OrCAD' 		| 'EAGLE' 		| 'KiCad' 		| 'PADS' 		| 'LTspice', 	props?: ISYS_FileManagerImportProjectOptions, 	saveTo?: TSYS_FileManagerImportProjectSaveTo, 	librariesImportSetting?: ISYS_FileManagerLibrariesImportOptions, ): Promise<IDMT_BriefProjectItem | undefined>;`
+- **importprojectbyprojectfile_1**: `function importProjectByProjectFile( 	projectFile: File, 	fileType?: 'Altium Designer' | 'Protel', 	props?: ISYS_FileManagerImportProjectOptions, 	saveTo?: TSYS_FileManagerImportProjectSaveTo, 	librariesImportSetting?: ISYS_FileManagerLibrariesImportOptions, ): Promise<IDMT_BriefProjectItem | undefined>;`
 - **setdocumentsource**: `function setDocumentSource(source: string): Promise<boolean>;`
 
 ---
@@ -3675,7 +3954,7 @@ class SYS_FileSystem
 - **openreadfiledialog_1**: `function openReadFileDialog( 	filenameExtensions?: string | Array<string>, 	multiFiles?: false, ): Promise<File | undefined>;`
 - **openreadfilepathdialog**: `function openReadFilePathDialog( 	filenameExtensions?: string | Array<string>, 	multiFiles?: true, ): Promise<Array<string>>;`
 - **openreadfilepathdialog_1**: `function openReadFilePathDialog( 	filenameExtensions?: string | Array<string>, 	multiFiles?: false, ): Promise<string | undefined>;`
-- **openreadfolderdialog**: `function openReadFolderDialog(): Promise<Array<{ relativePath: string; file: File }>>;`
+- **openreadfolderdialog**: `function openReadFolderDialog(): Promise<Array<ISYS_FileSystemFolderFileItem>>;`
 - **openreadfolderpathdialog**: `function openReadFolderPathDialog(): Promise<string | undefined>;`
 - **readfilefromfilesystem**: `function readFileFromFileSystem(uri: string): Promise<File | undefined>;`
 - **revokeobjecturl**: `function revokeObjectURL(url: string): void;`
@@ -3687,6 +3966,8 @@ class SYS_FileSystem
 ## SYS_FontManager
 
 System / font manager class
+
+> Configure the list of system fonts that EasyEDA Pro is allowed to use
 
 ```typescript
 class SYS_FontManager
@@ -3701,6 +3982,8 @@ class SYS_FontManager
 ## SYS_FormatConversion
 
 System / format conversion (Chameleon) class
+
+> Perform cross file format conversion with other board-level EDA software
 
 ```typescript
 class SYS_FormatConversion
@@ -3722,9 +4005,9 @@ class SYS_HeaderMenu
 ```
 
 - **insertheadermenus**: `function insertHeaderMenus(headerMenus: ISYS_HeaderMenus): Promise<void>;`
-- **insertsystemheadermenuitem**: `function insertSystemHeaderMenuItem( 	env: ESYS_HeaderMenuEnvironment, 	id: Array<string>, 	props: { 		title: string; 		registerFn?: string; 		icon?: string; 		shortcutKey?: TSYS_ShortcutKeys; 		menuItems?: Array<ISYS_HeaderMenuSub1MenuItem | ISYS_HeaderMenuSub2MenuItem | null>; 		insertDividerBefore?: boolean; 		insertDividerAfter?: boolean; 		insertBefore?: string; 		crossDividerWhenInsert?: boolean; 	}, ): Promise<string | undefined>;`
+- **insertsystemheadermenuitem**: `function insertSystemHeaderMenuItem( 	env: ESYS_HeaderMenuEnvironment, 	id: Array<string>, 	props: ISYS_HeaderMenuInsertSystemMenuItemOptions, ): Promise<string | undefined>;`
 - **removeheadermenus**: `function removeHeaderMenus(): void;`
-- **removesystemheadermenuitem**: `function removeSystemHeaderMenuItem( 	id: Array<string>, 	props?: { 		removeTheBeforeDivider?: boolean; 		removeTheAfterDivider?: boolean; 	}, ): Promise<boolean>;`
+- **removesystemheadermenuitem**: `function removeSystemHeaderMenuItem( 	id: Array<string>, 	props?: ISYS_HeaderMenuRemoveSystemMenuItemOptions, ): Promise<boolean>;`
 - **replaceheadermenus**: `function replaceHeaderMenus(headerMenus: ISYS_HeaderMenus): Promise<void>;`
 
 ---
@@ -3732,6 +4015,8 @@ class SYS_HeaderMenu
 ## SYS_Help
 
 Help 渐进式披露类
+
+> 用于渐进式披露外部 API（`eda`）、lc-protocol 格式类型（`format`）与扩展注入接口（`external`）的信息； AI 可先获取 API 总览（各命名空间下全部类型条目 `{ name, comment }`）， 再按需查询单个命名空间、单个类 / 类型、单个方法的详细用法（入参、出参、返回值）， 无需翻阅大量外部文档
 
 ```typescript
 class SYS_Help
@@ -3744,6 +4029,8 @@ class SYS_Help
 ## SYS_I18n
 
 System / multilingual class
+
+> Use the multilingual system to display multilingual text
 
 ```typescript
 class SYS_I18n
@@ -3774,7 +4061,7 @@ class SYS_IFrame
 - **hideiframe**: `function hideIFrame(id?: string): Promise<boolean>;`
 - **isiframealreadyexist**: `function isIFrameAlreadyExist(id: string): Promise<boolean>;`
 - **modifyiframe**: `function modifyIFrame( 	id: string, 	props: { 		title?: string; 		width?: number; 		height?: number; 		x?: number; 		y?: number; 	}, ): Promise<boolean>;`
-- **openiframe**: `function openIFrame( 	htmlFileName: string, 	width?: number, 	height?: number, 	id?: string, 	props?: { 		maximizeButton?: boolean; 		minimizeButton?: boolean; 		minimizeStyle?: 'collapsed' | 'constricted'; 		buttonCallbackFn?: (button: 'close' | 'minimize' | 'maximize') => void | Promise<void>; 		onBeforeCloseCallFn?: () => boolean | undefined | Promise<boolean | undefined>; 		grayscaleMask?: boolean; 		title?: string; 		x?: number; 		y?: number; 	}, ): Promise<boolean>;`
+- **openiframe**: `function openIFrame( 	htmlFileName: string, 	width?: number, 	height?: number, 	id?: string, 	props?: ISYS_IFrameOpenOptions, ): Promise<boolean>;`
 - **showiframe**: `function showIFrame(id?: string): Promise<boolean>;`
 
 ---
@@ -3805,7 +4092,7 @@ class SYS_Log
 - **add**: `function add(message: string, type?: ESYS_LogType): void;`
 - **clear**: `function clear(): void;`
 - **export**: `function export(types?: ESYS_LogType | Array<ESYS_LogType>): void;`
-- **find**: `function find( 	message: 		| string 		| Array< 			| string 			| { 				text: string; 				attr?: { 					id?: string; 					path?: string; 					sheet?: string; 					pcbid?: string; 					type?: string; 				}; 			} 		>, 	types?: ESYS_LogType | Array<ESYS_LogType>, ): Promise<Array<ISYS_LogLine>>;`
+- **find**: `function find( 	message: string | Array<string | ISYS_LogFindCondition>, 	types?: ESYS_LogType | Array<ESYS_LogType>, ): Promise<Array<ISYS_LogLine>>;`
 - **sort**: `function sort(types?: ESYS_LogType | Array<ESYS_LogType>): Promise<Array<ISYS_LogLine>>;`
 
 ---
@@ -3813,6 +4100,8 @@ class SYS_Log
 ## SYS_Math
 
 System / math class
+
+> Provides polygon geometry calculation methods, supporting discrete point coordinates and [TPCB\_PolygonSourceArray](types/TPCB_PolygonSourceArray.md) polygon data
 
 ```typescript
 class SYS_Math
@@ -3841,6 +4130,8 @@ class SYS_Math
 
 System / message notification class
 
+> Generate various non-intrusive reminders for users
+
 ```typescript
 class SYS_Message
 ```
@@ -3856,6 +4147,8 @@ class SYS_Message
 ## SYS_MessageBox
 
 System / message box class
+
+> Generate message boxes
 
 ```typescript
 class SYS_MessageBox
@@ -3953,13 +4246,15 @@ class SYS_Setting
 
 System / shortcut key class
 
+> Register and manage system shortcut keys
+
 ```typescript
 class SYS_ShortcutKey
 ```
 
 - **get**: `function get(id: string): ISYS_ShortcutKeyDataWithUserDefinedShortcutKey | undefined;`
 - **getall**: `function getAll(): Record<string, ISYS_ShortcutKeyDataWithUserDefinedShortcutKey>;`
-- **getshortcutkeys**: `function getShortcutKeys( 	includeSystem?: boolean, ): Promise< 	Array<{ 		shortcutKey: TSYS_ShortcutKeys; 		title: string; 		documentType: Array<ESYS_ShortcutKeyEffectiveEditorRange>; 		scene: Array<ESYS_ShortcutKeyEffectiveEditorScene>; 	}> >;`
+- **getshortcutkeys**: `function getShortcutKeys(includeSystem?: boolean): Promise<Array<ISYS_ShortcutKeyItem>>;`
 - **register**: `function register(id: string, props: ISYS_ShortcutKeyDataWithCallFn): boolean;`
 - **registershortcutkey**: `function registerShortcutKey( 	shortcutKey: TSYS_ShortcutKeys, 	title: string, 	callbackFn: (shortcutKey: TSYS_ShortcutKeys) => void | Promise<void>, 	documentType?: Array<ESYS_ShortcutKeyEffectiveEditorRange>, 	scene?: Array<ESYS_ShortcutKeyEffectiveEditorScene>, ): Promise<boolean>;`
 - **unregister**: `function unregister(id: string): boolean;`
@@ -3970,6 +4265,8 @@ class SYS_ShortcutKey
 ## SYS_Storage
 
 System / storage class
+
+> APIs that can perform extension user configuration storage and browser local storage operations
 
 ```typescript
 class SYS_Storage
@@ -3988,6 +4285,8 @@ class SYS_Storage
 
 System / timer class
 
+> Set Timer
+
 ```typescript
 class SYS_Timer
 ```
@@ -4002,6 +4301,8 @@ class SYS_Timer
 ## SYS_ToastMessage
 
 System / toast message class
+
+> Pops up a brief message notification at the edge of the screen, which will automatically disappear after a certain period of time
 
 ```typescript
 class SYS_ToastMessage
@@ -4019,8 +4320,8 @@ System / tool class
 class SYS_Tool
 ```
 
-- **netlistcomparison**: `function netlistComparison( 	netlist1: string | { projectUuid: string; documentUuid: string } | File, 	netlist2: string | { projectUuid: string; documentUuid: string } | File, ): Promise< 	Array<{ 		type: 'Net' | 'Component'; 		object: string; 		netlist1Name: Array<string>; 		netlist2Name: Array<string>; 	}> >;`
-- **pcbcomparison**: `function pcbComparison( 	pcb1: string | { projectUuid: string; pcbUuid: string } | File, 	pcb2: string | { projectUuid: string; pcbUuid: string } | File, 	options?: { 		valUnit?: ESYS_Unit.MIL | ESYS_Unit.MILLIMETER | ESYS_Unit.INCH | ESYS_Unit.CENTIMETER; 		deviation?: number; 		comparisonSize?: number; 	}, ): Promise<ISYS_ComparisonResponse>;`
+- **netlistcomparison**: `function netlistComparison( 	netlist1: string | ISYS_ToolNetlistSource | File, 	netlist2: string | ISYS_ToolNetlistSource | File, ): Promise<Array<ISYS_ToolNetlistComparisonItem>>;`
+- **pcbcomparison**: `function pcbComparison( 	pcb1: string | ISYS_ToolPcbSource | File, 	pcb2: string | ISYS_ToolPcbSource | File, 	options?: ISYS_ToolPcbComparisonOptions, ): Promise<ISYS_ComparisonResponse>;`
 - **schematiccomparison**: `function schematicComparison( 	schematicUuid1: string, 	schematicUuid2: string, ): Promise<ISYS_ComparisonResponse>;`
 
 ---
@@ -4028,6 +4329,8 @@ class SYS_Tool
 ## SYS_Unit
 
 System / unit class
+
+> Controls the system data units and unit conversion basic functions. Currently, the schematic data unit span is equivalent to `10mil` or `0.01inch`, and the PCB data unit span is equivalent to `mil`
 
 ```typescript
 class SYS_Unit
@@ -4047,6 +4350,8 @@ class SYS_Unit
 
 System / WebSocket class
 
+> Interact with the WebSocket server
+
 ```typescript
 class SYS_WebSocket
 ```
@@ -4061,15 +4366,17 @@ class SYS_WebSocket
 
 System / window class
 
+> For security, only limited window navigation and listening support is provided. For more operations, use the iframe window [SYS\_IFrame](classes/SYS_IFrame.md)
+
 ```typescript
 class SYS_Window
 ```
 
-- **addeventlistener**: `function addEventListener( 	type: ESYS_WindowEventType, 	listener: (ev: any) => any, 	options?: { capture?: boolean; once?: boolean; passive?: boolean; signal?: AbortSignal }, ): ISYS_WindowEventListenerRemovableObject | undefined;`
+- **addeventlistener**: `function addEventListener( 	type: ESYS_WindowEventType, 	listener: (ev: any) => any, 	options?: ISYS_WindowAddEventListenerOptions, ): ISYS_WindowEventListenerRemovableObject | undefined;`
 - **getcurrenttheme**: `function getCurrentTheme(): Promise<ESYS_Theme>;`
 - **geturlanchor**: `function getUrlAnchor(): string;`
 - **geturlparam**: `function getUrlParam(key: string): string | null;`
-- **getviewportsize**: `function getViewportSize(): { width: number; height: number };`
+- **getviewportsize**: `function getViewportSize(): ISYS_ViewportSize;`
 - **hidestartpagequickstartitems**: `function hideStartPageQuickStartItems(items: Array<ESYS_StartPageQuickStartItem>): Promise<boolean>;`
 - **hidestartpagesupportfloatbaritems**: `function hideStartPageSupportFloatBarItems(): Promise<boolean>;`
 - **open**: `function open(url: string, target?: ESYS_WindowOpenTarget): void;`

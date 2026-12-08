@@ -82,7 +82,7 @@ Filter and get log entries
 
 ---
 
-## 方法详情
+## Method Details
 
 ### add
 
@@ -262,21 +262,7 @@ Find entries
 
 ```typescript
 function find(
-	message:
-		| string
-		| Array<
-			| string
-			| {
-				text: string;
-				attr?: {
-					id?: string;
-					path?: string;
-					sheet?: string;
-					pcbid?: string;
-					type?: string;
-				};
-			}
-		>,
+	message: string | Array<string | ISYS_LogFindCondition>,
 	types?: ESYS_LogType | Array<ESYS_LogType>,
 ): Promise<Array<ISYS_LogLine>>;
 ```
@@ -302,7 +288,7 @@ message
 
 </td><td>
 
-string \| Array&lt;string \| { text: string; attr?: { id?: string; path?: string; sheet?: string; pcbid?: string; type?: string } }&gt;
+string \| Array&lt;string \| [ISYS\_LogFindCondition](../interfaces/ISYS_LogFindCondition.md)<!-- -->&gt;
 
 </td><td>
 

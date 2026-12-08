@@ -121,7 +121,7 @@ _(Optional)_ Button style type: default / primary / danger / forbidden / text
 
 ---
 
-## 属性详情
+## Property Details
 
 ### disabled
 

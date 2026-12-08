@@ -316,7 +316,7 @@ _(Optional)_ Current input value
 
 ---
 
-## 属性详情
+## Property Details
 
 ### clearbtn
 

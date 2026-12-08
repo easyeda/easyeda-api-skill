@@ -136,7 +136,7 @@ _(Optional)_ Text displayed next to the checkbox
 
 ---
 
-## 属性详情
+## Property Details
 
 ### checked
 

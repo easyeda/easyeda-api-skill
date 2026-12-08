@@ -283,7 +283,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -298,16 +298,10 @@ Create Device
 ```typescript
 function create(
 	component:
-		| {
-			libraryType?: ELIB_LibraryType.DEVICE;
-			libraryUuid: string;
-			uuid: string;
-			symbol?: { uuid: string; libraryUuid: string };
-			symbolName?: string;
-		}
+		| ISCH_PrimitiveComponentDeviceRef
 		| ILIB_DeviceItem
 		| ILIB_DeviceSearchItem
-		| { libraryType: ELIB_LibraryType.SYMBOL; libraryUuid: string; uuid: string }
+		| ISCH_PrimitiveComponentSymbolRef
 		| ILIB_SymbolItem
 		| ILIB_SymbolSearchItem,
 	x: number,
@@ -341,7 +335,7 @@ component
 
 </td><td>
 
-{ libraryType?: [ELIB\_LibraryType.DEVICE](../enums/ELIB_LibraryType.md)<!-- -->; libraryUuid: string; uuid: string; symbol?: { uuid: string; libraryUuid: string }; symbolName?: string; } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md) \| { libraryType: [ELIB\_LibraryType.SYMBOL](../enums/ELIB_LibraryType.md)<!-- -->; libraryUuid: string; uuid: string } \| [ILIB\_SymbolItem](../interfaces/ILIB_SymbolItem.md) \| [ILIB\_SymbolSearchItem](../interfaces/ILIB_SymbolSearchItem.md)
+[ISCH\_PrimitiveComponentDeviceRef](../interfaces/ISCH_PrimitiveComponentDeviceRef.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md) \| [ISCH\_PrimitiveComponentSymbolRef](../interfaces/ISCH_PrimitiveComponentSymbolRef.md) \| [ILIB\_SymbolItem](../interfaces/ILIB_SymbolItem.md) \| [ILIB\_SymbolSearchItem](../interfaces/ILIB_SymbolSearchItem.md)
 
 </td><td>
 
@@ -451,6 +445,8 @@ Device primitive object  cli - 画布图元创建需前端已打开对应图页�
 
 - 引脚坐标可能不在布线栅格上（如出现 `698.5` 半格值），连接导线时两端须使用\*\*原始坐标\*\*，四舍五入会使端点散落为大量 `$xNnn` 短线； - `rotation` / `mirror` 必须填写\*\*真实值\*\*，硬编码 0 会使 90° 器件的引脚整体错位； - `x` / `y` 是器件锚点，不是外形中心；放置前应先用 [LIB\_Symbol.getGeometry()](./LIB_Symbol.md) 获取符号外形与引脚相对坐标， 放置后再用 [SCH\_SourcePin.getGeometry()](./SCH_SourcePin.md) 复核引脚绝对位置。
 
+\*\*非工程库器件的版本\*\*：来源库版本与工程库中的版本不同时，使用本次传入的来源库器件版本放置。 不弹出「工程库存在其他版本」确认框，也不受系统设置「放置更新的器件」影响
+
 \*\*指定具体符号\*\*：一个器件可绑定多个符号，放置时可指定使用哪一个：
 
 - 指定 `component.symbol`<!-- -->（含 `uuid` + `libraryUuid`<!-- -->）时使用该库内符号； - 指定 `component.symbolName`<!-- -->（纯文本）时，按设置内的\*\*优先库路径\*\*（见 ） 依次匹配库中同名符号，首个命中项即为实际符号； - 两者均省略时使用器件的主符号； - 同时给出 `symbol` 与 `symbolName` 时以 `symbol` 为准。
@@ -496,7 +492,7 @@ Create Reuse block symbol
 
 ```typescript
 function createCbbSymbol(
-	cbbSymbol: { libraryUuid: string; cbbUuid: string; uuid?: string },
+	cbbSymbol: ISCH_CbbSymbolRef,
 	x: number,
 	y: number,
 	rotation?: number,
@@ -525,7 +521,7 @@ cbbSymbol
 
 </td><td>
 
-\{ libraryUuid: string; cbbUuid: string; uuid?: string \}
+[ISCH\_CbbSymbolRef](../interfaces/ISCH_CbbSymbolRef.md)
 
 </td><td>
 
@@ -1401,9 +1397,10 @@ const pins = await eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(compId);
 // 3. 清理测试图元（查询类需要清理）
 await eda.sch_PrimitiveComponent.delete([compId]);
 
-console.log('pin count:', pins.length);
-console.log('first pin number:', pins[0].pinNumber);
-console.log('first pin type:', pins[0].pinType);
+// 4. 查无该器件时返回 undefined，按可选值处理，不要依赖异常判空
+console.log('pin count:', pins?.length ?? 0);
+console.log('first pin number:', pins?.[0]?.pinNumber);
+console.log('first pin type:', pins?.[0]?.pinType);
 ```
 
 ### getallprimitiveid
@@ -1553,25 +1550,7 @@ Modify Device
 ```typescript
 function modify(
 	primitiveId: string | ISCH_PrimitiveComponent,
-	property: {
-		x?: number;
-		y?: number;
-		rotation?: number;
-		mirror?: boolean;
-		addIntoBom?: boolean;
-		addIntoPcb?: boolean;
-		designator?: string | null;
-		name?: string | null;
-		uniqueId?: string | null;
-		manufacturer?: string | null;
-		manufacturerId?: string | null;
-		supplier?: string | null;
-		supplierId?: string | null;
-		subPartName?: string;
-		symbol?: { uuid?: string; libraryUuid?: string; name?: string } | null;
-		footprint?: { uuid?: string; libraryUuid?: string; name?: string } | null;
-		otherProperty?: Record<string, string | number | boolean>;
-	},
+	property: ISCH_PrimitiveComponentModifyOptions,
 ): Promise<ISCH_PrimitiveComponent | undefined>;
 ```
 
@@ -1609,9 +1588,11 @@ property
 
 </td><td>
 
-{ x?: number; y?: number; rotation?: number; mirror?: boolean; addIntoBom?: boolean; addIntoPcb?: boolean; designator?: string \| null; name?: string \| null; uniqueId?: string \| null; manufacturer?: string \| null; manufacturerId?: string \| null; supplier?: string \| null; supplierId?: string \| null; subPartName?: string; symbol?: { uuid?: string; libraryUuid?: string; name?: string } \| null; footprint?: { uuid?: string; libraryUuid?: string; name?: string } \| null; otherProperty?: Record&lt;string, string \| number \| boolean&gt;; }
+[ISCH\_PrimitiveComponentModifyOptions](../interfaces/ISCH_PrimitiveComponentModifyOptions.md)
 
 </td><td>
+
+修改参数（[ISCH\_PrimitiveComponentModifyOptions](../interfaces/ISCH_PrimitiveComponentModifyOptions.md)<!-- -->），未传入的字段保持原值不变，传 `null` 表示将对应属性置空
 
 </td></tr>
 </tbody></table>
@@ -1674,10 +1655,10 @@ Place reuse block schematic sheet
 
 ```typescript
 function placeCbbSchematicPage(
-	cbbSchematicPage: { libraryUuid: string; cbbUuid: string; uuid: string },
+	cbbSchematicPage: ISCH_CbbSchematicPageRef,
 	x: number,
 	y: number,
-	props?: { reimportWhenNameRepeated?: boolean },
+	props?: ISCH_CbbSchematicPagePlaceOptions,
 ): Promise<boolean>;
 ```
 
@@ -1702,7 +1683,7 @@ cbbSchematicPage
 
 </td><td>
 
-\{ libraryUuid: string; cbbUuid: string; uuid: string \}
+[ISCH\_CbbSchematicPageRef](../interfaces/ISCH_CbbSchematicPageRef.md)
 
 </td><td>
 
@@ -1741,11 +1722,11 @@ props
 
 </td><td>
 
-\{ reimportWhenNameRepeated?: boolean \}
+[ISCH\_CbbSchematicPagePlaceOptions](../interfaces/ISCH_CbbSchematicPagePlaceOptions.md)
 
 </td><td>
 
-_(Optional)_ 放置参数：`reimportWhenNameRepeated` 当存在重名模块时是否重新引入，默认 `true` ADD since EDA v4.2
+_(Optional)_ 放置参数（[ISCH\_CbbSchematicPagePlaceOptions](../interfaces/ISCH_CbbSchematicPagePlaceOptions.md)<!-- -->）：`reimportWhenNameRepeated` 表示当存在重名模块时是否重新引入，默认 `true` ADD since EDA v4.2
 
 </td></tr>
 </tbody></table>
@@ -1768,7 +1749,7 @@ Place with the mouse device
 
 ```typescript
 function placeComponentWithMouse(
-	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem,
+	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem,
 	subPartName?: string,
 ): Promise<boolean>;
 ```
@@ -1794,7 +1775,7 @@ component
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
+[ISCH\_PrimitiveComponentRef](../interfaces/ISCH_PrimitiveComponentRef.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
 
 </td><td>
 
@@ -1840,7 +1821,7 @@ Place with the mouse symbol
 
 ```typescript
 function placeSymbolWithMouse(
-	symbol: { libraryUuid: string; uuid: string } | ILIB_SymbolItem | ILIB_SymbolSearchItem,
+	symbol: ISCH_PrimitiveComponentRef | ILIB_SymbolItem | ILIB_SymbolSearchItem,
 	subPartName?: string,
 	properties?: Record<string, boolean | number | string | undefined>,
 ): Promise<boolean>;
@@ -1867,7 +1848,7 @@ symbol
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_SymbolItem](../interfaces/ILIB_SymbolItem.md) \| [ILIB\_SymbolSearchItem](../interfaces/ILIB_SymbolSearchItem.md)
+[ISCH\_PrimitiveComponentRef](../interfaces/ISCH_PrimitiveComponentRef.md) \| [ILIB\_SymbolItem](../interfaces/ILIB_SymbolItem.md) \| [ILIB\_SymbolSearchItem](../interfaces/ILIB_SymbolSearchItem.md)
 
 </td><td>
 
@@ -1926,7 +1907,7 @@ Set the device UUID associated with the AnalogGround net flag in the extension A
 
 ```typescript
 function setNetFlagComponentUuid_AnalogGround(
-	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem,
+	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem,
 ): Promise<boolean>;
 ```
 
@@ -1951,7 +1932,7 @@ component
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
+[ISCH\_PrimitiveComponentRef](../interfaces/ISCH_PrimitiveComponentRef.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
 
 </td><td>
 
@@ -1978,7 +1959,7 @@ Set the device UUID associated with the Ground net flag in the extension API
 
 ```typescript
 function setNetFlagComponentUuid_Ground(
-	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem,
+	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem,
 ): Promise<boolean>;
 ```
 
@@ -2003,7 +1984,7 @@ component
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
+[ISCH\_PrimitiveComponentRef](../interfaces/ISCH_PrimitiveComponentRef.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
 
 </td><td>
 
@@ -2030,7 +2011,7 @@ Set the device UUID associated with the Power net flag in the extension API
 
 ```typescript
 function setNetFlagComponentUuid_Power(
-	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem,
+	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem,
 ): Promise<boolean>;
 ```
 
@@ -2055,7 +2036,7 @@ component
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
+[ISCH\_PrimitiveComponentRef](../interfaces/ISCH_PrimitiveComponentRef.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
 
 </td><td>
 
@@ -2082,7 +2063,7 @@ Set the device UUID associated with the ProtectGround net flag in the extension 
 
 ```typescript
 function setNetFlagComponentUuid_ProtectGround(
-	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem,
+	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem,
 ): Promise<boolean>;
 ```
 
@@ -2107,7 +2088,7 @@ component
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
+[ISCH\_PrimitiveComponentRef](../interfaces/ISCH_PrimitiveComponentRef.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
 
 </td><td>
 
@@ -2134,7 +2115,7 @@ Set the device UUID associated with the BI net port in the extension API
 
 ```typescript
 function setNetPortComponentUuid_BI(
-	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem,
+	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem,
 ): Promise<boolean>;
 ```
 
@@ -2159,7 +2140,7 @@ component
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
+[ISCH\_PrimitiveComponentRef](../interfaces/ISCH_PrimitiveComponentRef.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
 
 </td><td>
 
@@ -2186,7 +2167,7 @@ Set the device UUID associated with the IN net port in the extension API
 
 ```typescript
 function setNetPortComponentUuid_IN(
-	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem,
+	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem,
 ): Promise<boolean>;
 ```
 
@@ -2211,7 +2192,7 @@ component
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
+[ISCH\_PrimitiveComponentRef](../interfaces/ISCH_PrimitiveComponentRef.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
 
 </td><td>
 
@@ -2238,7 +2219,7 @@ Set the device UUID associated with the OUT net port in the extension API
 
 ```typescript
 function setNetPortComponentUuid_OUT(
-	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem,
+	component: ISCH_PrimitiveComponentRef | ILIB_DeviceItem | ILIB_DeviceSearchItem,
 ): Promise<boolean>;
 ```
 
@@ -2263,7 +2244,7 @@ component
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
+[ISCH\_PrimitiveComponentRef](../interfaces/ISCH_PrimitiveComponentRef.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
 
 </td><td>
 

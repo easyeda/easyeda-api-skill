@@ -76,7 +76,7 @@ Log type
 
 ---
 
-## 属性详情
+## Property Details
 
 ### message
 

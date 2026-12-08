@@ -105,7 +105,7 @@ Create Pad
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -380,6 +380,10 @@ _(Optional)_ Whether it is locked
 Promise&lt;[IPCB\_PrimitivePad](./IPCB_PrimitivePad.md) \| undefined&gt;
 
 Pad primitive object
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -851,24 +855,7 @@ Modify Pad
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitivePad,
-	property: {
-		layer?: TPCB_LayersOfPad;
-		padNumber?: string;
-		x?: number;
-		y?: number;
-		rotation?: number;
-		pad?: TPCB_PrimitivePadShape;
-		net?: string;
-		hole?: TPCB_PrimitivePadHole | null;
-		holeOffsetX?: number;
-		holeOffsetY?: number;
-		holeRotation?: number;
-		metallization?: boolean;
-		specialPad?: TPCB_PrimitiveSpecialPadShape;
-		solderMaskAndPasteMaskExpansion?: IPCB_PrimitiveSolderMaskAndPasteMaskExpansion | null;
-		heatWelding?: IPCB_PrimitivePadHeatWelding | null;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitivePadModifyOptions,
 ): Promise<IPCB_PrimitivePad | undefined>;
 ```
 
@@ -906,7 +893,7 @@ property
 
 </td><td>
 
-{ layer?: [TPCB\_LayersOfPad](../types/TPCB_LayersOfPad.md)<!-- -->; padNumber?: string; x?: number; y?: number; rotation?: number; pad?: [TPCB\_PrimitivePadShape](../types/TPCB_PrimitivePadShape.md)<!-- -->; net?: string; hole?: [TPCB\_PrimitivePadHole](../types/TPCB_PrimitivePadHole.md) \| null; holeOffsetX?: number; holeOffsetY?: number; holeRotation?: number; metallization?: boolean; specialPad?: [TPCB\_PrimitiveSpecialPadShape](../types/TPCB_PrimitiveSpecialPadShape.md)<!-- -->; solderMaskAndPasteMaskExpansion?: [IPCB\_PrimitiveSolderMaskAndPasteMaskExpansion](../interfaces/IPCB_PrimitiveSolderMaskAndPasteMaskExpansion.md) \| null; heatWelding?: [IPCB\_PrimitivePadHeatWelding](../interfaces/IPCB_PrimitivePadHeatWelding.md) \| null; primitiveLock?: boolean }
+[IPCB\_PrimitivePadModifyOptions](../interfaces/IPCB_PrimitivePadModifyOptions.md)
 
 </td><td>
 

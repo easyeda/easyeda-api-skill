@@ -2,7 +2,7 @@
 
 > Warning: This API is now obsolete.
 >
-> 请使用 `ESYS_PanelTab` 替代 since EDA v4.2
+> 请使用 [ESYS\_PanelTab](./ESYS_PanelTab.md) 替代 since EDA v4.2
 
 Right panel tab
 

@@ -129,7 +129,7 @@ Get the property state: primitive type
 
 ---
 
-## 方法详情
+## Method Details
 
 ### addsoldermaskfill
 

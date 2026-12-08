@@ -94,7 +94,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### createnetlabel
 
@@ -481,23 +481,7 @@ Modify Property
 ```typescript
 function modify(
 	primitiveId: string | ISCH_PrimitiveAttribute,
-	property: {
-		x?: number | null;
-		y?: number | null;
-		rotation?: number | null;
-		color?: string | null;
-		fontName?: string | null;
-		fontSize?: number | null;
-		bold?: boolean | null;
-		italic?: boolean | null;
-		underLine?: boolean | null;
-		alignMode?: ESCH_PrimitiveTextAlignMode | null;
-		fillColor?: string | null;
-		key?: string;
-		value?: string;
-		keyVisible?: boolean | null;
-		valueVisible?: boolean | null;
-	},
+	property: ISCH_PrimitiveAttributeModifyOptions,
 ): Promise<ISCH_PrimitiveAttribute | undefined>;
 ```
 
@@ -535,7 +519,7 @@ property
 
 </td><td>
 
-{ x?: number \| null; y?: number \| null; rotation?: number \| null; color?: string \| null; fontName?: string \| null; fontSize?: number \| null; bold?: boolean \| null; italic?: boolean \| null; underLine?: boolean \| null; alignMode?: [ESCH\_PrimitiveTextAlignMode](../enums/ESCH_PrimitiveTextAlignMode.md) \| null; fillColor?: string \| null; key?: string; value?: string; keyVisible?: boolean \| null; valueVisible?: boolean \| null }
+[ISCH\_PrimitiveAttributeModifyOptions](../interfaces/ISCH_PrimitiveAttributeModifyOptions.md)
 
 </td><td>
 

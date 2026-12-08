@@ -50,7 +50,7 @@ _(Optional)_ 类废弃说明
 
 </td><td>
 
-Array&lt;string \| { name: string; comment?: string; visibility?: string }&gt;
+Array&lt;string \| { name: string; comment?: string; visibility?: string; hasRemarks?: boolean; }&gt;
 
 </td><td>
 
@@ -121,7 +121,7 @@ _(Optional)_ 类可见性（`public` / `beta` / `alpha`<!-- -->）
 
 ---
 
-## 属性详情
+## Property Details
 
 ### deprecated
 
@@ -186,7 +186,7 @@ visibility?: string;
 
 ---
 
-## 方法详情
+## Method Details
 
 ### methods
 
@@ -197,9 +197,17 @@ visibility?: string;
 ## Signature
 
 ```typescript
-methods: Array<string | { name: string; comment?: string; visibility?: string }>;
+methods: Array<
+	| string
+	| {
+		name: string;
+		comment?: string;
+		visibility?: string;
+		hasRemarks?: boolean;
+	}
+>;
 ```
 
 ## Remarks
 
-类场景为方法条目 `{ name, comment, visibility }`<!-- -->；external 场景为接口名 `string`<!-- -->（无注释结构）
+类场景为方法条目 `{ name, comment, visibility, hasRemarks }`<!-- -->；external 场景为接口名 `string`<!-- -->（无注释结构）

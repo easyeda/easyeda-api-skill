@@ -97,7 +97,7 @@ Array&lt;[IPNL\_LayerSchemeOption](./IPNL_LayerSchemeOption.md)<!-- -->&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### label
 

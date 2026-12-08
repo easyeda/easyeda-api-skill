@@ -207,7 +207,7 @@ Calculate the symmetric difference (XOR) of two polygons
 
 ---
 
-## 方法详情
+## Method Details
 
 ### bboxintersects
 
@@ -338,6 +338,8 @@ Area (absolute area for a single polygon, net area for a polygon group)
 ## Remarks
 
 Calculated using the Shoelace formula: - When a single polygon is passed in, the absolute area of the polygon is returned - When a polygon group ([TSYS\_MathPolygonGroup](../types/TSYS_MathPolygonGroup.md)<!-- -->, such as the return value of Boolean operations) is passed in, the net area is obtained by subtracting the sum of all hole areas from the sum of all outer ring areas
+
+- 传入单个多边形时，返回该多边形的绝对面积 - 传入多边形组（[TSYS\_MathPolygonGroup](../types/TSYS_MathPolygonGroup.md)<!-- -->，如布尔运算的返回值）时， 计算所有外环面积之和减去所有孔洞面积之和，得到净面积
 
 ## Example
 
@@ -786,6 +788,12 @@ Polygon
 
 Centroid coordinate
 
+## Remarks
+
+按面积加权：外环计入正权重、孔洞计入负权重，因此带孔区域的质心不在孔洞内
+
+传入多边形组（[TSYS\_MathPolygonGroup](../types/TSYS_MathPolygonGroup.md)<!-- -->）时按各环的净面积合并，结果落在实际图形上 退化为零面积（全部顶点共线、孔洞大于外环）时返回顶点均值
+
 ## Example
 
 ```javascript
@@ -874,6 +882,10 @@ Polygon 2
 
 Polygon group of the intersection result. An empty array means no intersection
 
+## Remarks
+
+返回值的 `outer` / `holes` 是\*\*不重复首点\*\*的顶点序列，面积可直接交给 [calculateArea](./SYS_Math.md) 计算。相邻多边形只有公共边、没有公共面积时 （例如两个矩形贴边），交集退化为线段，本方法丢弃这类退化环、返回空数组
+
 ## Example
 
 ```javascript
@@ -887,7 +899,7 @@ console.log('重叠区域个数：', overlap.length);
 console.log('重叠区域外环顶点：', overlap[0].outer.length, '个');
 console.log('重叠区域孔洞数：', overlap[0].holes.length);
 
-// 3. 交集面积：100 x 100 与 100 x 80 的重叠部分为 50 x 40 = 2000
+// 3. 交集面积：x 方向 50..100 与 y 方向 20..60 的重叠部分为 50 x 40 = 2000
 console.log('重叠区域面积：', eda.sys_Math.calculateArea(overlap));
 
 // 4. 完全分离的两个多边形没有交集，返回空数组

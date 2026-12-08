@@ -109,7 +109,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -274,6 +274,10 @@ _(Optional)_ Pin type
 Promise&lt;[ISCH\_PrimitivePin](./ISCH_PrimitivePin.md) \| undefined&gt;
 
 Pin primitive object  cli - 画布图元创建需前端已打开对应图页；Source API 暂未提供对应 add 接口
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -635,19 +639,7 @@ Modify Pin
 ```typescript
 function modify(
 	primitiveId: string | ISCH_PrimitivePin | ISCH_PrimitiveComponentPin,
-	property: {
-		x?: number;
-		y?: number;
-		pinNumber?: string;
-		pinName?: string;
-		rotation?: number;
-		pinLength?: number;
-		pinColor?: string | null;
-		pinShape?: ESCH_PrimitivePinShape;
-		pinType?: ESCH_PrimitivePinType;
-		noConnected?: boolean;
-		otherProperty?: Record<string, string | number | boolean>;
-	},
+	property: ISCH_PrimitivePinModifyOptions,
 ): Promise<ISCH_PrimitivePin | ISCH_PrimitiveComponentPin | undefined>;
 ```
 
@@ -685,7 +677,7 @@ property
 
 </td><td>
 
-{ x?: number; y?: number; pinNumber?: string; pinName?: string; rotation?: number; pinLength?: number; pinColor?: string \| null; pinShape?: [ESCH\_PrimitivePinShape](../enums/ESCH_PrimitivePinShape.md)<!-- -->; pinType?: [ESCH\_PrimitivePinType](../enums/ESCH_PrimitivePinType.md)<!-- -->; noConnected?: boolean; otherProperty?: Record&lt;string, string \| number \| boolean&gt; }
+[ISCH\_PrimitivePinModifyOptions](../interfaces/ISCH_PrimitivePinModifyOptions.md)
 
 </td><td>
 

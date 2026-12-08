@@ -1,7 +1,5 @@
 # IPNL\_DocumentStatus interface
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 面板文档状态快照
 
 ## Signature
@@ -45,7 +43,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否可对齐（选中两个及以上时为 true，与等距、对齐栅格同口径）
+是否可对齐（选中两个及以上时为 true，与等距、对齐栅格同口径）
 
 </td></tr>
 <tr><td>
@@ -60,7 +58,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否可复制
+是否可复制
 
 </td></tr>
 <tr><td>
@@ -75,7 +73,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否可剪切
+是否可剪切
 
 </td></tr>
 <tr><td>
@@ -90,7 +88,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否可阵列（完全无选中时为 false，有选中即可阵列）
+是否可阵列（完全无选中时为 false，有选中即可阵列）
 
 </td></tr>
 <tr><td>
@@ -105,7 +103,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否可镜像
+是否可镜像
 
 </td></tr>
 <tr><td>
@@ -120,7 +118,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否可粘贴
+是否可粘贴
 
 </td></tr>
 <tr><td>
@@ -135,7 +133,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否可重做
+是否可重做
 
 </td></tr>
 <tr><td>
@@ -150,7 +148,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否可旋转
+是否可旋转
 
 </td></tr>
 <tr><td>
@@ -165,7 +163,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否可撤销
+是否可撤销
 
 </td></tr>
 <tr><td>
@@ -180,7 +178,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否正在拖拽
+是否正在拖拽
 
 </td></tr>
 <tr><td>
@@ -195,7 +193,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否正在编辑路径
+是否正在编辑路径
 
 </td></tr>
 <tr><td>
@@ -210,7 +208,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 焦点是否在画布上
+焦点是否在画布上
 
 </td></tr>
 <tr><td>
@@ -225,7 +223,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否处于待放置库器件状态（已切到放置工具、等待落点）
+是否处于待放置库器件状态（已切到放置工具、等待落点）
 
 </td></tr>
 <tr><td>
@@ -240,7 +238,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否处于待粘贴状态（已切到粘贴工具、等待落点；粘贴已经执行时为 false）
+是否处于待粘贴状态（已切到粘贴工具、等待落点；粘贴已经执行时为 false）
 
 </td></tr>
 <tr><td>
@@ -255,7 +253,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 当前选中组合数量
+当前选中组合数量
 
 </td></tr>
 <tr><td>
@@ -270,7 +268,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 当前选中图元数量
+当前选中图元数量
 
 </td></tr>
 <tr><td>
@@ -285,7 +283,7 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 当前框选模式
+当前框选模式
 
 </td></tr>
 <tr><td>
@@ -300,7 +298,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 是否启用网格吸附（与网格是否可见相互独立）
+是否启用网格吸附（与网格是否可见相互独立）
 
 </td></tr>
 <tr><td>
@@ -315,7 +313,7 @@ boolean
 
 </td><td>
 
-**_(ALPHA)_** 网格是否可见
+网格是否可见
 
 </td></tr>
 <tr><td>
@@ -330,20 +328,18 @@ number
 
 </td><td>
 
-**_(ALPHA)_** 当前缩放比例
+当前缩放比例
 
 </td></tr>
 </tbody></table>
 
 ---
 
-## 属性详情
+## Property Details
 
 ### canalign
 
 # IPNL\_DocumentStatus.canAlign property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 是否可对齐（选中两个及以上时为 true，与等距、对齐栅格同口径）
 
@@ -357,8 +353,6 @@ canAlign: boolean;
 
 # IPNL\_DocumentStatus.canCopy property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 是否可复制
 
 ## Signature
@@ -370,8 +364,6 @@ canCopy: boolean;
 ### cancut
 
 # IPNL\_DocumentStatus.canCut property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 是否可剪切
 
@@ -385,8 +377,6 @@ canCut: boolean;
 
 # IPNL\_DocumentStatus.canEditArray property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 是否可阵列（完全无选中时为 false，有选中即可阵列）
 
 ## Signature
@@ -398,8 +388,6 @@ canEditArray: boolean;
 ### canflip
 
 # IPNL\_DocumentStatus.canFlip property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 是否可镜像
 
@@ -413,8 +401,6 @@ canFlip: boolean;
 
 # IPNL\_DocumentStatus.canPaste property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 是否可粘贴
 
 ## Signature
@@ -426,8 +412,6 @@ canPaste: boolean;
 ### canredo
 
 # IPNL\_DocumentStatus.canRedo property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 是否可重做
 
@@ -441,8 +425,6 @@ canRedo: boolean;
 
 # IPNL\_DocumentStatus.canRotate property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 是否可旋转
 
 ## Signature
@@ -454,8 +436,6 @@ canRotate: boolean;
 ### canundo
 
 # IPNL\_DocumentStatus.canUndo property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 是否可撤销
 
@@ -469,8 +449,6 @@ canUndo: boolean;
 
 # IPNL\_DocumentStatus.isDragging property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 是否正在拖拽
 
 ## Signature
@@ -482,8 +460,6 @@ isDragging: boolean;
 ### iseditingpath
 
 # IPNL\_DocumentStatus.isEditingPath property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 是否正在编辑路径
 
@@ -497,8 +473,6 @@ isEditingPath: boolean;
 
 # IPNL\_DocumentStatus.isFocusOnCanvas property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 焦点是否在画布上
 
 ## Signature
@@ -510,8 +484,6 @@ isFocusOnCanvas: boolean;
 ### islibplacing
 
 # IPNL\_DocumentStatus.isLibPlacing property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 是否处于待放置库器件状态（已切到放置工具、等待落点）
 
@@ -525,8 +497,6 @@ isLibPlacing: boolean;
 
 # IPNL\_DocumentStatus.isPasting property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 是否处于待粘贴状态（已切到粘贴工具、等待落点；粘贴已经执行时为 false）
 
 ## Signature
@@ -538,8 +508,6 @@ isPasting: boolean;
 ### selectedcombinationcount
 
 # IPNL\_DocumentStatus.selectedCombinationCount property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 当前选中组合数量
 
@@ -553,8 +521,6 @@ selectedCombinationCount: number;
 
 # IPNL\_DocumentStatus.selectedCount property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 当前选中图元数量
 
 ## Signature
@@ -566,8 +532,6 @@ selectedCount: number;
 ### selectionmode
 
 # IPNL\_DocumentStatus.selectionMode property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 当前框选模式
 
@@ -581,8 +545,6 @@ selectionMode: EPNL_SelectionMode;
 
 # IPNL\_DocumentStatus.snapGrid property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 是否启用网格吸附（与网格是否可见相互独立）
 
 ## Signature
@@ -595,8 +557,6 @@ snapGrid: boolean;
 
 # IPNL\_DocumentStatus.visibleGrid property
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 网格是否可见
 
 ## Signature
@@ -608,8 +568,6 @@ visibleGrid: boolean;
 ### zoom
 
 # IPNL\_DocumentStatus.zoom property
-
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 当前缩放比例
 

@@ -60,7 +60,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### netlistcomparison
 
@@ -74,16 +74,9 @@ Netlist comparison
 
 ```typescript
 function netlistComparison(
-	netlist1: string | { projectUuid: string; documentUuid: string } | File,
-	netlist2: string | { projectUuid: string; documentUuid: string } | File,
-): Promise<
-	Array<{
-		type: 'Net' | 'Component';
-		object: string;
-		netlist1Name: Array<string>;
-		netlist2Name: Array<string>;
-	}>
->;
+	netlist1: string | ISYS_ToolNetlistSource | File,
+	netlist2: string | ISYS_ToolNetlistSource | File,
+): Promise<Array<ISYS_ToolNetlistComparisonItem>>;
 ```
 
 ## Parameters
@@ -107,7 +100,7 @@ netlist1
 
 </td><td>
 
-string \| { projectUuid: string; documentUuid: string } \| File
+string \| [ISYS\_ToolNetlistSource](../interfaces/ISYS_ToolNetlistSource.md) \| File
 
 </td><td>
 
@@ -120,7 +113,7 @@ netlist2
 
 </td><td>
 
-string \| { projectUuid: string; documentUuid: string } \| File
+string \| [ISYS\_ToolNetlistSource](../interfaces/ISYS_ToolNetlistSource.md) \| File
 
 </td><td>
 
@@ -131,7 +124,7 @@ Netlist 2, which can be: 1. The UUID of a schematic or PCB in the current projec
 
 ## Returns
 
-Promise&lt;Array&lt;{ type: 'Net' \| 'Component'; object: string; netlist1Name: Array&lt;string&gt;; netlist2Name: Array&lt;string&gt; }&gt;&gt;
+Promise&lt;Array&lt;[ISYS\_ToolNetlistComparisonItem](../interfaces/ISYS_ToolNetlistComparisonItem.md)<!-- -->&gt;&gt;
 
 Netlist comparison result
 
@@ -170,13 +163,9 @@ PCB comparison
 
 ```typescript
 function pcbComparison(
-	pcb1: string | { projectUuid: string; pcbUuid: string } | File,
-	pcb2: string | { projectUuid: string; pcbUuid: string } | File,
-	options?: {
-		valUnit?: ESYS_Unit.MIL | ESYS_Unit.MILLIMETER | ESYS_Unit.INCH | ESYS_Unit.CENTIMETER;
-		deviation?: number;
-		comparisonSize?: number;
-	},
+	pcb1: string | ISYS_ToolPcbSource | File,
+	pcb2: string | ISYS_ToolPcbSource | File,
+	options?: ISYS_ToolPcbComparisonOptions,
 ): Promise<ISYS_ComparisonResponse>;
 ```
 
@@ -201,7 +190,7 @@ pcb1
 
 </td><td>
 
-string \| { projectUuid: string; pcbUuid: string } \| File
+string \| [ISYS\_ToolPcbSource](../interfaces/ISYS_ToolPcbSource.md) \| File
 
 </td><td>
 
@@ -214,7 +203,7 @@ pcb2
 
 </td><td>
 
-string \| { projectUuid: string; pcbUuid: string } \| File
+string \| [ISYS\_ToolPcbSource](../interfaces/ISYS_ToolPcbSource.md) \| File
 
 </td><td>
 
@@ -227,11 +216,11 @@ options
 
 </td><td>
 
-{ valUnit?: [ESYS\_Unit.MIL](../enums/ESYS_Unit.md) \| [ESYS\_Unit.MILLIMETER](../enums/ESYS_Unit.md) \| [ESYS\_Unit.INCH](../enums/ESYS_Unit.md) \| [ESYS\_Unit.CENTIMETER](../enums/ESYS_Unit.md)<!-- -->; deviation?: number; comparisonSize?: number; }
+[ISYS\_ToolPcbComparisonOptions](../interfaces/ISYS_ToolPcbComparisonOptions.md)
 
 </td><td>
 
-_(Optional)_ 对比参数
+_(Optional)_ 对比参数（[ISYS\_ToolPcbComparisonOptions](../interfaces/ISYS_ToolPcbComparisonOptions.md)<!-- -->）
 
 </td></tr>
 </tbody></table>

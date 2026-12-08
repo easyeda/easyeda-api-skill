@@ -136,7 +136,7 @@ _(Optional)_ 是否必填（空值 = null/undefined/空白字符串）
 
 ---
 
-## 属性详情
+## Property Details
 
 ### max
 

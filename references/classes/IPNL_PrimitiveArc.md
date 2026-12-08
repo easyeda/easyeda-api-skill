@@ -47,7 +47,7 @@ Description
 
 </td><td>
 
-获取属性状态：x 轴旋转角
+获取属性状态：椭圆弧的 x 轴旋转角
 
 </td></tr>
 <tr><td>
@@ -173,6 +173,17 @@ Description
 </td></tr>
 <tr><td>
 
+[getState\_Rotation()](./IPNL_PrimitiveArc.md)
+
+</td><td>
+
+</td><td>
+
+获取属性状态：旋转角度
+
+</td></tr>
+<tr><td>
+
 [getState\_StartX()](./IPNL_PrimitiveArc.md)
 
 </td><td>
@@ -256,7 +267,7 @@ Description
 
 </td><td>
 
-设置属性状态：x 轴旋转角
+设置属性状态：椭圆弧的 x 轴旋转角
 
 </td></tr>
 <tr><td>
@@ -360,6 +371,17 @@ Description
 </td></tr>
 <tr><td>
 
+[setState\_Rotation(rotation)](./IPNL_PrimitiveArc.md)
+
+</td><td>
+
+</td><td>
+
+设置属性状态：旋转角度
+
+</td></tr>
+<tr><td>
+
 [setState\_StartX(startX)](./IPNL_PrimitiveArc.md)
 
 </td><td>
@@ -439,7 +461,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 
@@ -463,7 +485,7 @@ Promise&lt;[IPNL\_PrimitiveArc](./IPNL_PrimitiveArc.md)<!-- -->&gt;
 
 # IPNL\_PrimitiveArc.getState\_Angle() method
 
-获取属性状态：x 轴旋转角
+获取属性状态：椭圆弧的 x 轴旋转角
 
 ## Signature
 
@@ -475,7 +497,7 @@ function getState_Angle(): number;
 
 number
 
-x 轴旋转角（度）
+x 轴旋转角（度，对应 SVG x-axis-rotation）
 
 ### getstate_arctype
 
@@ -493,7 +515,7 @@ function getState_ArcType(): EPNL_ArcType | undefined;
 
 [EPNL\_ArcType](../enums/EPNL_ArcType.md) \| undefined
 
-绘制方式，未设置返回 `undefined`<!-- -->（按两点式处理）
+绘制方式标记，未设置返回 `undefined`
 
 ### getstate_endx
 
@@ -565,7 +587,7 @@ function getState_Large(): EPNL_ArcLarge | undefined;
 
 [EPNL\_ArcLarge](../enums/EPNL_ArcLarge.md) \| undefined
 
-优弧 / 劣弧，未设置返回 `undefined`
+优弧 / 劣弧标记，未设置返回 `undefined`
 
 ### getstate_layer
 
@@ -675,6 +697,24 @@ number
 
 Y 轴半径（px）
 
+### getstate_rotation
+
+# IPNL\_PrimitiveArc.getState\_Rotation() method
+
+获取属性状态：旋转角度
+
+## Signature
+
+```typescript
+function getState_Rotation(): number | undefined;
+```
+
+## Returns
+
+number \| undefined
+
+旋转角度（度，绕包围盒中心逆时针为正），未设置返回 `undefined`
+
 ### getstate_startx
 
 # IPNL\_PrimitiveArc.getState\_StartX() method
@@ -763,7 +803,7 @@ function getState_Sweep(): EPNL_ArcSweep | undefined;
 
 [EPNL\_ArcSweep](../enums/EPNL_ArcSweep.md) \| undefined
 
-圆弧方向，未设置返回 `undefined`
+圆弧方向标记，未设置返回 `undefined`
 
 ### isasync
 
@@ -805,7 +845,7 @@ Promise&lt;[IPNL\_PrimitiveArc](./IPNL_PrimitiveArc.md)<!-- -->&gt;
 
 # IPNL\_PrimitiveArc.setState\_Angle() method
 
-设置属性状态：x 轴旋转角
+设置属性状态：椭圆弧的 x 轴旋转角
 
 ## Signature
 
@@ -838,7 +878,7 @@ number
 
 </td><td>
 
-x 轴旋转角（度），对应 SVG 椭圆弧的 x-axis-rotation，默认 0
+x 轴旋转角（度）
 
 </td></tr>
 </tbody></table>
@@ -886,7 +926,7 @@ arcType
 
 </td><td>
 
-_(Optional)_ 绘制方式（`EPNL_ArcType`<!-- -->），传 `undefined` 表示按两点式处理
+_(Optional)_ 绘制方式标记
 
 </td></tr>
 </tbody></table>
@@ -1078,7 +1118,7 @@ large
 
 </td><td>
 
-_(Optional)_ 优弧 / 劣弧
+_(Optional)_ 优弧 / 劣弧标记
 
 </td></tr>
 </tbody></table>
@@ -1271,6 +1311,54 @@ number
 </td><td>
 
 Y 轴半径（px）
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+[IPNL\_PrimitiveArc](./IPNL_PrimitiveArc.md)
+
+图元对象
+
+### setstate_rotation
+
+# IPNL\_PrimitiveArc.setState\_Rotation() method
+
+设置属性状态：旋转角度
+
+## Signature
+
+```typescript
+function setState_Rotation(rotation?: number): IPNL_PrimitiveArc;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+rotation
+
+</td><td>
+
+number
+
+</td><td>
+
+_(Optional)_ 旋转角度（度，绕包围盒中心逆时针为正）
 
 </td></tr>
 </tbody></table>
@@ -1510,7 +1598,7 @@ sweep
 
 </td><td>
 
-_(Optional)_ 圆弧方向
+_(Optional)_ 圆弧方向标记
 
 </td></tr>
 </tbody></table>

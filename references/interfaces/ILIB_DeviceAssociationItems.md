@@ -65,7 +65,7 @@ Array&lt;[ILIB\_DeviceSymbolAssociationItem](./ILIB_DeviceSymbolAssociationItem.
 
 ---
 
-## 属性详情
+## Property Details
 
 ### footprints
 

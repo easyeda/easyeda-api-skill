@@ -106,7 +106,7 @@ _(Optional)_ Show name
 
 ---
 
-## 属性详情
+## Property Details
 
 ### group
 

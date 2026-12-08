@@ -110,7 +110,7 @@ _(Optional)_ Split screen in tab
 
 ---
 
-## 属性详情
+## Property Details
 
 ### children
 

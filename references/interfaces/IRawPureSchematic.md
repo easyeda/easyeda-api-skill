@@ -57,7 +57,7 @@ Array&lt;[IRawNet](./IRawNet.md)<!-- -->&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### nlnetwires
 

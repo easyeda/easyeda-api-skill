@@ -417,7 +417,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 

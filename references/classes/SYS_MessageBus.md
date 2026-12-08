@@ -227,7 +227,7 @@ Public message bus: subscribe to a message
 
 ---
 
-## 方法详情
+## Method Details
 
 ### createprivatemessagebus
 

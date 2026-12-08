@@ -76,7 +76,7 @@ _(Optional)_ 自定义快捷键
 
 ---
 
-## 属性详情
+## Property Details
 
 ### oncopy
 

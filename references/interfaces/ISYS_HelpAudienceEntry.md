@@ -65,7 +65,7 @@ string
 
 ---
 
-## 属性详情
+## Property Details
 
 ### note
 

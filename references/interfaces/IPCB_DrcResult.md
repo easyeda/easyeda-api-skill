@@ -121,7 +121,7 @@ Array&lt;[IPCB\_DrcViolation](./IPCB_DrcViolation.md)<!-- -->&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### checkedat
 

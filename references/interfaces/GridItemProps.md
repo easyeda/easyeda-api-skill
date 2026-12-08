@@ -92,7 +92,7 @@ _(Optional)_ Row span
 
 ---
 
-## 属性详情
+## Property Details
 
 ### align
 

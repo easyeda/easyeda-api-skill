@@ -76,7 +76,7 @@ _(Optional)_ 网络名称过滤
 
 ---
 
-## 属性详情
+## Property Details
 
 ### cursor
 

@@ -29,21 +29,6 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-[fileName](./ISYS_FileSystemFileList.md)
-
-</td><td>
-
-</td><td>
-
-string
-
-</td><td>
-
-File name (no slashes at the beginning or end)
-
-</td></tr>
-<tr><td>
-
 [fullPath](./ISYS_FileSystemFileList.md)
 
 </td><td>
@@ -70,6 +55,21 @@ boolean
 </td><td>
 
 Whether it is a directory
+
+</td></tr>
+<tr><td>
+
+[name](./ISYS_FileSystemFileList.md)
+
+</td><td>
+
+</td><td>
+
+string
+
+</td><td>
+
+文件名（前后均无斜杠）
 
 </td></tr>
 <tr><td>
@@ -106,19 +106,7 @@ _(Optional)_ Sub-files of the directory
 
 ---
 
-## 属性详情
-
-### filename
-
-# ISYS\_FileSystemFileList.fileName property
-
-File name (no slashes at the beginning or end)
-
-## Signature
-
-```typescript
-fileName: string;
-```
+## Property Details
 
 ### fullpath
 
@@ -142,6 +130,18 @@ Whether it is a directory
 
 ```typescript
 isDirectory: boolean;
+```
+
+### name
+
+# ISYS\_FileSystemFileList.name property
+
+文件名（前后均无斜杠）
+
+## Signature
+
+```typescript
+name: string;
 ```
 
 ### relativepath

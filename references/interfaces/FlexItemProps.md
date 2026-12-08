@@ -77,7 +77,7 @@ _(Optional)_ 点击子项时触发
 
 ---
 
-## 属性详情
+## Property Details
 
 ### children
 

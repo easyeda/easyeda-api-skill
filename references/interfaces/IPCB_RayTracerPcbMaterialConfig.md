@@ -121,7 +121,7 @@ _(Optional)_ 基板材质
 
 ---
 
-## 属性详情
+## Property Details
 
 ### lastsolder
 

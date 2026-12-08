@@ -64,7 +64,7 @@ Get the detailed properties of the current team
 
 ---
 
-## 方法详情
+## Method Details
 
 ### getallinvolvedteaminfo
 

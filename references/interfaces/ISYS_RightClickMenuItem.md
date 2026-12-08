@@ -219,7 +219,7 @@ _(Optional)_ 菜单项是否可见，`false` 时隐藏，缺省为可见
 
 ---
 
-## 属性详情
+## Property Details
 
 ### action
 
@@ -388,7 +388,7 @@ ADD since EDA v5
 
 ---
 
-## 方法详情
+## Method Details
 
 ### registerfn
 

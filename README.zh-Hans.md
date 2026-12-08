@@ -6,10 +6,11 @@
 
 这个 SKILL 不仅支持 AI 在线调试嘉立创EDA，也支持辅助开发嘉立创EDA扩展。
 在开发嘉立创EDA扩展时，AI 可以使用本 SKILL 提供的扩展开发相关文档、API 参考、类型信息、调用示例以及桥接调试能力，帮助完成接口查询、代码编写与联调验证。
-如果用户准备自行分析或修改嘉立创EDA文档源码，而不是通过 API 操作，也可以使用本项目提供的文档源码格式说明。
+如果用户准备自行分析或修改嘉立创EDA文档源码，而不是通过 API 操作，文档源码格式说明已拆分到独立仓库：https://github.com/easyeda/easyeda-format-skill（本包仅在 `format/README.md` 提供指引）。
 
 - 📚 **结构化 API 文档** — 自动从参考文档生成分层索引，便于 AI 快速查阅
-- 🧾 **文档源码格式规范** — 说明工程、原理图、PCB 文档源码格式，适合直接分析和修改源码的场景
+- 🌐 **在线 API 文档站** — 可直接在浏览器里查阅完整 API 参考：https://easyeda.github.io/easyeda-api-skill/
+- 🧾 **文档源码格式指引** — 指向独立的格式规范仓库，格式文档正文不再随包附带
 - 🔌 **WebSocket Bridge** — Node.js 服务端，桥接 AI 和 EasyEDA 客户端
 - 🤖 **SKILL.md** — 完整的技能指导文件
 
@@ -68,7 +69,7 @@ npm run pack
 这会执行以下步骤：
 1. 构建 API 文档（`docs/`）
 2. 将 SKILL.md、文档、服务器打包到 `dist/easyeda-api/`
-3. 生成 `dist/easyeda-api.zip` 用于上传
+3. 生成 `dist/easyeda-api-skill.zip` 用于上传
 
 如果文档已构建好，可跳过构建步骤：
 
@@ -110,16 +111,17 @@ easyeda-api-skill/
   SKILL.md              # AgentSkills 标准技能定义
   AGENTS.md              # Agent 提示指南
   package.json          # 项目配置
-  reference/            # 原始 API 参考文档（gitignore）
-  docs/                 # 构建后的结构化文档（gitignore）
-  format/               # 嘉立创EDA文档源码格式规范（project/schematic/pcb）
+  reference/            # 原始 API 参考文档，英文（gitignore）
+  docs/                 # 构建后的结构化文档，英文（gitignore）
+  format/               # 外部格式规范仓库的指引（仅 README.md）
   guide/                # API 开发指南（人工撰写）
   user-guide/           # 用户指南（人工撰写）
   server/index.mjs      # WebSocket Bridge 服务器
   scripts/
     build-docs.mjs      # 文档构建脚本
     pack.mjs            # 打包脚本
+    github-release.mjs  # GitHub Release 脚本
   dist/                 # 打包输出（gitignore）
     easyeda-api/        # 可发布的 skill 目录
-    easyeda-api.zip     # 用于 ClawHub 上传的 zip 文件
+    easyeda-api-skill.zip  # zip 包（GitHub Release 资产）
 ```

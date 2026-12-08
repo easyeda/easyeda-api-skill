@@ -181,7 +181,7 @@ _(Optional)_ Supplier ID
 
 ---
 
-## 属性详情
+## Property Details
 
 ### addintobom
 

@@ -481,7 +481,7 @@ Convert Primitive to Sync primitive
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 
@@ -620,12 +620,12 @@ Get the property state: associate library device
 ## Signature
 
 ```typescript
-function getState_Component(): { libraryUuid: string; uuid: string; name?: string } | undefined;
+function getState_Component(): IPCB_PrimitiveComponentLibraryItemInfo | undefined;
 ```
 
 ## Returns
 
-{ libraryUuid: string; uuid: string; name?: string } \| undefined
+[IPCB\_PrimitiveComponentLibraryItemInfo](../interfaces/IPCB_PrimitiveComponentLibraryItemInfo.md) \| undefined
 
 Associate library device
 
@@ -690,14 +690,18 @@ Get the property state: associate library footprint
 ## Signature
 
 ```typescript
-function getState_Footprint(): { libraryUuid: string; uuid: string; name?: string } | undefined;
+function getState_Footprint(): IPCB_PrimitiveComponentLibraryItemInfo | undefined;
 ```
 
 ## Returns
 
-{ libraryUuid: string; uuid: string; name?: string } \| undefined
+[IPCB\_PrimitiveComponentLibraryItemInfo](../interfaces/IPCB_PrimitiveComponentLibraryItemInfo.md) \| undefined
 
 Associate library footprint
+
+## Remarks
+
+返回的是\*\*编辑器内存文档模型\*\*中该器件当前的封装绑定，不是 `.epcb2` 磁盘内容 执行 [importChanges](./PCB_Document.md) 后、[save](./PCB_Document.md) 落盘前，本接口返回新封装而磁盘仍是旧封装；此前保存未落盘时，重开工程会回退到磁盘上的旧封装 判断是否已持久化须比对 `pcb/*.epcb2` 的 mtime 或内容，本接口仅反映内存态
 
 ## Example
 
@@ -708,6 +712,8 @@ const comp = await eda.pcb_PrimitiveComponent.create(devices[0], 1, 5000, 5000);
 
 // 2. 读取关联的库封装信息
 const footprint = comp.getState_Footprint();
+if (!footprint)
+	throw new Error('器件未绑定封装');
 
 // 3. 清理测试器件
 await eda.pcb_PrimitiveComponent.delete([comp.getState_PrimitiveId()]);
@@ -828,12 +834,12 @@ Get the property state: associate library 3D model
 ## Signature
 
 ```typescript
-function getState_Model3D(): { libraryUuid: string; uuid: string; name?: string } | undefined;
+function getState_Model3D(): IPCB_PrimitiveComponentLibraryItemInfo | undefined;
 ```
 
 ## Returns
 
-{ libraryUuid: string; uuid: string; name?: string } \| undefined
+[IPCB\_PrimitiveComponentLibraryItemInfo](../interfaces/IPCB_PrimitiveComponentLibraryItemInfo.md) \| undefined
 
 Associate library 3D model
 
@@ -933,13 +939,12 @@ Get the property state: pad
 ## Signature
 
 ```typescript
-function getState_Pads():
-	Array<{ primitiveId: string; net: string; padNumber: string }> | undefined;
+function getState_Pads(): Array<IPCB_PrimitiveComponentPadInfo> | undefined;
 ```
 
 ## Returns
 
-Array&lt;{ primitiveId: string; net: string; padNumber: string }&gt; \| undefined
+Array&lt;[IPCB\_PrimitiveComponentPadInfo](../interfaces/IPCB_PrimitiveComponentPadInfo.md)<!-- -->&gt; \| undefined
 
 Pad
 

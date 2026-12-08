@@ -91,7 +91,7 @@ _(Optional)_ 该行不显示勾选框
 
 ---
 
-## 属性详情
+## Property Details
 
 ### bgcolor
 

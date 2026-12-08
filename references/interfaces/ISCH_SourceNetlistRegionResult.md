@@ -50,7 +50,7 @@ Array&lt;[ISCH\_SourceNetlistNet](./ISCH_SourceNetlistNet.md)<!-- -->&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### nets
 

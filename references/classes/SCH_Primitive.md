@@ -75,7 +75,7 @@ Get all properties of the primitive with the specified ID
 
 ---
 
-## 方法详情
+## Method Details
 
 ### getprimitivebyprimitiveid
 
@@ -157,7 +157,7 @@ Get The BBox of the primitive
 ```typescript
 function getPrimitivesBBox(
 	primitiveIds: Array<string | ISCH_Primitive>,
-): Promise<{ minX: number; minY: number; maxX: number; maxY: number } | undefined>;
+): Promise<ISCH_PrimitiveBBox | undefined>;
 ```
 
 ## Parameters
@@ -192,7 +192,7 @@ Array of Primitive ID array or primitive objects
 
 ## Returns
 
-Promise&lt;{ minX: number; minY: number; maxX: number; maxY: number } \| undefined&gt;
+Promise&lt;[ISCH\_PrimitiveBBox](../interfaces/ISCH_PrimitiveBBox.md) \| undefined&gt;
 
 The BBox of the primitive. If the primitive does not exist or has no BBox, `undefined` will be returned
 

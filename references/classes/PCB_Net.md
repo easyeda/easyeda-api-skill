@@ -203,7 +203,7 @@ Update the netlist
 
 ---
 
-## 方法详情
+## Method Details
 
 ### getallnetname
 

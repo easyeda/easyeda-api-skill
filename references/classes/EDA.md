@@ -8,7 +8,7 @@ eda: EDA;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### dmt_board
 
@@ -258,6 +258,16 @@ function lib_SimulationModel: LIB_SimulationModel;
 
 ```typescript
 function lib_Symbol: LIB_Symbol;
+```
+
+### pcb_3dpreview
+
+# EDA.pcb\_3DPreview property
+
+## Signature
+
+```typescript
+function pcb_3DPreview: PCB_3DPreview;
 ```
 
 ### pcb_document
@@ -528,6 +538,16 @@ function pcb_RightClickMenu: PCB_RightClickMenu;
 
 ```typescript
 function pcb_SelectControl: PCB_SelectControl;
+```
+
+### pcb_sourceprimitivecomponent
+
+# EDA.pcb\_SourcePrimitiveComponent property
+
+## Signature
+
+```typescript
+function pcb_SourcePrimitiveComponent: PCB_SourcePrimitiveComponent;
 ```
 
 ### pcb_tool

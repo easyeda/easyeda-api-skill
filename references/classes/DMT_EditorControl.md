@@ -183,6 +183,28 @@ Open document
 </td></tr>
 <tr><td>
 
+[openPcb2DPreview(tabId, splitScreenId)](./DMT_EditorControl.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 打开 PCB 2D 预览页面
+
+</td></tr>
+<tr><td>
+
+[openPcb3DPreview(tabId, splitScreenId)](./DMT_EditorControl.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 打开 PCB 3D 预览页面
+
+</td></tr>
+<tr><td>
+
 [removeIndicatorMarkers(tabId)](./DMT_EditorControl.md)
 
 </td><td>
@@ -262,7 +284,7 @@ Tile all documents
 
 ---
 
-## 方法详情
+## Method Details
 
 ### activatedocument
 
@@ -486,7 +508,7 @@ Create Split screen
 function createSplitScreen(
 	splitScreenType: EDMT_EditorSplitScreenDirection,
 	tabId: string,
-): Promise<{ sourceSplitScreenId: string; newSplitScreenId: string } | undefined>;
+): Promise<IDMT_CreateSplitScreenResult | undefined>;
 ```
 
 ## Parameters
@@ -534,13 +556,15 @@ Tab ID. This tab will be moved into the new split screen
 
 ## Returns
 
-Promise&lt;{ sourceSplitScreenId: string; newSplitScreenId: string } \| undefined&gt;
+Promise&lt;[IDMT\_CreateSplitScreenResult](../interfaces/IDMT_CreateSplitScreenResult.md) \| undefined&gt;
 
 Split screen ID. `sourceSplitScreenId` represents the source split screen, and `newSplitScreenId` represents the new split screen
 
 ## Remarks
 
 Please make sure the split screen corresponding to [tabId](./DMT_EditorControl.md) has more than two tabs; otherwise the split screen will not be executed and `undefined` will be returned
+
+`splitScreenType` 也接受 [getSplitScreenTree](./DMT_EditorControl.md) 回传的 `column` / `row` 写法，内部统一归一为 `horizontal` / `vertical`
 
 ## Example
 
@@ -581,7 +605,7 @@ Generate indicator markers
 ```typescript
 function generateIndicatorMarkers(
 	markers: Array<IDMT_IndicatorMarkerShape>,
-	color?: { r: number; g: number; b: number; alpha: number },
+	color?: IDMT_IndicatorMarkerColor,
 	lineWidth?: number,
 	zoom?: boolean,
 	tabId?: string,
@@ -622,7 +646,7 @@ color
 
 </td><td>
 
-\{ r: number; g: number; b: number; alpha: number \}
+[IDMT\_IndicatorMarkerColor](../interfaces/IDMT_IndicatorMarkerColor.md)
 
 </td><td>
 
@@ -1344,6 +1368,209 @@ const closed = await eda.dmt_EditorControl.closeDocument(tabId);
 console.log('closed:', closed);
 ```
 
+### openpcb2dpreview
+
+# DMT\_EditorControl.openPcb2DPreview() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+打开 PCB 2D 预览页面
+
+## Signature
+
+```typescript
+function openPcb2DPreview(tabId?: string, splitScreenId?: string): Promise<string | undefined>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+tabId
+
+</td><td>
+
+string
+
+</td><td>
+
+_(Optional)_ PCB 标签页 ID，即 [IDMT\_EditorTabItem.tabId](../interfaces/IDMT_EditorTabItem.md)<!-- -->；不传时取当前激活标签页
+
+</td></tr>
+<tr><td>
+
+splitScreenId
+
+</td><td>
+
+string
+
+</td><td>
+
+_(Optional)_ 分屏 ID，即 [getSplitScreenTree](./DMT_EditorControl.md) 获取到的 [IDMT\_EditorSplitScreenItem.id](../interfaces/IDMT_EditorSplitScreenItem.md)<!-- -->；不传时按前端默认规则处理
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;string \| undefined&gt;
+
+预览标签页 ID；目标文档不是 PCB 时抛错，其余打开失败情形返回 `undefined`
+
+## Exceptions
+
+{<!-- -->SYS\_ApiError<!-- -->} 不传 `tabId` 且当前激活标签页不是 PCB，或传入的 `tabId` 不是 PCB 标签页时，抛出 `code === ESYS_ApiErrorCode.INVALID_PARAM` 的错误
+
+## Remarks
+
+打开 PCB 工程的 2D 预览标签页，用于查看板子的二维渲染结果，不进入可编辑的 PCB 画布
+
+`tabId` 用于定位目标 PCB：不传时取当前激活标签页；传入时按该标签页定位。两种情况都要求目标文档类型为 [PCB](../enums/EDMT_EditorDocumentType.md)<!-- -->，否则抛出错误
+
+预览页与可编辑画布是两类标签页：预览标签页不支持图元读写接口，需要修改板子时请先通过 [openDocument](./DMT_EditorControl.md) 打开可编辑的 PCB 画布
+
+\*\*目标 PCB 已打开预览页时\*\*：若该 PCB 已有对应的 2D 预览标签页打开，本接口不会新建标签页，而是把该预览标签页移动到 `splitScreenId` 指定的分屏并聚焦；此时返回的仍是该已有标签页的 ID
+
+预览标签页的文档类型为 [PCB\_2D\_PREVIEW](../enums/EDMT_EditorDocumentType.md)<!-- -->， 可通过 [waitForDocumentReady](./DMT_EditorControl.md) 等待预览加载完成 ADD since EDA v4.1.117
+
+## Example
+
+```javascript
+// 1. 取当前激活的文档，确认是 PCB 画布（documentType: 3=PCB）
+const doc = await eda.dmt_SelectControl.getCurrentDocumentInfo();
+if (doc?.documentType !== 3) {
+  console.log('说明：当前激活的不是 PCB 画布');
+  return;
+}
+
+// 2. 打开该 PCB 的 2D 预览标签页，返回预览标签页 ID
+const previewTabId = await eda.dmt_EditorControl.openPcb2DPreview(doc.tabId);
+console.log('previewTabId:', previewTabId);
+
+// 3. 等待预览加载完成后，读取预览区域图像
+if (previewTabId) {
+  await eda.dmt_EditorControl.waitForDocumentReady(previewTabId);
+  const image = await eda.dmt_EditorControl.getCurrentRenderedAreaImage(previewTabId);
+  console.log('image:', image);
+}
+```
+
+### openpcb3dpreview
+
+# DMT\_EditorControl.openPcb3DPreview() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+打开 PCB 3D 预览页面
+
+## Signature
+
+```typescript
+function openPcb3DPreview(tabId?: string, splitScreenId?: string): Promise<string | undefined>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+tabId
+
+</td><td>
+
+string
+
+</td><td>
+
+_(Optional)_ PCB 标签页 ID，即 [IDMT\_EditorTabItem.tabId](../interfaces/IDMT_EditorTabItem.md)<!-- -->；不传时取当前激活标签页
+
+</td></tr>
+<tr><td>
+
+splitScreenId
+
+</td><td>
+
+string
+
+</td><td>
+
+_(Optional)_ 分屏 ID，即 [getSplitScreenTree](./DMT_EditorControl.md) 获取到的 [IDMT\_EditorSplitScreenItem.id](../interfaces/IDMT_EditorSplitScreenItem.md)<!-- -->；不传时按前端默认规则处理
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;string \| undefined&gt;
+
+预览标签页 ID；目标文档不是 PCB 时抛错，其余打开失败情形返回 `undefined`
+
+## Exceptions
+
+{<!-- -->SYS\_ApiError<!-- -->} 不传 `tabId` 且当前激活标签页不是 PCB，或传入的 `tabId` 不是 PCB 标签页时，抛出 `code === ESYS_ApiErrorCode.INVALID_PARAM` 的错误
+
+## Remarks
+
+打开 PCB 工程的 3D 预览标签页，用于查看板子的三维渲染结果，不进入可编辑的 PCB 画布
+
+`tabId` 用于定位目标 PCB：不传时取当前激活标签页；传入时按该标签页定位。两种情况都要求目标文档类型为 [PCB](../enums/EDMT_EditorDocumentType.md)<!-- -->，否则抛出错误
+
+预览页与可编辑画布是两类标签页：预览标签页不支持图元读写接口，需要修改板子时请先通过 [openDocument](./DMT_EditorControl.md) 打开可编辑的 PCB 画布
+
+\*\*目标 PCB 已打开预览页时\*\*：若该 PCB 已有对应的 3D 预览标签页打开，本接口不会新建标签页，而是把该预览标签页移动到 `splitScreenId` 指定的分屏并聚焦；此时返回的仍是该已有标签页的 ID
+
+预览标签页的文档类型为 [PCB\_3D\_PREVIEW](../enums/EDMT_EditorDocumentType.md)<!-- -->， 可通过 [waitForDocumentReady](./DMT_EditorControl.md) 等待预览加载完成； 该方法只等待预览窗口加载完成，不追踪 3D 模型资源的加载进度 ADD since EDA v4.1.117
+
+## Example
+
+```javascript
+// 1. 取当前激活的文档，确认是 PCB 画布（documentType: 3=PCB）
+const doc = await eda.dmt_SelectControl.getCurrentDocumentInfo();
+if (doc?.documentType !== 3) {
+  console.log('说明：当前激活的不是 PCB 画布');
+  return;
+}
+
+// 2. 打开该 PCB 的 3D 预览标签页，返回预览标签页 ID
+const previewTabId = await eda.dmt_EditorControl.openPcb3DPreview(doc.tabId);
+console.log('previewTabId:', previewTabId);
+
+// 3. 等待预览窗口加载完成后再截图；本接口不追踪 3D 模型资源加载进度，
+// 模型尚未渲染完成时 getCurrentRenderedAreaImage 可能返回 undefined，稍后重试即可
+if (previewTabId) {
+  await eda.dmt_EditorControl.waitForDocumentReady(previewTabId);
+  const image = await eda.dmt_EditorControl.getCurrentRenderedAreaImage(previewTabId);
+  console.log('image:', image);
+}
+```
+
 ### removeindicatormarkers
 
 # DMT\_EditorControl.removeIndicatorMarkers() method
@@ -1513,7 +1740,7 @@ number
 
 </td><td>
 
-_(Optional)_ 最长等待时间（毫秒），缺省为 60000
+_(Optional)_ 最长等待时间（毫秒），缺省为 60000，必须为正数
 
 </td></tr>
 </tbody></table>
@@ -1562,7 +1789,7 @@ function zoomTo(
 	y?: number,
 	scaleRatio?: number,
 	tabId?: string,
-): Promise<{ left: number; right: number; top: number; bottom: number } | false>;
+): Promise<IDMT_ViewportBounds | false>;
 ```
 
 ## Parameters
@@ -1636,7 +1863,7 @@ _(Optional)_ Tab ID. If not passed in, the canvas with the last input focus will
 
 ## Returns
 
-Promise&lt;{ left: number; right: number; top: number; bottom: number } \| false&gt;
+Promise&lt;[IDMT\_ViewportBounds](../interfaces/IDMT_ViewportBounds.md) \| false&gt;
 
 Region data after zooming. `false` indicates that the canvas does not support the zoom operation or the `tabId` does not exist
 
@@ -1667,9 +1894,7 @@ Zoom to all primitives (fit all)
 ## Signature
 
 ```typescript
-function zoomToAllPrimitives(
-	tabId?: string,
-): Promise<{ left: number; right: number; top: number; bottom: number } | false>;
+function zoomToAllPrimitives(tabId?: string): Promise<IDMT_ViewportBounds | false>;
 ```
 
 ## Parameters
@@ -1704,7 +1929,7 @@ _(Optional)_ Tab ID. If not passed in, the canvas with the last input focus will
 
 ## Returns
 
-Promise&lt;{ left: number; right: number; top: number; bottom: number } \| false&gt;
+Promise&lt;[IDMT\_ViewportBounds](../interfaces/IDMT_ViewportBounds.md) \| false&gt;
 
 Region data after zooming. `false` indicates that the canvas does not support the zoom operation or the `tabId` does not exist
 
@@ -1859,9 +2084,7 @@ Zoom to the selected primitives (fit selection)
 ## Signature
 
 ```typescript
-function zoomToSelectedPrimitives(
-	tabId?: string,
-): Promise<{ left: number; right: number; top: number; bottom: number } | false>;
+function zoomToSelectedPrimitives(tabId?: string): Promise<IDMT_ViewportBounds | false>;
 ```
 
 ## Parameters
@@ -1896,7 +2119,7 @@ _(Optional)_ Tab ID. If not passed in, the canvas with the last input focus will
 
 ## Returns
 
-Promise&lt;{ left: number; right: number; top: number; bottom: number } \| false&gt;
+Promise&lt;[IDMT\_ViewportBounds](../interfaces/IDMT_ViewportBounds.md) \| false&gt;
 
 Region data after zooming. `false` indicates that the canvas does not support the zoom operation or the `tabId` does not exist
 

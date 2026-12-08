@@ -151,7 +151,7 @@ _(Optional)_ Value
 
 ---
 
-## 属性详情
+## Property Details
 
 ### footprintname
 

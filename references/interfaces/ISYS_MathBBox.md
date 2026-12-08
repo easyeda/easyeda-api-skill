@@ -91,7 +91,7 @@ Minimum Y coordinate
 
 ---
 
-## 属性详情
+## Property Details
 
 ### maxx
 

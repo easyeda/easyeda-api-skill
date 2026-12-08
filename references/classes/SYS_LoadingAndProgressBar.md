@@ -71,7 +71,7 @@ Show the progress bar or set its progress
 
 ---
 
-## 方法详情
+## Method Details
 
 ### destroyloading
 

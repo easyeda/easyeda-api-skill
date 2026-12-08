@@ -138,7 +138,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -303,6 +303,12 @@ _(Optional)_ Whether it is locked
 Promise&lt;[IPCB\_PrimitivePour](./IPCB_PrimitivePour.md) \| undefined&gt;
 
 Copper border primitive object
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
+
+画布会按同层顺序重排优先级，返回值中的优先级、名称与线宽一律取自画布实际生效值，可能与请求值不同； 如需严格核对，请用 [getState\_PourPriority](./IPCB_PrimitivePour.md) 等 `getState_*` 读取
 
 ## Example
 
@@ -751,17 +757,7 @@ Modify Copper border
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitivePour,
-	property: {
-		net?: string;
-		layer?: TPCB_LayersOfCopper;
-		complexPolygon?: IPCB_Polygon;
-		pourFillMethod?: EPCB_PrimitivePourFillMethod;
-		preserveSilos?: boolean;
-		pourName?: string;
-		pourPriority?: number;
-		lineWidth?: number;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitivePourModifyOptions,
 ): Promise<IPCB_PrimitivePour | undefined>;
 ```
 
@@ -799,7 +795,7 @@ property
 
 </td><td>
 
-{ net?: string; layer?: [TPCB\_LayersOfCopper](../types/TPCB_LayersOfCopper.md)<!-- -->; complexPolygon?: [IPCB\_Polygon](./IPCB_Polygon.md)<!-- -->; pourFillMethod?: [EPCB\_PrimitivePourFillMethod](../enums/EPCB_PrimitivePourFillMethod.md)<!-- -->; preserveSilos?: boolean; pourName?: string; pourPriority?: number; lineWidth?: number; primitiveLock?: boolean }
+[IPCB\_PrimitivePourModifyOptions](../interfaces/IPCB_PrimitivePourModifyOptions.md)
 
 </td><td>
 

@@ -140,7 +140,7 @@ _(Optional)_ 当前进度 \[0, 1\]
 
 ---
 
-## 属性详情
+## Property Details
 
 ### boardoutline
 

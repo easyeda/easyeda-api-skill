@@ -105,7 +105,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -634,19 +634,7 @@ Modify Text
 ```typescript
 function modify(
 	primitiveId: string | ISCH_PrimitiveText,
-	property: {
-		x?: number;
-		y?: number;
-		content?: string;
-		rotation?: number;
-		textColor?: string | null;
-		fontName?: string | null;
-		fontSize?: number | null;
-		bold?: boolean;
-		italic?: boolean;
-		underLine?: boolean;
-		alignMode?: ESCH_PrimitiveTextAlignMode;
-	},
+	property: ISCH_PrimitiveTextModifyOptions,
 ): Promise<ISCH_PrimitiveText | undefined>;
 ```
 
@@ -684,7 +672,7 @@ property
 
 </td><td>
 
-{ x?: number; y?: number; content?: string; rotation?: number; textColor?: string \| null; fontName?: string \| null; fontSize?: number \| null; bold?: boolean; italic?: boolean; underLine?: boolean; alignMode?: [ESCH\_PrimitiveTextAlignMode](../enums/ESCH_PrimitiveTextAlignMode.md) }
+[ISCH\_PrimitiveTextModifyOptions](../interfaces/ISCH_PrimitiveTextModifyOptions.md)
 
 </td><td>
 

@@ -61,7 +61,7 @@ _(Optional)_ Icon image URL
 
 ---
 
-## 属性详情
+## Property Details
 
 ### iconclass
 

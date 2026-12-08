@@ -105,7 +105,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -531,13 +531,7 @@ Modify the bus
 ```typescript
 function modify(
 	primitiveId: string | ISCH_PrimitiveBus,
-	property: {
-		busName?: string;
-		line?: Array<number> | Array<Array<number>>;
-		color?: string | null;
-		lineWidth?: number | null;
-		lineType?: ESCH_PrimitiveLineType | null;
-	},
+	property: ISCH_PrimitiveBusModifyOptions,
 ): Promise<ISCH_PrimitiveBus | undefined>;
 ```
 
@@ -575,7 +569,7 @@ property
 
 </td><td>
 
-{ busName?: string; line?: Array&lt;number&gt; \| Array&lt;Array&lt;number&gt;&gt;; color?: string \| null; lineWidth?: number \| null; lineType?: [ESCH\_PrimitiveLineType](../enums/ESCH_PrimitiveLineType.md) \| null }
+[ISCH\_PrimitiveBusModifyOptions](../interfaces/ISCH_PrimitiveBusModifyOptions.md)
 
 </td><td>
 

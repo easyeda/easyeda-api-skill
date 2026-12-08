@@ -74,7 +74,7 @@ Get the property state: associate reuse block symbol
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 
@@ -134,12 +134,12 @@ Get the property state: associate reuse block
 ## Signature
 
 ```typescript
-function getState_Cbb(): { libraryUuid: string; uuid: string };
+function getState_Cbb(): ISCH_CbbInfo;
 ```
 
 ## Returns
 
-\{ libraryUuid: string; uuid: string \}
+[ISCH\_CbbInfo](../interfaces/ISCH_CbbInfo.md)
 
 Associate reuse block
 
@@ -175,17 +175,12 @@ Get the property state: associate reuse block symbol
 ## Signature
 
 ```typescript
-function getState_CbbSymbol(): {
-	libraryUuid: string;
-	cbbUuid: string;
-	uuid?: string;
-	name?: string;
-};
+function getState_CbbSymbol(): ISCH_CbbSymbolInfo;
 ```
 
 ## Returns
 
-\{ libraryUuid: string; cbbUuid: string; uuid?: string; name?: string \}
+[ISCH\_CbbSymbolInfo](../interfaces/ISCH_CbbSymbolInfo.md)
 
 Associate reuse block symbol
 

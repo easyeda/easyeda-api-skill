@@ -109,7 +109,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -705,18 +705,7 @@ Modify Binary embedded object
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveObject,
-	property: {
-		layer?: TPCB_LayersOfObject;
-		topLeftX?: number;
-		topLeftY?: number;
-		binaryData?: string;
-		width?: number;
-		height?: number;
-		rotation?: number;
-		mirror?: boolean;
-		fileName?: string;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitiveObjectModifyOptions,
 ): Promise<IPCB_PrimitiveObject | undefined>;
 ```
 
@@ -754,7 +743,7 @@ property
 
 </td><td>
 
-{ layer?: [TPCB\_LayersOfObject](../types/TPCB_LayersOfObject.md)<!-- -->; topLeftX?: number; topLeftY?: number; binaryData?: string; width?: number; height?: number; rotation?: number; mirror?: boolean; fileName?: string; primitiveLock?: boolean }
+[IPCB\_PrimitiveObjectModifyOptions](../interfaces/IPCB_PrimitiveObjectModifyOptions.md)
 
 </td><td>
 

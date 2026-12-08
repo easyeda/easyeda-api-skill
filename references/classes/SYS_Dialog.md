@@ -97,7 +97,7 @@ Show an information dialog
 
 ---
 
-## 方法详情
+## Method Details
 
 ### createdesignportal
 
@@ -367,17 +367,7 @@ function showInputDialog(
 		| 'url'
 		| 'week',
 	value?: string | number,
-	otherProperty?: {
-		max?: number;
-		maxlength?: number;
-		min?: number;
-		minlength?: number;
-		multiple?: boolean;
-		pattern?: RegExp;
-		placeholder?: string;
-		readonly?: boolean;
-		step?: number;
-	},
+	otherProperty?: ISYS_DialogShowInputOptions,
 	callbackFn?: (value: any) => void,
 ): void;
 ```
@@ -468,7 +458,7 @@ otherProperty
 
 </td><td>
 
-\{ max?: number; maxlength?: number; min?: number; minlength?: number; multiple?: boolean; pattern?: RegExp; placeholder?: string; readonly?: boolean; step?: number \}
+[ISYS\_DialogShowInputOptions](../interfaces/ISYS_DialogShowInputOptions.md)
 
 </td><td>
 
@@ -528,7 +518,7 @@ Show a select dialog
 
 ```typescript
 function showSelectDialog(
-	options: Array<string> | Array<{ value: string; displayContent: string }>,
+	options: Array<string> | Array<ISYS_DialogSelectOption>,
 	beforeContent?: string,
 	afterContent?: string,
 	title?: string,
@@ -559,7 +549,7 @@ options
 
 </td><td>
 
-Array&lt;string&gt; \| Array&lt;{ value: string; displayContent: string }&gt;
+Array&lt;string&gt; \| Array&lt;[ISYS\_DialogSelectOption](../interfaces/ISYS_DialogSelectOption.md)<!-- -->&gt;
 
 </td><td>
 
@@ -700,7 +690,7 @@ Show a multi-select dialog
 
 ```typescript
 function showSelectDialog(
-	options: Array<string> | Array<{ value: string; displayContent: string }>,
+	options: Array<string> | Array<ISYS_DialogSelectOption>,
 	beforeContent?: string,
 	afterContent?: string,
 	title?: string,
@@ -731,7 +721,7 @@ options
 
 </td><td>
 
-Array&lt;string&gt; \| Array&lt;{ value: string; displayContent: string }&gt;
+Array&lt;string&gt; \| Array&lt;[ISYS\_DialogSelectOption](../interfaces/ISYS_DialogSelectOption.md)<!-- -->&gt;
 
 </td><td>
 

@@ -80,7 +80,7 @@ _(Optional)_ 原理图名称，省略则由内部按现有规则命名
 
 ---
 
-## 属性详情
+## Property Details
 
 ### boardname
 

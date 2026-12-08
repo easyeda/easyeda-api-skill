@@ -95,7 +95,7 @@ _(Optional)_ 不推荐的受众 / 场景（来自 `@notRecommendedFor`<!-- -->�
 
 </td><td>
 
-Array&lt;{ name: string; type?: string; description?: string; required?: boolean; deprecated?: string; }&gt;
+Array&lt;{ name: string; type?: string; description?: string; required?: boolean; deprecated?: string; enumValues?: Record&lt;string, any&gt;; writeAs?: string; inlineType?: any; typeFields?: Array&lt;string&gt;; }&gt;
 
 </td><td>
 
@@ -140,7 +140,7 @@ _(Optional)_ 方法说明
 
 </td><td>
 
-\{ type?: string; description?: string \}
+{ type?: string; description?: string; enumValues?: Record&lt;string, any&gt;; writeAs?: string; inlineType?: any; typeFields?: Array&lt;string&gt;; }
 
 </td><td>
 
@@ -181,7 +181,7 @@ _(Optional)_ 方法可见性（`public` / `beta` / `alpha`<!-- -->）
 
 ---
 
-## 方法详情
+## Method Details
 
 ### deprecated
 
@@ -246,6 +246,10 @@ params?: Array<{
 		description?: string;
 		required?: boolean;
 		deprecated?: string;
+		enumValues?: Record<string, any>;
+		writeAs?: string;
+		inlineType?: any;
+		typeFields?: Array<string>;
 	}>;
 ```
 
@@ -282,7 +286,14 @@ remarks?: string;
 ## Signature
 
 ```typescript
-returns?: { type?: string; description?: string };
+returns?: {
+		type?: string;
+		description?: string;
+		enumValues?: Record<string, any>;
+		writeAs?: string;
+		inlineType?: any;
+		typeFields?: Array<string>;
+	};
 ```
 
 ### title

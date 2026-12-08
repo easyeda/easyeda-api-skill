@@ -448,7 +448,7 @@ Convert Primitive to Sync primitive
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 

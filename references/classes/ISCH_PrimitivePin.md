@@ -612,7 +612,7 @@ Convert Primitive to Sync primitive
 
 ---
 
-## 属性详情
+## Property Details
 
 ### async
 
@@ -785,7 +785,7 @@ function y: number;
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 

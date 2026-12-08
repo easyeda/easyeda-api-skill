@@ -9,6 +9,56 @@ class SCH_PrimitiveWire implements ISCH_PrimitiveAPI
 ```
 **Implements:** [ISCH\_PrimitiveAPI](../interfaces/ISCH_PrimitiveAPI.md)
 
+## Remarks
+
+\*\*业务关联\*\*：一根导线在文件中不是单个图元，而是三件记录的组合
+
+- \*\*WIRE 组\*\*（`WIRE` 记录）：一个连通分量，等价于「同一个网络」 - \*\*线段\*\*（`LINE` 记录，`lineGroup` 指向所属 WIRE 组）：组内的实际几何，恒为水平或垂直 - \*\*组级网络名\*\*（`ATTR { key: "NET" }`<!-- -->，`parentId` 为 WIRE 组 ID）：画在导线上的网络名
+
+与其它网络类图元的对应关系
+
+- \*\*网络标签\*\*：`NETLABEL` 图元，由 [addNetLabel](./SCH_SourcePrimitiveAttribute.md) 或 [createNetLabel](./SCH_PrimitiveAttribute.md) 创建；锚点落在导线上即把名字赋予该 WIRE 组 - \*\*网络符号 / 端口\*\*：特殊符号器件，由 [addNetFlag](./SCH_SourcePrimitiveComponent.md) 创建 （`Power` / `Ground` / `AnalogGround` / `ProtectGround`<!-- -->）；引脚落在导线上即把名字赋予该 WIRE 组 - \*\*网络标识符（组级网络名）\*\*：[create](./SCH_PrimitiveWire.md) 的 `net` 入参、 [getState\_Net](./ISCH_PrimitiveWire.md) 读写；名字落在 WIRE 组包围盒中心投影到宿主线段上的最近点，竖线段旋转 90°
+
+\*\*组 ID 由编辑器维护\*\*：`WIRE.groupId` 恒为空串，组归属只由 `LINE.lineGroup` 表达， 调用方无法读取也无法传入组 ID。[add](./SCH_SourcePrimitiveWire.md) 返回的 `primitiveId` 是\*\*宿主组\*\* ID， T 型并入既有组时返回该既有组，而非新分配的 ID
+
+\*\*连通性判据\*\*：电气是否连通只取决于是否落在同一个 WIRE 组，与几何是否相交无关
+
+- 一段的\*\*端点\*\*落在另一段上（端点重合、T 型、端点命中长段中段）：并入同一组，\*\*连通\*\* - 两条正交线段的\*\*中段十字交叉\*\*（两端点均未落在对方线段上）：分属两个组，\*\*不连通\*\*，该设计允许导线交叉而不相连 - 同一组内\*\*共线相邻\*\*的线段会合并为一段，`[[0,0,100,0],[100,0,200,0]]` 简化为 `[[0,0,200,0]]`
+
+坐标容差为 `0.25` 个源码单位（即 `2.5 mil`<!-- -->），距离小于该值的点视为同一点
+
+\*\*junction（结点圆点）的生成规则\*\*：junction 不是可创建的图元，文件中没有对应记录， `ESCH_PrimitiveType` 与 `ESCH_SourceElementType` 均不含 Junction 成员，它只是由连通图\*\*派生\*\*的渲染标记， 因此不存在创建 junction 的接口。某点渲染 junction 的条件为：
+
+- 该点\*\*没有引脚\*\*：该点是 \*\*≥ 3 条\*\* `LINE` 线段的端点 - 该点\*\*有 1 个引脚\*\*：该点是 \*\*≥ 2 条\*\*线段的端点 - 该点\*\*有 ≥ 2 个引脚\*\*：该点是 ≥ 1 条线段的端点，且引脚数 ≥ 3 或该点没有零长度线段
+
+由此可知，一条横线与一条竖线的端点落在横线中段时，该点只有 1 条线段端点，电气上连通但不渲染 junction， 并显示为灰色未连接点（`r = 1`<!-- -->），DRC 可能报 `SHOWFLOATING` / `SHOWDANDLING`<!-- -->；此时使该点成为\*\*多条线段的端点\*\* 才会渲染 junction：须把横线在该点拆成两条，且\*\*两段分两次调用\*\*，因为同一输入折线内的共线相邻段会合并回一条， 写在一次调用里无法形成两条独立线段；[create](./SCH_PrimitiveWire.md) 会在落点处自动打断既有线段， 是唯一的例外，[add](./SCH_SourcePrimitiveWire.md) 不会自动打断，须由调用方分次给出
+
+\*\*T 型连接的最小正确写法\*\*
+
+```javascript
+// 目标：A 点为 T 型交点（横线穿过 + 竖线端点），必须出现 junction
+// 关键：横线在 A 点拆成左右两段，且分两次 create 调用；同一次调用内的共线相邻段会被合并
+const [ax, ay] = [1000, 1000];
+const L = 200;
+
+// 1. 横线左段：端点落在 A 点
+const g1 = await eda.sch_PrimitiveWire.create([ax - L, ay, ax, ay], 'SIG');
+// 2. 横线右段：单独一次调用，保证 A 点是两段各自的端点
+const g2 = await eda.sch_PrimitiveWire.create([ax, ay, ax + L, ay], 'SIG');
+// 3. 竖线段：端点同样落在 A 点
+const g3 = await eda.sch_PrimitiveWire.create([ax, ay, ax, ay + L], 'SIG');
+
+// 4. 三次调用并入同一个 WIRE 组，返回的 primitiveId 完全一致
+console.log('same wire group:', new Set([g1, g2, g3].map(w => w.getState_PrimitiveId())).size === 1);
+// 5. 组级网络名：net 只是「追加候选名」，并入既有组时返回宿主已有的名字
+console.log('group net:', g1.getState_Net());
+// 6. A 点此时是 3 条线段端点 → 渲染出 junction；没有查询接口，需要时用
+// eda.sch_Document.renderRegion({ ..., format: 'svg' }) 渲染后核对 <circle r="2.5">
+```
+\*\*约束与后果\*\*
+
+- \*\*拆段须分次调用\*\*：写入同一次 `create` / `add` 调用的共线相邻段会被合并，拆段随之失效， 交叉处不连通、T 型不渲染 junction - \*\*连通须依赖端点而非几何相交\*\*：十字交叉不连通属既定设计，需要连通时须让端点落在对方线段上 - \*\*T 型两侧不传不同网络名\*\*：新线并入同一 WIRE 组后，组上会同时存在两个 `NET` 名，DRC 报 `ONENETNAME` （一个网络多个名称），网表将两段并成同一个网络，相当于短接两个网络 - \*\*不同网络的走线不得几何重叠（共线重叠）\*\*：重叠段会被并入同一分量并\*\*静默\*\*短接，返回值仍为 `ok: true`<!-- -->； 布局侧须自行避免重叠，不能依赖接口报错 - \*\*`net` 表示追加候选名，而非重命名\*\*：返回值可能仍是宿主的既有名称 - \*\*junction 只能间接得到\*\*：不存在创建或读取 junction 的接口，须让该点成为多条线段的端点， 或用 [renderRegion](./SCH_Document.md) 渲染 SVG 后核对 `<circle r="2.5">`
+
 ## Methods
 
 <table><thead><tr><th>
@@ -105,7 +155,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -219,15 +269,13 @@ Wire primitive object  cli - 画布图元创建需前端已打开对应图页；
 
 WIRE 组即连通性模型：同网络折线若写成多个 WIRE 组，即使端点相同也不会连通
 
-编辑器 [create](./SCH_PrimitiveWire.md) 会自动把同网络折线合并为一个 WIRE primitive group，跨组连通需确保段与段首尾相接
+编辑器会自动把同网络折线合并为一个 WIRE primitive group，跨组连通需确保段与段首尾相接
 
-\*\*端点处理\*\*：需要连接的引脚或连接点必须作为传入折线的端点
+\*\*端点处理\*\*：需要连接的引脚或连接点须作为传入折线的端点。本接口会在落点处\*\*自动打断\*\*既有线段 （落点可位于其他线段中部），打断后该点成为多条线段的端点，因而会渲染出 junction
 
-若连接点落在某段导线中部，调用方必须先在该点拆成两段再传入，不应依赖接口自动打断
+\*\*交叉与连通\*\*：导线交叉处默认不连通，以允许导线交叉而不相连；需要连通时须在交叉点形成共享端点 （自动打断同样适用）
 
-\*\*交叉与连通\*\*：导线交叉处默认不连通，以允许导线交叉而不相连
-
-需要连通时必须在交叉点显式拆段并形成共享端点
+\*\*junction 与拆段\*\*：本接口返回的 `primitiveId` 是\*\*宿主 WIRE 组\*\* ID，T 型并入既有组时返回该既有组； 同一输入折线内的\*\*共线相邻段会合并\*\*，因此把长横线拆成两段须\*\*分次调用\*\*； junction 的完整判定规则与 T 型连接的最小正确写法见 [SCH\_PrimitiveWire](./SCH_PrimitiveWire.md) 的类注释
 
 ## Example
 
@@ -618,13 +666,7 @@ Modify Wire
 ```typescript
 function modify(
 	primitiveId: string | ISCH_PrimitiveWire,
-	property: {
-		line?: Array<number> | Array<Array<number>>;
-		net?: string;
-		color?: string | null;
-		lineWidth?: number | null;
-		lineType?: ESCH_PrimitiveLineType | null;
-	},
+	property: ISCH_PrimitiveWireModifyOptions,
 ): Promise<ISCH_PrimitiveWire | undefined>;
 ```
 
@@ -662,7 +704,7 @@ property
 
 </td><td>
 
-{ line?: Array&lt;number&gt; \| Array&lt;Array&lt;number&gt;&gt;; net?: string; color?: string \| null; lineWidth?: number \| null; lineType?: [ESCH\_PrimitiveLineType](../enums/ESCH_PrimitiveLineType.md) \| null }
+[ISCH\_PrimitiveWireModifyOptions](../interfaces/ISCH_PrimitiveWireModifyOptions.md)
 
 </td><td>
 

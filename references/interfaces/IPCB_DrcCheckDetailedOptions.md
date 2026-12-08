@@ -46,7 +46,7 @@ _(Optional)_ 是否在返回结果中包含分组信息
 
 ---
 
-## 属性详情
+## Property Details
 
 ### includegroups
 

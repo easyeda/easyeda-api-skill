@@ -25,6 +25,17 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[batchSearchDevices(options)](./LIB_Device.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 批量模糊搜索器件并直接返回详情
+
+</td></tr>
+<tr><td>
+
 [copy(deviceUuid, libraryUuid, targetLibraryUuid, targetClassification, newDeviceName)](./LIB_Device.md)
 
 </td><td>
@@ -126,7 +137,111 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
+
+### batchsearchdevices
+
+# LIB\_Device.batchSearchDevices() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+批量模糊搜索器件并直接返回详情
+
+## Signature
+
+```typescript
+function batchSearchDevices(
+	options: ILIB_DeviceBatchSearchOptions,
+): Promise<Array<ILIB_DeviceBatchSearchGroup>>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+options
+
+</td><td>
+
+[ILIB\_DeviceBatchSearchOptions](../interfaces/ILIB_DeviceBatchSearchOptions.md)
+
+</td><td>
+
+批量搜索参数
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;Array&lt;[ILIB\_DeviceBatchSearchGroup](../interfaces/ILIB_DeviceBatchSearchGroup.md)<!-- -->&gt;&gt;
+
+按搜索词分组的结果，顺序与去重后的入参顺序一致，无命中的词不出现在返回数组中
+
+## Exceptions
+
+[SYS\_ApiError](./SYS_ApiError.md)<!-- -->（[ESYS\_ApiErrorCode.UNSUPPORTED](../enums/ESYS_ApiErrorCode.md)<!-- -->）客户端全离线模式，或批量搜索请求失败；
+
+[SYS\_ApiError](./SYS_ApiError.md)<!-- -->（[ESYS\_ApiErrorCode.INTERNAL\_ERROR](../enums/ESYS_ApiErrorCode.md)<!-- -->）响应结构不符合预期  cli - 一次调用拿到多个搜索词的器件详情与关联符号封装，适合 AI 自动选型
+
+## Remarks
+
+一次请求提交多个搜索词，每个词独立返回若干条器件详情，并直接带上关联符号与封装；相比逐词调用 [search](./LIB_Device.md) 再逐个取详情，往返次数更少，适合自动选型场景
+
+每个搜索词独立分页，用 `offset + limit` 控制；返回值中的 `total` 是该词的真实命中总数，可据此判断是否还有下一页
+
+搜索范围是非工程库器件，工程库器件不会被命中
+
+关键字会做单位归一化（如 `2R2` 等价 `2.2R`<!-- -->、`10 uF` 等价 `10uF`<!-- -->），`basic` / `基础` 等词会转换为库类别过滤条件
+
+匿名调用时仅系统库可用，传入个人库或团队库的 `uid` 不报错，直接返回空结果
+
+客户端全离线模式下本接口不可用，调用会抛出 [SYS\_ApiError](./SYS_ApiError.md)<!-- -->（`UNSUPPORTED`<!-- -->）
+
+本接口不读本地库列表，不受库列表初始化窗口影响
+
+结果按搜索得分降序，不提供排序参数 ADD since EDA v4.1.103
+
+## Example
+
+```javascript
+// 1. 一次提交多个搜索词，每个词各取前 3 条候选
+const groups = await eda.lib_Device.batchSearchDevices({
+	queries: [
+		{ wd: '10k 0402', limit: 3 },
+		{ wd: '100nF 0603', limit: 3 },
+	],
+});
+
+// 2. 按搜索词读取命中结果（symbol / footprint 不可用时为 null）
+groups.forEach((group) => {
+	console.log('搜索词:', group.wd, '命中总数:', group.total);
+	group.devices.forEach((device) => {
+		console.log('  uuid:', device.uuid, '标题:', device.displayTitle);
+		console.log('  符号:', device.symbol ? device.symbol.displayTitle : null);
+		console.log('  封装:', device.footprint ? device.footprint.displayTitle : null);
+	});
+});
+
+// 3. 某个词需要更多候选时分页取下一页
+const nextPageGroups = await eda.lib_Device.batchSearchDevices({
+	queries: [{ wd: '10k 0402', limit: 3, offset: 3 }],
+});
+console.log('第二页条数:', nextPageGroups[0]?.devices.length ?? 0);
+```
 
 ### copy
 
@@ -272,17 +387,7 @@ function create(
 	libraryUuid: string,
 	deviceName: string,
 	classification?: ILIB_ClassificationIndex | Array<string>,
-	association?: {
-		symbolType?: ELIB_SymbolType;
-		symbolUuid?: string;
-		symbol?: { uuid: string; libraryUuid: string };
-		footprintUuid?: string;
-		footprint?: { uuid: string; libraryUuid: string };
-		symbols?: Array<ILIB_DeviceSymbolAssociationItem>;
-		footprints?: Array<ILIB_DeviceFootprintAssociationItem>;
-		model3D?: { uuid: string; libraryUuid: string };
-		imageData?: File | Blob;
-	},
+	association?: ILIB_DeviceAssociation,
 	description?: string,
 	property?: ILIB_DeviceExtendPropertyItem,
 ): Promise<string | undefined>;
@@ -348,7 +453,7 @@ association
 
 </td><td>
 
-{ symbolType?: [ELIB\_SymbolType](../enums/ELIB_SymbolType.md)<!-- -->; symbolUuid?: string; symbol?: { uuid: string; libraryUuid: string }; footprintUuid?: string; footprint?: { uuid: string; libraryUuid: string }; symbols?: Array&lt;[ILIB\_DeviceSymbolAssociationItem](../interfaces/ILIB_DeviceSymbolAssociationItem.md)<!-- -->&gt;; footprints?: Array&lt;[ILIB\_DeviceFootprintAssociationItem](../interfaces/ILIB_DeviceFootprintAssociationItem.md)<!-- -->&gt;; model3D?: { uuid: string; libraryUuid: string }; imageData?: File \| Blob; }
+[ILIB\_DeviceAssociation](../interfaces/ILIB_DeviceAssociation.md)
 
 </td><td>
 
@@ -635,7 +740,7 @@ _(Optional)_ Whether a single LCSC C number is allowed to match multiple results
 
 Promise&lt;T extends true ? Array&lt;[ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)<!-- -->&gt; : [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md) \| undefined&gt;
 
-Searched device properties
+Searched device properties  cli - 需已知立创 C 编号才能查询且仅返回摘要；按关键字批量选型请改用 [batchSearchDevices](./LIB_Device.md)
 
 ## Remarks
 
@@ -644,6 +749,8 @@ By default, if multiple devices with the same C number are matched in the same l
 If you want to return multiple results, set `allowMultiMatch` to `true`<!-- -->;
 
 This API is temporarily unavailable in the private deployment environment
+
+本接口不依赖尚未就绪的库列表，客户端冷启动阶段即可调用，可作为冷启动期间的替代检索路径
 
 私有化部署环境暂无法使用本接口
 
@@ -725,7 +832,7 @@ _(Optional)_ Whether a single LCSC C number is allowed to match multiple results
 
 Promise&lt;Array&lt;[ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)<!-- -->&gt;&gt;
 
-List of searched device properties
+List of searched device properties  cli - 需已知立创 C 编号才能查询且仅返回摘要；按关键字批量选型请改用 [batchSearchDevices](./LIB_Device.md)
 
 ## Remarks
 
@@ -734,6 +841,8 @@ By default, if multiple devices with the same C number are matched in the same l
 If you want to return multiple results, set `allowMultiMatch` to `true`<!-- -->;
 
 This API is temporarily unavailable in the private deployment environment
+
+本接口不依赖尚未就绪的库列表，客户端冷启动阶段即可调用，可作为冷启动期间的替代检索路径
 
 私有化部署环境暂无法使用本接口
 
@@ -769,29 +878,9 @@ function modify(
 	libraryUuid: string,
 	deviceName?: string,
 	classification?: ILIB_ClassificationIndex | Array<string> | null,
-	association?: {
-		symbolUuid?: string;
-		symbol?: { uuid: string; libraryUuid: string };
-		footprintUuid?: string | null;
-		footprint?: { uuid: string; libraryUuid: string } | null;
-		symbols?: Array<ILIB_DeviceSymbolAssociationItem> | null;
-		footprints?: Array<ILIB_DeviceFootprintAssociationItem> | null;
-		model3D?: { uuid: string; libraryUuid: string } | null;
-		imageData?: File | Blob | null;
-	},
+	association?: ILIB_DeviceModifyAssociation,
 	description?: string | null,
-	property?: {
-		name?: string | null;
-		designator?: string;
-		addIntoBom?: boolean;
-		addIntoPcb?: boolean;
-		net?: string;
-		manufacturer?: string | null;
-		manufacturerId?: string | null;
-		supplier?: string | null;
-		supplierId?: string | null;
-		otherProperty?: Record<string, boolean | number | string | undefined | null>;
-	},
+	property?: ILIB_DeviceModifyProperty,
 ): Promise<boolean>;
 ```
 
@@ -868,7 +957,7 @@ association
 
 </td><td>
 
-{ symbolUuid?: string; symbol?: { uuid: string; libraryUuid: string }; footprintUuid?: string \| null; footprint?: { uuid: string; libraryUuid: string } \| null; symbols?: Array&lt;[ILIB\_DeviceSymbolAssociationItem](../interfaces/ILIB_DeviceSymbolAssociationItem.md)<!-- -->&gt; \| null; footprints?: Array&lt;[ILIB\_DeviceFootprintAssociationItem](../interfaces/ILIB_DeviceFootprintAssociationItem.md)<!-- -->&gt; \| null; model3D?: { uuid: string; libraryUuid: string } \| null; imageData?: File \| Blob \| null; }
+[ILIB\_DeviceModifyAssociation](../interfaces/ILIB_DeviceModifyAssociation.md)
 
 </td><td>
 
@@ -894,7 +983,7 @@ property
 
 </td><td>
 
-{ name?: string \| null; designator?: string; addIntoBom?: boolean; addIntoPcb?: boolean; net?: string; manufacturer?: string \| null; manufacturerId?: string \| null; supplier?: string \| null; supplierId?: string \| null; otherProperty?: Record&lt;string, boolean \| number \| string \| undefined \| null&gt; }
+[ILIB\_DeviceModifyProperty](../interfaces/ILIB_DeviceModifyProperty.md)
 
 </td><td>
 
@@ -1060,11 +1149,13 @@ _(Optional)_ Page count
 
 Promise&lt;Array&lt;[ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)<!-- -->&gt;&gt;
 
-List of searched device properties
+List of searched device properties  cli - 一次只搜一个词且仅返回摘要，凑齐候选与详情需多轮请求；批量选型请改用 [batchSearchDevices](./LIB_Device.md)
 
 ## Remarks
 
 本接口为 \*\*模糊搜索\*\*，可能返回社区伪编号（如 `C99xxxxxxx`<!-- -->）或近似结果（如 `C14604` 命中近似型号）； 需要按属性精确检索请用 [searchByProperties](./LIB_Device.md)<!-- -->（如 `{ supplierId: 'C1523' }`<!-- -->）
+
+客户端冷启动后约 2 秒内库列表仍在初始化，本接口会抛 `DOCUMENT_NOT_READY`<!-- -->；请稍后重试，或改用
 
 ## Example
 
@@ -1199,11 +1290,35 @@ _(Optional)_ Page count
 
 Promise&lt;Array&lt;[ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)<!-- -->&gt;&gt;
 
-List of searched device properties
+List of searched device properties  cli - 一次只搜一组属性且仅返回摘要，批量场景需多轮请求；精确搜索在属性索引缺失时还会退化，过滤条件与主路径不等价。批量选型请改用 [batchSearchDevices](./LIB_Device.md)
 
 ## Remarks
 
-该接口暂时不支持工程库的精确搜索； 需精确检索时传 `{ supplierId, partNumber, partCode, … }` 等属性，与 [search](./LIB_Device.md) 的模糊搜索互补
+该接口暂时不支持工程库的精确搜索
+
+需精确检索时传 `{ supplierId, partNumber, partCode, … }` 等属性，与 [search](./LIB_Device.md) 的模糊搜索互补
+
+属性检索走后端 `attributes[...]` 过滤；后端未对这些属性建索引时会自动退化为「关键字搜索 + 本地精确过滤」：
+
+- 传 `supplierId` 时优先按立创 C 编号精确查询（<!-- -->），命中即返回； - 其余情况用 `name` / `partNumber` / `partCode` / `supplierId` / `value` 之一作为关键字取候选，再按调用方给出的属性精确比对
+
+属性路径失败不会中断降级链：此时仍会继续走 `getByLcscIds` 与关键字回退，这两条路径不读本地库列表，冷启动窗口内仍可用
+
+降级链全空时才暴露失败原因，两类都会抛 [SYS\_ApiError](./SYS_ApiError.md)<!-- -->：
+
+- 库列表未就绪 —— `code === ESYS_ApiErrorCode.DOCUMENT_NOT_READY`<!-- -->，属暂时状态，稍后重试可恢复 - 属性路径 HTTP 失败（`401` / `403` / `404` / `5xx` 等）—— `code === ESYS_ApiErrorCode.INTERNAL_ERROR`<!-- -->，`details.status` 回带实际状态码
+
+HTTP 状态码无法区分「库列表未就绪」与「鉴权失败 / 后端故障」，因此不臆测成 `DOCUMENT_NOT_READY`<!-- -->，避免调用方对真故障无限重试
+
+只要降级链取到了结果就正常返回；只有全空时才会抛错，不会把鉴权失败 / 后端故障伪装成「库里没有这个器件」
+
+回退路径的过滤条件少于主路径，结果可能与主路径不等价：
+
+- `classification`<!-- -->、`footprintName`<!-- -->、`symbolName`<!-- -->、`supplierFootprint` 只在主路径生效，回退路径不参与过滤； - 按立创 C 编号命中时直接返回该编号的匹配结果，其余属性同样不做二次过滤
+
+两种路径都按 `itemsOfPage` 与 `page` 分页，但回退路径的候选集更小，末页之外的页码可能返回空数组
+
+器件来源编号请读 `otherProperty['Supplier Part']` ADD since EDA v4
 
 ## Example
 
@@ -1218,9 +1333,9 @@ const results = await eda.lib_Device.searchByProperties(
 	1
 );
 
-// 2. 输出搜索结果
+// 2. 输出搜索结果（来源编号在 otherProperty 里，顶层 supplierId 已废弃）
 console.log('count:', results.length);
 results.forEach((item, i) => {
-	console.log(`[${i}] name:`, item.name, 'uuid:', item.uuid, 'supplierId:', item.supplierId);
+	console.log(`[${i}] name:`, item.name, 'uuid:', item.uuid, 'supplierPart:', item.otherProperty?.['Supplier Part']);
 });
 ```

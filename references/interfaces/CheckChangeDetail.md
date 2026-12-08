@@ -61,7 +61,7 @@ _(Optional)_ 相关行数据
 
 ---
 
-## 属性详情
+## Property Details
 
 ### row
 

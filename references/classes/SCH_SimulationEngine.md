@@ -42,7 +42,7 @@ Send data to the simulation kernel
 
 ---
 
-## 方法详情
+## Method Details
 
 ### pushdata
 

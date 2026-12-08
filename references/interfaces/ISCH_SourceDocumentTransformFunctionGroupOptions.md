@@ -96,7 +96,7 @@ _(Optional)_ 旋转角度，必须为 `90` 的整数倍，否则返回 [PARAM\_I
 
 ---
 
-## 属性详情
+## Property Details
 
 ### dx
 

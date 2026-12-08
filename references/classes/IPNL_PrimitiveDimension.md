@@ -197,7 +197,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 
@@ -216,6 +216,10 @@ function done(): Promise<IPNL_PrimitiveDimension>;
 Promise&lt;[IPNL\_PrimitiveDimension](./IPNL_PrimitiveDimension.md)<!-- -->&gt;
 
 图元对象
+
+## Remarks
+
+有图元 ID 时更新画布；没有图元 ID 时尝试创建图元。创建或更新失败时拒绝 Promise BREAKING CHANGE since EDA v4.1.124
 
 ### getstate_coordinateset
 
@@ -360,6 +364,10 @@ function reset(): Promise<IPNL_PrimitiveDimension>;
 Promise&lt;[IPNL\_PrimitiveDimension](./IPNL_PrimitiveDimension.md)<!-- -->&gt;
 
 图元对象
+
+## Remarks
+
+有图元 ID 时，从画布读取并刷新本地状态；找不到图元时保留本地状态。读取失败时拒绝 Promise BREAKING CHANGE since EDA v4.1.124
 
 ### setstate_coordinateset
 

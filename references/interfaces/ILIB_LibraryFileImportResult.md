@@ -118,7 +118,7 @@ string
 
 </td><td>
 
-导入方式：本次是新建库还是覆盖已有同名库
+导入方式：本次导入是否有条目被目标库同名条目覆盖更新（条目级，见 [ESYS\_LibraryFileImportMode](../enums/ESYS_LibraryFileImportMode.md)<!-- -->）
 
 </td></tr>
 <tr><td>
@@ -170,7 +170,7 @@ Array&lt;[ILIB\_LibraryInfo](./ILIB_LibraryInfo.md)<!-- -->&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### cbbs
 
@@ -236,7 +236,7 @@ libraryUuid: string;
 
 # ILIB\_LibraryFileImportResult.mode property
 
-导入方式：本次是新建库还是覆盖已有同名库
+导入方式：本次导入是否有条目被目标库同名条目覆盖更新（条目级，见 [ESYS\_LibraryFileImportMode](../enums/ESYS_LibraryFileImportMode.md)<!-- -->）
 
 ## Signature
 

@@ -64,7 +64,7 @@ Get the currently configured font list
 
 ---
 
-## 方法详情
+## Method Details
 
 ### addfont
 

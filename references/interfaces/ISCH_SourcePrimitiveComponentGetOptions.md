@@ -66,7 +66,7 @@ _(Optional)_ 图元 ID
 
 ---
 
-## 属性详情
+## Property Details
 
 ### designator
 

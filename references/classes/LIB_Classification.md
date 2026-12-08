@@ -115,7 +115,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### createprimary
 
@@ -520,13 +520,7 @@ Get the tree composed of all classification information
 function getAllClassificationTree(
 	libraryUuid: string,
 	libraryType: ELIB_LibraryType,
-): Promise<
-	Array<{
-		name: string;
-		uuid: string;
-		children?: Array<{ name: string; uuid: string }> | undefined;
-	}>
->;
+): Promise<Array<ILIB_ClassificationTreeNode>>;
 ```
 
 ## Parameters
@@ -574,7 +568,7 @@ Library type
 
 ## Returns
 
-Promise&lt;Array&lt;{ name: string; uuid: string; children?: Array&lt;{ name: string; uuid: string }&gt; \| undefined }&gt;&gt;
+Promise&lt;Array&lt;[ILIB\_ClassificationTreeNode](../interfaces/ILIB_ClassificationTreeNode.md)<!-- -->&gt;&gt;
 
 Tree structure data composed of classification information
 
@@ -756,10 +750,7 @@ Get the name of the classification at the specified index
 ```typescript
 function getNameByIndex(
 	classificationIndex: ILIB_ClassificationIndex,
-): Promise<
-	| { primaryClassificationName: string; secondaryClassificationName?: string | undefined }
-	| undefined
->;
+): Promise<ILIB_ClassificationNameInfo | undefined>;
 ```
 
 ## Parameters
@@ -794,7 +785,7 @@ Classification index
 
 ## Returns
 
-Promise&lt;{ primaryClassificationName: string; secondaryClassificationName?: string \| undefined } \| undefined&gt;
+Promise&lt;[ILIB\_ClassificationNameInfo](../interfaces/ILIB_ClassificationNameInfo.md) \| undefined&gt;
 
 Name of the two-level classification
 
@@ -847,10 +838,7 @@ function getNameByUuid(
 	libraryType: ELIB_LibraryType,
 	primaryClassificationUuid: string,
 	secondaryClassificationUuid?: string,
-): Promise<
-	| { primaryClassificationName: string; secondaryClassificationName?: string | undefined }
-	| undefined
->;
+): Promise<ILIB_ClassificationNameInfo | undefined>;
 ```
 
 ## Parameters
@@ -924,7 +912,7 @@ _(Optional)_ Secondary classification UUID. If not specified, only the primary c
 
 ## Returns
 
-Promise&lt;{ primaryClassificationName: string; secondaryClassificationName?: string \| undefined } \| undefined&gt;
+Promise&lt;[ILIB\_ClassificationNameInfo](../interfaces/ILIB_ClassificationNameInfo.md) \| undefined&gt;
 
 Name of the two-level classification
 

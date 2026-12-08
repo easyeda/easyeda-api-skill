@@ -121,7 +121,7 @@ _(Optional)_ 进入编辑态的触发方式，默认 'doubleClick'
 
 ---
 
-## 属性详情
+## Property Details
 
 ### columns
 

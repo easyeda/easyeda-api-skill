@@ -108,7 +108,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### clearselected
 
@@ -445,12 +445,12 @@ Get Current the mouse position on the canvas
 ## Signature
 
 ```typescript
-function getCurrentMousePosition(): Promise<{ x: number; y: number } | undefined>;
+function getCurrentMousePosition(): Promise<IPCB_Point | undefined>;
 ```
 
 ## Returns
 
-Promise&lt;{ x: number; y: number } \| undefined&gt;
+Promise&lt;[IPCB\_Point](../interfaces/IPCB_Point.md) \| undefined&gt;
 
 The mouse position on the canvas. `undefined` means the current mouse is not on the canvas
 

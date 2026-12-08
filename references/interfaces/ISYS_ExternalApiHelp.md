@@ -110,7 +110,7 @@ _(Optional)_ 接口标题
 
 ---
 
-## 属性详情
+## Property Details
 
 ### description
 

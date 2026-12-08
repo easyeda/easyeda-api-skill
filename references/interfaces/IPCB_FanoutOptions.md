@@ -211,7 +211,7 @@ _(Optional)_ 过孔与焊盘间距类型
 
 ---
 
-## 属性详情
+## Property Details
 
 ### bgafanoutdirect
 

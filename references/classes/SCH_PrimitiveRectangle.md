@@ -105,7 +105,7 @@ Get all Rectangle primitive IDs
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -310,6 +310,10 @@ _(Optional)_ 绑定的原理图图页 UUID，绑定后可在画布上点击该�
 Promise&lt;[ISCH\_PrimitiveRectangle](./ISCH_PrimitiveRectangle.md) \| undefined&gt;
 
 Rectangle primitive object  cli - 画布图元创建需前端已打开对应图页；写盘场景请改用 [add](./SCH_SourcePrimitiveRectangle.md)
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -632,20 +636,7 @@ Modify Rectangle
 ```typescript
 function modify(
 	primitiveId: string | ISCH_PrimitiveRectangle,
-	property: {
-		topLeftX?: number;
-		topLeftY?: number;
-		width?: number;
-		height?: number;
-		cornerRadius?: number;
-		rotation?: number;
-		color?: string | null;
-		fillColor?: string | null;
-		lineWidth?: number | null;
-		lineType?: ESCH_PrimitiveLineType | null;
-		fillStyle?: ESCH_PrimitiveFillStyle | null;
-		bindSchematicPageUuid?: string | null;
-	},
+	property: ISCH_PrimitiveRectangleModifyOptions,
 ): Promise<ISCH_PrimitiveRectangle | undefined>;
 ```
 
@@ -683,7 +674,7 @@ property
 
 </td><td>
 
-{ topLeftX?: number; topLeftY?: number; width?: number; height?: number; cornerRadius?: number; rotation?: number; color?: string \| null; fillColor?: string \| null; lineWidth?: number \| null; lineType?: [ESCH\_PrimitiveLineType](../enums/ESCH_PrimitiveLineType.md) \| null; fillStyle?: [ESCH\_PrimitiveFillStyle](../enums/ESCH_PrimitiveFillStyle.md) \| null; bindSchematicPageUuid?: string \| null }
+[ISCH\_PrimitiveRectangleModifyOptions](../interfaces/ISCH_PrimitiveRectangleModifyOptions.md)
 
 </td><td>
 

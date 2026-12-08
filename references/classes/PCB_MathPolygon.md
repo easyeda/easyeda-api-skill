@@ -137,7 +137,7 @@ Split single polygon
 
 ---
 
-## 方法详情
+## Method Details
 
 ### calculatebboxheight
 
@@ -842,21 +842,9 @@ console.log('count:', polygons.length);
 ## Signature
 
 ```typescript
-function traceImage(options: {
-	imageBlob?: Blob;
-	imageWidth?: number;
-	imageHeight?: number;
-	quality?: 'low' | 'high';
-	tolerance?: number;
-	simplify?: number;
-	smoothness?: number;
-	despeckle?: number;
-	whiteAsTransparent?: boolean;
-	antiphase?: boolean;
-}): Promise<
-	| { path: string; sourcePreviewUrl: string; previewUrl: string; width: number; height: number }
-	| undefined
->;
+function traceImage(
+	options: IPCB_MathPolygonTraceImageOptions,
+): Promise<IPCB_MathPolygonTraceImageResult | undefined>;
 ```
 
 ## Parameters
@@ -880,20 +868,20 @@ options
 
 </td><td>
 
-{ imageBlob?: Blob; imageWidth?: number; imageHeight?: number; quality?: 'low' \| 'high'; tolerance?: number; simplify?: number; smoothness?: number; despeckle?: number; whiteAsTransparent?: boolean; antiphase?: boolean }
+[IPCB\_MathPolygonTraceImageOptions](../interfaces/IPCB_MathPolygonTraceImageOptions.md)
 
 </td><td>
 
-.antiphase - 反相，默认 `false`
+描摹参数（[IPCB\_MathPolygonTraceImageOptions](../interfaces/IPCB_MathPolygonTraceImageOptions.md)<!-- -->）：图片、预览精度与描摹阈值，均可选
 
 </td></tr>
 </tbody></table>
 
 ## Returns
 
-Promise&lt;{ path: string; sourcePreviewUrl: string; previewUrl: string; width: number; height: number } \| undefined&gt;
+Promise&lt;[IPCB\_MathPolygonTraceImageResult](../interfaces/IPCB_MathPolygonTraceImageResult.md) \| undefined&gt;
 
-描摹结果：`path` = SVG D 字符串（放置时回传给临时接口）；`sourcePreviewUrl` = 原图预览 dataURL（缩放居中 300×300，对应旧世界 SourceCanvasPreview）；`previewUrl` = 描摹结果预览图 dataURL（尺寸 ≤300×300）；`width`<!-- -->/`height` = 描摹 bbox 归一最长边 300 基准的尺寸（pixel 语义，与原图分辨率/缩放无关，作为放置尺寸默认值的换算基准）；空描摹（没有可描摹的轮廓）返回 `undefined`
+描摹结果（[IPCB\_MathPolygonTraceImageResult](../interfaces/IPCB_MathPolygonTraceImageResult.md)<!-- -->）：SVG D 字符串、原图与结果预览 dataURL、描摹 bbox 尺寸；空描摹（没有可描摹的轮廓）返回 `undefined`
 
 ## Remarks
 

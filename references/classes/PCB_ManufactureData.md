@@ -62,6 +62,17 @@ Description
 </td></tr>
 <tr><td>
 
+[get3DShellOrderUrl()](./PCB_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 获取 3D 外壳下单页 URL
+
+</td></tr>
+<tr><td>
+
 [getAltiumDesignerFile(fileName)](./PCB_ManufactureData.md)
 
 </td><td>
@@ -139,6 +150,17 @@ Description
 </td></tr>
 <tr><td>
 
+[getComponentsOrderUrl()](./PCB_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 获取元件下单页 URL
+
+</td></tr>
+<tr><td>
+
 [getDsnFile(fileName)](./PCB_ManufactureData.md)
 
 </td><td>
@@ -146,6 +168,17 @@ Description
 </td><td>
 
 **_(BETA)_** Get Auto routing file (DSN)
+
+</td></tr>
+<tr><td>
+
+[getDxfConfigFile(fileName)](./PCB_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 获取当前 DXF 导出配置文件
 
 </td></tr>
 <tr><td>
@@ -216,6 +249,17 @@ Description
 </td></tr>
 <tr><td>
 
+[getLayoutOrderUrl()](./PCB_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 获取 Layout 下单页 URL
+
+</td></tr>
+<tr><td>
+
 [getManufactureData()](./PCB_ManufactureData.md)
 
 </td><td>
@@ -271,6 +315,28 @@ Description
 </td></tr>
 <tr><td>
 
+[getPcbOrderUrl()](./PCB_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 获取 PCB 下单页 URL
+
+</td></tr>
+<tr><td>
+
+[getPdfConfigFile(fileName)](./PCB_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 导出当前 PDF 配置文件
+
+</td></tr>
+<tr><td>
+
 [getPdfFile(fileName, outputMethod, contentConfig, watermark, graphPageConfig)](./PCB_ManufactureData.md)
 
 </td><td>
@@ -293,6 +359,17 @@ Description
 </td></tr>
 <tr><td>
 
+[getSmtComponentsOrderUrl()](./PCB_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 获取 SMT 元件下单页 URL
+
+</td></tr>
+<tr><td>
+
 [getTestPointFile(fileName, fileType)](./PCB_ManufactureData.md)
 
 </td><td>
@@ -300,6 +377,28 @@ Description
 </td><td>
 
 **_(BETA)_** Get the test point report file
+
+</td></tr>
+<tr><td>
+
+[importDxfConfigFile(configFile)](./PCB_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 使用 DXF 导出配置文件生成 DXF 文件
+
+</td></tr>
+<tr><td>
+
+[importPdfConfigFile(configFile)](./PCB_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 导入 PDF 配置文件，直接生成并返回 PDF 文件
 
 </td></tr>
 <tr><td>
@@ -361,7 +460,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### deletebomtemplate
 
@@ -660,6 +759,34 @@ if (stepShellFile) {
 }
 ```
 
+### get3dshellorderurl
+
+# PCB\_ManufactureData.get3DShellOrderUrl() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+获取 3D 外壳下单页 URL
+
+## Signature
+
+```typescript
+function get3DShellOrderUrl(): Promise<string | undefined>;
+```
+
+## Returns
+
+Promise&lt;string \| undefined&gt;
+
+下单页 URL；未通过下单检查或未达成下单条件时返回 `undefined`
+
+## Remarks
+
+本接口静默执行：不显示任何弹窗，可跳过的警告项自动跳过，下单确认自动通过，直接生成下单资料并返回下单页 URL
+
+编辑器不自动打开下单页面，可使用 [SYS\_Window.open()](./SYS_Window.md) 打开
+
+旧接口 [place3DShellOrder](./PCB_ManufactureData.md) 保留原行为不变；本接口为其结果导向版本，返回下单页 URL ADD since EDA v4.1.115
+
 ### getaltiumdesignerfile
 
 # PCB\_ManufactureData.getAltiumDesignerFile() method
@@ -930,7 +1057,7 @@ function getBomFile(
 	fileName?: string,
 	fileType?: 'xlsx' | 'csv',
 	template?: string,
-	filterOptions?: Array<{ property: string; includeValue: boolean | string }>,
+	filterOptions?: Array<IPCB_ManufactureDataBomFilterOption>,
 	statistics?: Array<string>,
 	property?: Array<string>,
 	columns?: Array<IPCB_BomPropertiesTableColumns>,
@@ -997,7 +1124,7 @@ filterOptions
 
 </td><td>
 
-Array&lt;{ property: string; includeValue: boolean \| string }&gt;
+Array&lt;[IPCB\_ManufactureDataBomFilterOption](../interfaces/IPCB_ManufactureDataBomFilterOption.md)<!-- -->&gt;
 
 </td><td>
 
@@ -1183,6 +1310,36 @@ templates.forEach((template, index) => {
 });
 ```
 
+### getcomponentsorderurl
+
+# PCB\_ManufactureData.getComponentsOrderUrl() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+获取元件下单页 URL
+
+## Signature
+
+```typescript
+function getComponentsOrderUrl(): Promise<string | undefined>;
+```
+
+## Returns
+
+Promise&lt;string \| undefined&gt;
+
+下单页 URL；未通过下单检查或未达成下单条件时返回 `undefined`
+
+## Remarks
+
+下单流程为先器件标准化、再确认下单
+
+本接口静默执行：不显示任何弹窗，器件标准化自动跳过，下单确认自动通过，直接生成下单资料并返回下单页 URL
+
+编辑器不自动打开下单页面，可使用 [SYS\_Window.open()](./SYS_Window.md) 打开
+
+旧接口 [placeComponentsOrder](./PCB_ManufactureData.md) 保留原行为不变；本接口为其结果导向版本，返回下单页 URL ADD since EDA v4.1.115
+
 ### getdsnfile
 
 # PCB\_ManufactureData.getDsnFile() method
@@ -1246,6 +1403,73 @@ if (dsnFile) {
 }
 ```
 
+### getdxfconfigfile
+
+# PCB\_ManufactureData.getDxfConfigFile() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+获取当前 DXF 导出配置文件
+
+## Signature
+
+```typescript
+function getDxfConfigFile(fileName?: string): Promise<File | undefined>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+fileName
+
+</td><td>
+
+string
+
+</td><td>
+
+_(Optional)_ 文件名；只取 basename 并过滤非法字符、补 `.json` 后缀；不传则使用前端默认命名 `Config_DXF_<yyyy-MM-dd>.json`
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;File \| undefined&gt;
+
+DXF 配置文件（`application/json`<!-- -->）；PCB 画布未激活、无导出权限或内核调用异常时返回 `undefined`
+
+## Remarks
+
+导出的内容与 PCB 编辑器「导出 DXF」对话框中的 \*\*Export Config\*\* 完全一致：一个 JSON 文件， 内容为全部命名配置的数组，其中 `Current PCB` 一项按当前画布刷新
+
+该文件既可用 [importDxfConfigFile](./PCB_ManufactureData.md) 直接生成 DXF， 也可交给编辑器对话框的 Import Config 使用 ADD since EDA v4.1.117
+
+## Example
+
+```javascript
+// 导出当前 DXF 配置并保存到本地
+const configFile = await eda.pcb_ManufactureData.getDxfConfigFile();
+if (configFile) {
+	console.log('配置文件：', configFile.name, configFile.size);
+	await eda.sys_FileSystem.saveFile(configFile);
+}
+```
+
 ### getdxffile
 
 # PCB\_ManufactureData.getDxfFile() method
@@ -1259,7 +1483,7 @@ Get DXF file
 ```typescript
 function getDxfFile(
 	fileName?: string,
-	layers?: Array<{ layerId: EPCB_LayerId; mirror: boolean }>,
+	layers?: Array<IPCB_ManufactureDataLayerSelection>,
 	objects?: Array<string>,
 ): Promise<File | undefined>;
 ```
@@ -1298,7 +1522,7 @@ layers
 
 </td><td>
 
-Array&lt;{ layerId: [EPCB\_LayerId](../enums/EPCB_LayerId.md)<!-- -->; mirror: boolean }&gt;
+Array&lt;[IPCB\_ManufactureDataLayerSelection](../interfaces/IPCB_ManufactureDataLayerSelection.md)<!-- -->&gt;
 
 </td><td>
 
@@ -1430,14 +1654,9 @@ function getGerberFile(
 	fileName?: string,
 	colorSilkscreen?: boolean,
 	unit?: ESYS_Unit.MILLIMETER | ESYS_Unit.INCH,
-	digitalFormat?: { integerNumber: number; decimalNumber: number },
-	other?: {
-		metallicDrillingInformation: boolean;
-		nonMetallicDrillingInformation: boolean;
-		drillTable: boolean;
-		flyingProbeTestingFile: boolean;
-	},
-	layers?: Array<{ layerId: EPCB_LayerId; isMirror: boolean }>,
+	digitalFormat?: IPCB_ManufactureDataGerberDigitalFormat,
+	other?: IPCB_ManufactureDataGerberOtherOptions,
+	layers?: Array<IPCB_ManufactureDataGerberLayerConfig>,
 	objects?: Array<
 		| 'Pad'
 		| 'Via'
@@ -1519,7 +1738,7 @@ digitalFormat
 
 </td><td>
 
-\{ integerNumber: number; decimalNumber: number \}
+[IPCB\_ManufactureDataGerberDigitalFormat](../interfaces/IPCB_ManufactureDataGerberDigitalFormat.md)
 
 </td><td>
 
@@ -1532,7 +1751,7 @@ other
 
 </td><td>
 
-\{ metallicDrillingInformation: boolean; nonMetallicDrillingInformation: boolean; drillTable: boolean; flyingProbeTestingFile: boolean \}
+[IPCB\_ManufactureDataGerberOtherOptions](../interfaces/IPCB_ManufactureDataGerberOtherOptions.md)
 
 </td><td>
 
@@ -1545,7 +1764,7 @@ layers
 
 </td><td>
 
-Array&lt;{ layerId: [EPCB\_LayerId](../enums/EPCB_LayerId.md)<!-- -->; isMirror: boolean }&gt;
+Array&lt;[IPCB\_ManufactureDataGerberLayerConfig](../interfaces/IPCB_ManufactureDataGerberLayerConfig.md)<!-- -->&gt;
 
 </td><td>
 
@@ -1855,6 +2074,34 @@ if (ipcFile) {
 }
 ```
 
+### getlayoutorderurl
+
+# PCB\_ManufactureData.getLayoutOrderUrl() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+获取 Layout 下单页 URL
+
+## Signature
+
+```typescript
+function getLayoutOrderUrl(): Promise<string | undefined>;
+```
+
+## Returns
+
+Promise&lt;string \| undefined&gt;
+
+下单页 URL；未通过下单检查或未达成下单条件时返回 `undefined`
+
+## Remarks
+
+下单对象为当前打开的板子
+
+本接口静默执行：不显示任何弹窗，可跳过的警告项自动跳过，下单确认自动通过，直接生成下单资料并返回下单页 URL
+
+编辑器不自动打开下单页面，可使用 [SYS\_Window.open()](./SYS_Window.md) 打开 ADD since EDA v4.1.115
+
 ### getmanufacturedata
 
 # PCB\_ManufactureData.getManufactureData() method
@@ -2006,14 +2253,9 @@ Get ODB++ file
 function getOpenDatabaseDoublePlusFile(
 	fileName?: string,
 	unit?: ESYS_Unit.INCH | ESYS_Unit.MILLIMETER,
-	otherData?: {
-		metallizedDrilledHoles?: boolean;
-		nonMetallizedDrilledHoles?: boolean;
-		drillTable?: boolean;
-		flyingProbeTestFile?: boolean;
-	},
-	layers?: Array<{ layerId: EPCB_LayerId; mirror: boolean }>,
-	objects?: Array<{ objectName: string }>,
+	otherData?: IPCB_ManufactureDataOdbOtherData,
+	layers?: Array<IPCB_ManufactureDataLayerSelection>,
+	objects?: Array<IPCB_ManufactureDataObjectConfig>,
 ): Promise<File | undefined>;
 ```
 
@@ -2064,7 +2306,7 @@ otherData
 
 </td><td>
 
-\{ metallizedDrilledHoles?: boolean; nonMetallizedDrilledHoles?: boolean; drillTable?: boolean; flyingProbeTestFile?: boolean \}
+[IPCB\_ManufactureDataOdbOtherData](../interfaces/IPCB_ManufactureDataOdbOtherData.md)
 
 </td><td>
 
@@ -2077,7 +2319,7 @@ layers
 
 </td><td>
 
-Array&lt;{ layerId: [EPCB\_LayerId](../enums/EPCB_LayerId.md)<!-- -->; mirror: boolean }&gt;
+Array&lt;[IPCB\_ManufactureDataLayerSelection](../interfaces/IPCB_ManufactureDataLayerSelection.md)<!-- -->&gt;
 
 </td><td>
 
@@ -2090,7 +2332,7 @@ objects
 
 </td><td>
 
-Array&lt;{ objectName: string }&gt;
+Array&lt;[IPCB\_ManufactureDataObjectConfig](../interfaces/IPCB_ManufactureDataObjectConfig.md)<!-- -->&gt;
 
 </td><td>
 
@@ -2255,6 +2497,99 @@ if (pcbInfoFile) {
 }
 ```
 
+### getpcborderurl
+
+# PCB\_ManufactureData.getPcbOrderUrl() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+获取 PCB 下单页 URL
+
+## Signature
+
+```typescript
+function getPcbOrderUrl(): Promise<string | undefined>;
+```
+
+## Returns
+
+Promise&lt;string \| undefined&gt;
+
+下单页 URL；未通过下单检查或未达成下单条件时返回 `undefined`
+
+## Remarks
+
+本接口静默执行：不显示任何弹窗，不检查 DRC，下单确认自动通过，直接生成下单资料并返回下单页 URL
+
+编辑器不自动打开下单页面，可使用 [SYS\_Window.open()](./SYS_Window.md) 打开
+
+旧接口 [placePcbOrder](./PCB_ManufactureData.md) 保留原行为不变；本接口为其结果导向版本，返回下单页 URL ADD since EDA v4.1.115
+
+### getpdfconfigfile
+
+# PCB\_ManufactureData.getPdfConfigFile() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+导出当前 PDF 配置文件
+
+## Signature
+
+```typescript
+function getPdfConfigFile(fileName?: string): Promise<File | undefined>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+fileName
+
+</td><td>
+
+string
+
+</td><td>
+
+_(Optional)_ 文件名称（未带 `.json` 扩展名时会自动补全；不传则使用编辑器默认文件名）
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;File \| undefined&gt;
+
+PDF 配置文件（失败或当前没有激活的 PCB / 封装画布时返回 `undefined`<!-- -->）
+
+## Remarks
+
+返回的 JSON 配置文件与编辑器「导出 PDF」弹窗中 \*\*Export Config\*\* 导出的配置格式一致， 可在编辑器弹窗中导入，也可通过 [importPdfConfigFile](./PCB_ManufactureData.md) 直接用于生成 PDF。
+
+配置内容取自当前会话中的 PDF 页配置（与导出弹窗同源）。与弹窗导出的差异：不包含 `password` 字段 （会话级 PDF 密码不随 API 导出）；自定义水印取自当前会话状态，未打开过导出弹窗时可能与弹窗导出不同。 通过 [importPdfConfigFile](./PCB_ManufactureData.md) 导入配置后不会回写该配置，需要回读时请使用导入文件本身；注意导入 接口会先保存当前文档，并可能把导入的页写入本地导出偏好（是否写入取决于编辑器版本）。 ADD since EDA v4.1.117
+
+## Example
+
+```javascript
+const configFile = await eda.pcb_ManufactureData.getPdfConfigFile('MyPdfConfig');
+if (configFile) {
+	await eda.sys_FileSystem.saveFile(configFile);
+}
+```
+
 ### getpdffile
 
 # PCB\_ManufactureData.getPdfFile() method
@@ -2269,24 +2604,9 @@ Get PDF file
 function getPdfFile(
 	fileName?: string,
 	outputMethod?: EPCB_PdfOutputMethod,
-	contentConfig?: { displayAttributesAsMenu: boolean; showOutlineOnly: boolean },
-	watermark?: {
-		show?: boolean;
-		content?: string;
-		styleConfig?: {
-			color: string;
-			transparency: 'Opaque' | '75%' | '50%' | '25%';
-			font: string;
-			fontSize: {
-				unit: ESYS_Unit.INCH | ESYS_Unit.MIL | ESYS_Unit.MILLIMETER;
-				value: number;
-			};
-			style: { bold: boolean; italic: boolean; underline: boolean };
-			slope: 0 | 45 | 90;
-			denseness: 'Single' | 'Sparse' | 'Std' | 'Dense';
-		};
-	},
-	graphPageConfig?: Array<{ checked: boolean; name: string }>,
+	contentConfig?: IPCB_ManufactureDataPdfContentConfig,
+	watermark?: IPCB_ManufactureDataPdfWatermarkOptions,
+	graphPageConfig?: Array<IPCB_ManufactureDataPdfGraphPageConfig>,
 ): Promise<File | undefined>;
 ```
 
@@ -2337,7 +2657,7 @@ contentConfig
 
 </td><td>
 
-\{ displayAttributesAsMenu: boolean; showOutlineOnly: boolean \}
+[IPCB\_ManufactureDataPdfContentConfig](../interfaces/IPCB_ManufactureDataPdfContentConfig.md)
 
 </td><td>
 
@@ -2350,7 +2670,7 @@ watermark
 
 </td><td>
 
-{ show?: boolean; content?: string; styleConfig?: { color: string; transparency: 'Opaque' \| '75%' \| '50%' \| '25%'; font: string; fontSize: { unit: [ESYS\_Unit.INCH](../enums/ESYS_Unit.md) \| [ESYS\_Unit.MIL](../enums/ESYS_Unit.md) \| [ESYS\_Unit.MILLIMETER](../enums/ESYS_Unit.md)<!-- -->; value: number }; style: { bold: boolean; italic: boolean; underline: boolean }; slope: 0 \| 45 \| 90; denseness: 'Single' \| 'Sparse' \| 'Std' \| 'Dense' } }
+[IPCB\_ManufactureDataPdfWatermarkOptions](../interfaces/IPCB_ManufactureDataPdfWatermarkOptions.md)
 
 </td><td>
 
@@ -2363,7 +2683,7 @@ graphPageConfig
 
 </td><td>
 
-Array&lt;{ checked: boolean; name: string }&gt;
+Array&lt;[IPCB\_ManufactureDataPdfGraphPageConfig](../interfaces/IPCB_ManufactureDataPdfGraphPageConfig.md)<!-- -->&gt;
 
 </td><td>
 
@@ -2495,6 +2815,36 @@ if (pnpFile) {
 }
 ```
 
+### getsmtcomponentsorderurl
+
+# PCB\_ManufactureData.getSmtComponentsOrderUrl() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+获取 SMT 元件下单页 URL
+
+## Signature
+
+```typescript
+function getSmtComponentsOrderUrl(): Promise<string | undefined>;
+```
+
+## Returns
+
+Promise&lt;string \| undefined&gt;
+
+下单页 URL；未通过下单检查或未达成下单条件时返回 `undefined`
+
+## Remarks
+
+下单流程为先器件标准化、再确认下单
+
+本接口静默执行：不显示任何弹窗，器件标准化自动跳过，下单确认自动通过，直接生成下单资料并返回下单页 URL
+
+编辑器不自动打开下单页面，可使用 [SYS\_Window.open()](./SYS_Window.md) 打开
+
+旧接口 [placeSmtComponentsOrder](./PCB_ManufactureData.md) 保留原行为不变；本接口为其结果导向版本，返回下单页 URL ADD since EDA v4.1.115
+
 ### gettestpointfile
 
 # PCB\_ManufactureData.getTestPointFile() method
@@ -2569,6 +2919,147 @@ You can use [SYS\_FileSystem.saveFile()](./SYS_FileSystem.md) API export the fil
 const testPointFile = await eda.pcb_ManufactureData.getTestPointFile('Test_Point_Report', 'xlsx');
 if (testPointFile) {
 	await eda.sys_FileSystem.saveFile(testPointFile);
+}
+```
+
+### importdxfconfigfile
+
+# PCB\_ManufactureData.importDxfConfigFile() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+使用 DXF 导出配置文件生成 DXF 文件
+
+## Signature
+
+```typescript
+function importDxfConfigFile(configFile: File): Promise<File | undefined>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+configFile
+
+</td><td>
+
+File
+
+</td><td>
+
+DXF 导出配置文件（`Config_DXF_*.json`<!-- -->）
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;File \| undefined&gt;
+
+由配置生成的 DXF 文件；配置无效、PCB 画布未激活、无导出权限或内核调用异常时返回 `undefined`
+
+## Remarks
+
+配置文件须与「导出 DXF」对话框的 \*\*Export Config\*\* 产物一致（JSON 数组；兼容旧版对象 map）。 生成时取 `active` 为 `true` 的配置项，没有则取第一条
+
+配置项上可带可选字段 `dxfVersion`<!-- -->，取值支持 `0`<!-- -->\~`4`<!-- -->（对应 AutoCAD 2004/2007/2010/2013/2018） 或 `'AC1018_2004'`<!-- -->、`'AC1021_2007'` 这类字符串名（大小写不敏感，也接受 `'0'` 这类数字字符串）， 缺省或非法时使用 AutoCAD 2007。该字段生效依赖内核侧的 DXF 模板按版本重建能力
+
+本接口只生成文件，\*\*不会\*\*修改用户已保存的导出配置 ADD since EDA v4.1.117
+
+## Example
+
+```javascript
+// 用配置文件直接生成 DXF
+const configFile = await eda.sys_FileSystem.openReadFileDialog('.json');
+if (configFile) {
+	const dxfFile = await eda.pcb_ManufactureData.importDxfConfigFile(configFile);
+	if (dxfFile) {
+		await eda.sys_FileSystem.saveFile(dxfFile);
+	}
+}
+```
+
+### importpdfconfigfile
+
+# PCB\_ManufactureData.importPdfConfigFile() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+导入 PDF 配置文件，直接生成并返回 PDF 文件
+
+## Signature
+
+```typescript
+function importPdfConfigFile(configFile: File): Promise<File | undefined>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+configFile
+
+</td><td>
+
+File
+
+</td><td>
+
+PDF 配置文件（由 [getPdfConfigFile](./PCB_ManufactureData.md) 或编辑器「导出 PDF」弹窗导出）
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;File \| undefined&gt;
+
+PDF 文件数据（失败、配置非法或当前没有激活的 PCB / 封装画布时返回 `undefined`<!-- -->）
+
+## Remarks
+
+配置文件沿用编辑器「导出 PDF」弹窗的配置格式，同时兼容旧版本的非分页配置。 只使用导入文件中的配置生成 PDF，不会与当前页配置合并。
+
+与编辑器弹窗导出一致，生成前会先保存当前文档（如有未保存修改）；保存失败时返回 `undefined`<!-- -->。
+
+可以使用 [SYS\_FileSystem.saveFile()](./SYS_FileSystem.md) 接口将文件导出到本地文件系统。 ADD since EDA v4.1.117
+
+## Example
+
+```javascript
+const configFile = await eda.pcb_ManufactureData.getPdfConfigFile('MyPdfConfig');
+if (configFile) {
+	const pdfFile = await eda.pcb_ManufactureData.importPdfConfigFile(configFile);
+	if (pdfFile) {
+		await eda.sys_FileSystem.saveFile(pdfFile);
+	}
 }
 ```
 

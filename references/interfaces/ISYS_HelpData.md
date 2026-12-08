@@ -65,7 +65,7 @@ _(Optional)_ JSON Schema 版本
 
 ---
 
-## 属性详情
+## Property Details
 
 ### _defs
 

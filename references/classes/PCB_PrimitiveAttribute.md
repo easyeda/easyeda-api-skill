@@ -94,7 +94,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### delete
 
@@ -533,24 +533,7 @@ Modify Text
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveAttribute,
-	property: {
-		layer?: TPCB_LayersOfImage;
-		x?: number;
-		y?: number;
-		key?: string;
-		value?: string;
-		keyVisible?: boolean;
-		valueVisible?: boolean;
-		fontFamily?: string;
-		fontSize?: number;
-		lineWidth?: number;
-		alignMode?: EPCB_PrimitiveStringAlignMode;
-		rotation?: number;
-		reverse?: boolean;
-		expansion?: number;
-		mirror?: boolean;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitiveAttributeModifyOptions,
 ): Promise<IPCB_PrimitiveAttribute | undefined>;
 ```
 
@@ -588,7 +571,7 @@ property
 
 </td><td>
 
-{ layer?: [TPCB\_LayersOfImage](../types/TPCB_LayersOfImage.md)<!-- -->; x?: number; y?: number; key?: string; value?: string; keyVisible?: boolean; valueVisible?: boolean; fontFamily?: string; fontSize?: number; lineWidth?: number; alignMode?: [EPCB\_PrimitiveStringAlignMode](../enums/EPCB_PrimitiveStringAlignMode.md)<!-- -->; rotation?: number; reverse?: boolean; expansion?: number; mirror?: boolean; primitiveLock?: boolean }
+[IPCB\_PrimitiveAttributeModifyOptions](../interfaces/IPCB_PrimitiveAttributeModifyOptions.md)
 
 </td><td>
 

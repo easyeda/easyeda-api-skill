@@ -138,7 +138,7 @@ Reuse block UUID
 
 ---
 
-## 属性详情
+## Property Details
 
 ### boards
 

@@ -61,7 +61,7 @@ _(Optional)_ 缩放
 
 ---
 
-## 属性详情
+## Property Details
 
 ### name
 

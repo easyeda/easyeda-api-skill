@@ -47,7 +47,7 @@ _(Optional)_ 用户定义快捷键
 
 ---
 
-## 属性详情
+## Property Details
 
 ### userdefinedshortcutkey
 

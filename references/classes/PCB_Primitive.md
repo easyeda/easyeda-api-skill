@@ -64,7 +64,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### findprimitives
 
@@ -120,7 +120,11 @@ Promise&lt;[IPCB\_PageResult](../interfaces/IPCB_PageResult.md)<!-- -->&lt;[IPCB
 
 ## Remarks
 
-纯只读：不写入选区，也不触发界面事件；不受当前界面过滤器影响 ADD since EDA v4.1.93
+纯只读：不写入选区，也不触发界面事件；不受当前界面过滤器影响
+
+分页：`limit` 取 `1..1000`<!-- -->（默认 `200`<!-- -->），超过上界返回 `INVALID_PARAM`<!-- -->；结果不止一页时把返回值里的 `nextCursor` 作为下一次调用的 `cursor` 继续取，直到 `nextCursor` 为空
+
+只读 `total` 而忽略 `nextCursor` 会漏掉超出一页的图元 ADD since EDA v4.1.93
 
 ### getprimitiveboardline
 
@@ -225,7 +229,7 @@ Get The BBox of the primitive
 ```typescript
 function getPrimitivesBBox(
 	primitiveIds: Array<string | IPCB_Primitive>,
-): Promise<{ minX: number; minY: number; maxX: number; maxY: number } | undefined>;
+): Promise<IPCB_PrimitiveBBox | undefined>;
 ```
 
 ## Parameters
@@ -260,7 +264,7 @@ Array of Primitive ID array or primitive objects
 
 ## Returns
 
-Promise&lt;{ minX: number; minY: number; maxX: number; maxY: number } \| undefined&gt;
+Promise&lt;[IPCB\_PrimitiveBBox](../interfaces/IPCB_PrimitiveBBox.md) \| undefined&gt;
 
 The BBox of the primitive. If the primitive does not exist or has no BBox, `undefined` will be returned
 

@@ -126,7 +126,7 @@ _(Optional)_ 属性自身 Y 坐标
 
 ---
 
-## 属性详情
+## Property Details
 
 ### key
 

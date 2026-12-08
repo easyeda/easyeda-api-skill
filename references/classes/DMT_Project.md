@@ -115,7 +115,7 @@ Open project
 
 ---
 
-## 方法详情
+## Method Details
 
 ### createproject
 
@@ -360,6 +360,10 @@ Promise&lt;Array&lt;string&gt;&gt;
 
 Project UUID array
 
+## Exceptions
+
+[SYS\_ApiError](./SYS_ApiError.md) 内核返回非数组时抛 `INTERNAL_ERROR`<!-- -->，以区分「没有工程」与「查询失败」
+
 ## Remarks
 
 If `teamUuid` is specified, all projects under the specified team are obtained;
@@ -371,6 +375,8 @@ If `folderUuid` is specified, all projects under the specified folder are obtain
 If `workspaceUuid` is specified, all projects under the specified team/folder are obtained in the specified Workspace
 
 \*\*工程树异步更新\*\*：创建、修改、删除、复制或移动文档后读取得到旧数据时，先调用 [waitForReady](./DMT_Project.md) 等待后重试
+
+\*\*已知限制\*\*：`folderUuid` 无效（不存在 / 不属于该团队）时，内核会回落成按 `teamUuid` 查整团队，返回的是\*\*超集\*\*且不报错。需要严格限定目录时，调用方应先用 [getFolderInfo](./DMT_Folder.md) 校验 `folderUuid` 是否存在，再按 `parentProjectUuid` / 目录结构二次过滤
 
 ## Example
 

@@ -5,8 +5,9 @@
 ## Signature
 
 ```typescript
-interface IPNL_RectangleCreateParameters
+interface IPNL_RectangleCreateParameters extends IPNL_PrimitiveStyleParameters
 ```
+**Extends:** [IPNL\_PrimitiveStyleParameters](./IPNL_PrimitiveStyleParameters.md)
 
 ## Remarks
 
@@ -39,21 +40,6 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-[fillColor?](./IPNL_RectangleCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-string
-
-</td><td>
-
-_(Optional)_ 填充颜色，不传用编辑器默认样式
-
-</td></tr>
-<tr><td>
-
 [height](./IPNL_RectangleCreateParameters.md)
 
 </td><td>
@@ -65,51 +51,6 @@ number
 </td><td>
 
 高度
-
-</td></tr>
-<tr><td>
-
-[layer?](./IPNL_RectangleCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-[EPNL\_LayerId](../enums/EPNL_LayerId.md)
-
-</td><td>
-
-_(Optional)_ 目标图层，不传落在当前绘制层
-
-</td></tr>
-<tr><td>
-
-[primitiveLock?](./IPNL_RectangleCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-boolean
-
-</td><td>
-
-_(Optional)_ 是否锁定，不传为不锁定
-
-</td></tr>
-<tr><td>
-
-[rotation?](./IPNL_RectangleCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-number
-
-</td><td>
-
-_(Optional)_ 旋转角度（度，绕 x / y 参考点逆时针为正），不传为 0
 
 </td></tr>
 <tr><td>
@@ -140,36 +81,6 @@ number
 </td><td>
 
 _(Optional)_ 圆角 Y 半径，不传为直角
-
-</td></tr>
-<tr><td>
-
-[strokeColor?](./IPNL_RectangleCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-string
-
-</td><td>
-
-_(Optional)_ 描边颜色，不传用编辑器默认样式
-
-</td></tr>
-<tr><td>
-
-[strokeWidth?](./IPNL_RectangleCreateParameters.md)
-
-</td><td>
-
-</td><td>
-
-number
-
-</td><td>
-
-_(Optional)_ 描边宽度，不传用编辑器默认样式
 
 </td></tr>
 <tr><td>
@@ -221,19 +132,7 @@ number
 
 ---
 
-## 属性详情
-
-### fillcolor
-
-# IPNL\_RectangleCreateParameters.fillColor property
-
-填充颜色，不传用编辑器默认样式
-
-## Signature
-
-```typescript
-fillColor?: string;
-```
+## Property Details
 
 ### height
 
@@ -245,42 +144,6 @@ fillColor?: string;
 
 ```typescript
 height: number;
-```
-
-### layer
-
-# IPNL\_RectangleCreateParameters.layer property
-
-目标图层，不传落在当前绘制层
-
-## Signature
-
-```typescript
-layer?: EPNL_LayerId;
-```
-
-### primitivelock
-
-# IPNL\_RectangleCreateParameters.primitiveLock property
-
-是否锁定，不传为不锁定
-
-## Signature
-
-```typescript
-primitiveLock?: boolean;
-```
-
-### rotation
-
-# IPNL\_RectangleCreateParameters.rotation property
-
-旋转角度（度，绕 x / y 参考点逆时针为正），不传为 0
-
-## Signature
-
-```typescript
-rotation?: number;
 ```
 
 ### rx
@@ -305,30 +168,6 @@ rx?: number;
 
 ```typescript
 ry?: number;
-```
-
-### strokecolor
-
-# IPNL\_RectangleCreateParameters.strokeColor property
-
-描边颜色，不传用编辑器默认样式
-
-## Signature
-
-```typescript
-strokeColor?: string;
-```
-
-### strokewidth
-
-# IPNL\_RectangleCreateParameters.strokeWidth property
-
-描边宽度，不传用编辑器默认样式
-
-## Signature
-
-```typescript
-strokeWidth?: number;
 ```
 
 ### width

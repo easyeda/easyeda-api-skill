@@ -677,7 +677,7 @@ Convert Primitive to Sync primitive
 
 ---
 
-## 属性详情
+## Property Details
 
 ### async
 
@@ -790,7 +790,7 @@ function y: number;
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 
@@ -954,12 +954,12 @@ Get the property state: associate library device
 ## Signature
 
 ```typescript
-function getState_Component(): { libraryUuid: string; uuid: string; name?: string } | undefined;
+function getState_Component(): ISCH_LibraryObjectInfo | undefined;
 ```
 
 ## Returns
 
-{ libraryUuid: string; uuid: string; name?: string } \| undefined
+[ISCH\_LibraryObjectInfo](../interfaces/ISCH_LibraryObjectInfo.md) \| undefined
 
 Associate library device
 
@@ -1059,12 +1059,12 @@ Get the property state: associate library footprint
 ## Signature
 
 ```typescript
-function getState_Footprint(): { libraryUuid: string; uuid: string; name?: string } | undefined;
+function getState_Footprint(): ISCH_LibraryObjectInfo | undefined;
 ```
 
 ## Returns
 
-{ libraryUuid: string; uuid: string; name?: string } \| undefined
+[ISCH\_LibraryObjectInfo](../interfaces/ISCH_LibraryObjectInfo.md) \| undefined
 
 Associate library footprint
 
@@ -1513,12 +1513,12 @@ Get the property state: associate library symbol
 ## Signature
 
 ```typescript
-function getState_Symbol(): { libraryUuid: string; uuid: string; name?: string } | undefined;
+function getState_Symbol(): ISCH_LibraryObjectInfo | undefined;
 ```
 
 ## Returns
 
-{ libraryUuid: string; uuid: string; name?: string } \| undefined
+[ISCH\_LibraryObjectInfo](../interfaces/ISCH_LibraryObjectInfo.md) \| undefined
 
 Associate library symbol
 

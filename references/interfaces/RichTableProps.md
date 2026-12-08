@@ -766,7 +766,7 @@ _(Optional)_ 容器宽度
 
 ---
 
-## 属性详情
+## Property Details
 
 ### border
 

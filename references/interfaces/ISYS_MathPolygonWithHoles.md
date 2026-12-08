@@ -65,7 +65,7 @@ Outer ring
 
 ---
 
-## 属性详情
+## Property Details
 
 ### holes
 

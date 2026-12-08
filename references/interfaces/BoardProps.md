@@ -106,7 +106,7 @@ Title text ( required)
 
 ---
 
-## 属性详情
+## Property Details
 
 ### bgcolor
 

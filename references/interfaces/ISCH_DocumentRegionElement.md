@@ -219,7 +219,7 @@ _(Optional)_ 锚点 Y 坐标（器件、网络符号、网络标签携带）
 
 ---
 
-## 属性详情
+## Property Details
 
 ### designator
 

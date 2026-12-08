@@ -218,7 +218,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### copyschematic
 
@@ -462,18 +462,20 @@ Schematic UUID, if it is `undefined` creation fails
 
 ## Remarks
 
-不传 `boardName` 时 \*\*会自动创建一块 Board\*\*（此后直接调用 `createBoard()` 会得到 2 块板）， 如需游离原理图请显式管理 Board 归属
+本接口按 `boardName` 创建原理图，不校验也不决定其 Board 归属
 
-\*\*工程树异步更新\*\*：左侧工程树是强制异步刷新的，创建 / 改名 / 删除后如仍读到旧值，请调用 [waitForReady](./DMT_Project.md) 等待后重试 `getAllSchematicsInfo` / `getAllSchematicPagesInfo` 或按名称访问；立即读取可能拿到旧名称或旧列表
+创建完成后须先回读 [getSchematicInfo](./DMT_Schematic.md) 的 `parentBoardName` 再使用： 该字段为 `undefined` 表示游离原理图，确需归属某块 Board 时须显式调用 [createBoard](./DMT_Board.md) 建立归属；未经回读即假定归属已建立， 会额外产生一块 Board，导致后续按名称选择原理图或 PCB 时命中错误对象
+
+\*\*工程树异步更新\*\*：创建、修改、删除、复制或移动文档后如读到旧数据，先调用 [waitForReady](./DMT_Project.md) 等待后重试
 
 ## Example
 
 ```javascript
-// 1. 创建原理图（不指定 boardName，得到游离原理图），返回新原理图 UUID
+// 1. 创建原理图（不指定 boardName），返回新原理图 UUID
 const schematicUuid = await eda.dmt_Schematic.createSchematic();
 console.log('schematicUuid:', schematicUuid);
 
-// 2. 等 1.5s 让原理图在工作区落地，回读确认（自带图页 p1）
+// 2. 等 1.5s 让原理图在工作区落地，回读确认（自带图页 p1；parentBoardName 为 undefined 即游离原理图）
 await new Promise(r => setTimeout(r, 1500));
 const info = await eda.dmt_Schematic.getSchematicInfo(schematicUuid);
 console.log('name:', info?.name);
@@ -1336,7 +1338,7 @@ Modify the title block of a schematic sheet
 ```typescript
 function modifySchematicPageTitleBlock(
 	showTitleBlock?: boolean,
-	titleBlockData?: Record<string, { showTitle: boolean; showValue: boolean; value?: any }>,
+	titleBlockData?: Record<string, IDMT_SchematicPageTitleBlockItem>,
 ): Promise<boolean>;
 ```
 
@@ -1374,7 +1376,7 @@ titleBlockData
 
 </td><td>
 
-Record&lt;string, { showTitle: boolean; showValue: boolean; value?: any }&gt;
+Record&lt;string, [IDMT\_SchematicPageTitleBlockItem](../interfaces/IDMT_SchematicPageTitleBlockItem.md)<!-- -->&gt;
 
 </td><td>
 
@@ -1393,9 +1395,15 @@ Whether the modification was successful. If `showTitleBlock` and `titleBlockData
 
 `titleBlockData` only needs to pass in any title block items to be modified as `key`<!-- -->, along with the values to modify them to. Any unrecognized title block items will be ignored, and any unpassed items and values will remain in their default state
 
+无法识别的明细项会抛 `SYS_ApiError`<!-- -->（`code === ESYS_ApiErrorCode.INVALID_PARAM`<!-- -->，`details.reason === 'INVALID_TITLE_BLOCK_ITEM'`<!-- -->），不会再被静默丢弃；可用 key 见 [getSchematicPageInfo](./DMT_Schematic.md) 返回的 `titleBlockData`<!-- -->，`details.availableKeys` 也会回带当前可用 key
+
 注意事项：
 
-- 图页尺寸是 \*\*硬约束\*\*（如 A4 = 1170×825，单位 10mil），明细项 `Size` 非法会抛 `TypeError`<!-- -->； - `titleBlockData` 的合法 key 含 `Size` / `Company` 等，明细项的 `showTitle` / `showValue` / `value` \*\*三个字段缺一不可\*\*
+- 图页尺寸是 \*\*硬约束\*\*（如 A4 = 1170×825，单位 10mil），明细项 `Size` 传到内核后非法仍会抛 `TypeError`<!-- -->； - `Size` 是写入专用 key，不出现在明细表回读数据中，本接口在校验时已显式放行； - 明细项的 `showTitle` / `showValue` \*\*两个字段必填且必须是布尔值\*\*，缺失或类型错误时抛 `INVALID_PARAM`
+
+以下情形抛 `SYS_ApiError`<!-- -->（`code === ESYS_ApiErrorCode.DOCUMENT_NOT_ACTIVE`<!-- -->）：当前没有激活的原理图图页，或激活的是原理图根节点而非具体图页
+
+以下情形抛 `SYS_ApiError`<!-- -->（`code === ESYS_ApiErrorCode.DOCUMENT_NOT_READY`<!-- -->）：图页明细表定义尚未回读就绪（`titleBlockData` 为空）
 
 ## Example
 

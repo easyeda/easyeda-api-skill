@@ -116,7 +116,7 @@ _(Optional)_ 符号 UUID
 
 ---
 
-## 属性详情
+## Property Details
 
 ### isprimary
 

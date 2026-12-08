@@ -1,7 +1,5 @@
 # EPNL\_PrintSide enum
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 面板打印面
 
 ## Signature
@@ -35,7 +33,7 @@ BOTTOM
 
 </td><td>
 
-**_(ALPHA)_** 背面打印
+背面打印
 
 </td></tr>
 <tr><td>
@@ -44,11 +42,11 @@ TOP
 
 </td><td>
 
-`'Top Side'`
+`'Ahead Side'`
 
 </td><td>
 
-**_(ALPHA)_** 正面打印
+正面打印
 
 </td></tr>
 </tbody></table>

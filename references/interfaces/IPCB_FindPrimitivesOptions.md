@@ -58,7 +58,7 @@ string
 
 </td><td>
 
-_(Optional)_ 分页游标
+_(Optional)_ 分页游标，缺省从第一页开始
 
 </td></tr>
 <tr><td>
@@ -88,7 +88,9 @@ number
 
 </td><td>
 
-_(Optional)_ 单页数量上限，默认 `200`
+_(Optional)_ 单页数量上限，取值范围 `1..1000`<!-- -->，默认 `200`
+
+超过 `1000` 时返回 `INVALID_PARAM`<!-- -->，不会静默截断；结果多于一页时用返回值里的 `nextCursor` 继续取下一页
 
 </td></tr>
 <tr><td>
@@ -140,7 +142,7 @@ _(Optional)_ 图元类型过滤
 
 ---
 
-## 属性详情
+## Property Details
 
 ### bbox
 
@@ -158,7 +160,7 @@ bbox?: IPCB_BBox;
 
 # IPCB\_FindPrimitivesOptions.cursor property
 
-分页游标
+分页游标，缺省从第一页开始
 
 ## Signature
 
@@ -182,7 +184,9 @@ layers?: Array<number>;
 
 # IPCB\_FindPrimitivesOptions.limit property
 
-单页数量上限，默认 `200`
+单页数量上限，取值范围 `1..1000`<!-- -->，默认 `200`
+
+超过 `1000` 时返回 `INVALID_PARAM`<!-- -->，不会静默截断；结果多于一页时用返回值里的 `nextCursor` 继续取下一页
 
 ## Signature
 

@@ -121,7 +121,7 @@ _(Optional)_ Current text value
 
 ---
 
-## 属性详情
+## Property Details
 
 ### disabled
 

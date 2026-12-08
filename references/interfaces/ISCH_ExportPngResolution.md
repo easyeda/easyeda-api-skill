@@ -67,7 +67,7 @@ _(Optional)_ 输出图片宽度（像素），最大 4096
 
 ---
 
-## 属性详情
+## Property Details
 
 ### height
 

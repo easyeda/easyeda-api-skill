@@ -57,7 +57,7 @@ Show a message box
 
 ---
 
-## 方法详情
+## Method Details
 
 ### showconfirmationmessage
 

@@ -51,6 +51,19 @@ Description
 </td></tr>
 <tr><td>
 
+[checkComponentOverlaps()](./SCH_Document.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 检查当前原理图图页中的疑似器件重叠
+
+ cli - 放置或移动器件后，检查整张原理图图页并定位疑似重叠的器件对
+
+</td></tr>
+<tr><td>
+
 [getCurrentFilterConfiguration()](./SCH_Document.md)
 
 </td><td>
@@ -152,11 +165,24 @@ Import changes from the PCB
 Save Document
 
 </td></tr>
+<tr><td>
+
+[waitForAllDocsConsistent(params)](./SCH_Document.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 等待原理图全部文档的一致性任务完成
+
+ cli - 写完 Source API 后要读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口时，必须先调用本接口等画布重建完成，否则会读到尚未重建的旧数据
+
+</td></tr>
 </tbody></table>
 
 ---
 
-## 方法详情
+## Method Details
 
 ### autolayout
 
@@ -169,31 +195,7 @@ Auto layout
 ## Signature
 
 ```typescript
-function autoLayout(props?: {
-	uuids?: Array<string>;
-	netlist?: {
-		component: Record<
-			string,
-			{
-				pinInfoMap: Record<
-					string,
-					{ name: string; number: string; net: string; props: { 'Pin Number': string } }
-				>;
-			}
-		>;
-	};
-	designatorDeviceTypeMap?: Record<
-		string,
-		| 'resistor'
-		| 'capacitor'
-		| 'inductive'
-		| 'diode'
-		| 'triode'
-		| 'oscillator'
-		| 'chip'
-		| 'otherDevice'
-	>;
-}): Promise<any>;
+function autoLayout(props?: ISCH_DocumentAutoLayoutOptions): Promise<any>;
 ```
 
 ## Parameters
@@ -217,7 +219,7 @@ props
 
 </td><td>
 
-{ uuids?: Array&lt;string&gt;; netlist?: { component: Record&lt;string, { pinInfoMap: Record&lt;string, { name: string; number: string; net: string; props: { 'Pin Number': string } }&gt; }&gt; }; designatorDeviceTypeMap?: Record&lt;string, 'resistor' \| 'capacitor' \| 'inductive' \| 'diode' \| 'triode' \| 'oscillator' \| 'chip' \| 'otherDevice'&gt; }
+[ISCH\_DocumentAutoLayoutOptions](../interfaces/ISCH_DocumentAutoLayoutOptions.md)
 
 </td><td>
 
@@ -266,31 +268,7 @@ Auto routing
 ## Signature
 
 ```typescript
-function autoRouting(props?: {
-	uuids?: Array<string>;
-	netlist?: {
-		component: Record<
-			string,
-			{
-				pinInfoMap: Record<
-					string,
-					{ name: string; number: string; net: string; props: { 'Pin Number': string } }
-				>;
-			}
-		>;
-	};
-	designatorDeviceTypeMap?: Record<
-		string,
-		| 'resistor'
-		| 'capacitor'
-		| 'inductive'
-		| 'diode'
-		| 'triode'
-		| 'oscillator'
-		| 'chip'
-		| 'otherDevice'
-	>;
-}): Promise<any>;
+function autoRouting(props?: ISCH_DocumentAutoRoutingOptions): Promise<any>;
 ```
 
 ## Parameters
@@ -314,7 +292,7 @@ props
 
 </td><td>
 
-{ uuids?: Array&lt;string&gt;; netlist?: { component: Record&lt;string, { pinInfoMap: Record&lt;string, { name: string; number: string; net: string; props: { 'Pin Number': string } }&gt; }&gt; }; designatorDeviceTypeMap?: Record&lt;string, 'resistor' \| 'capacitor' \| 'inductive' \| 'diode' \| 'triode' \| 'oscillator' \| 'chip' \| 'otherDevice'&gt; }
+[ISCH\_DocumentAutoRoutingOptions](../interfaces/ISCH_DocumentAutoRoutingOptions.md)
 
 </td><td>
 
@@ -369,6 +347,55 @@ console.log('wiresBefore:', wiresBefore, 'wiresAfter:', wiresAfter);
 // 5. 清理测试原理图（器件与网络标志随文档一起删除）
 await new Promise(r => setTimeout(r, 1500));
 await eda.dmt_Schematic.deleteSchematic(schematicUuid);
+```
+
+### checkcomponentoverlaps
+
+# SCH\_Document.checkComponentOverlaps() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+检查当前原理图图页中的疑似器件重叠
+
+ cli - 放置或移动器件后，检查整张原理图图页并定位疑似重叠的器件对
+
+## Signature
+
+```typescript
+function checkComponentOverlaps(): Promise<ISCH_DocumentComponentOverlapResult>;
+```
+
+## Returns
+
+Promise&lt;[ISCH\_DocumentComponentOverlapResult](../interfaces/ISCH_DocumentComponentOverlapResult.md)<!-- -->&gt;
+
+图页 UUID、已检查器件数、疑似重叠的器件对与未检查的器件，见 [ISCH\_DocumentComponentOverlapResult](../interfaces/ISCH_DocumentComponentOverlapResult.md)
+
+## Exceptions
+
+[SYS\_ApiError](./SYS_ApiError.md) 未激活原理图图页，或检测到检查期间切换了文档时抛出 [ESYS\_ApiErrorCode.DOCUMENT\_NOT\_ACTIVE](../enums/ESYS_ApiErrorCode.md)
+
+## Remarks
+
+仅比较当前已激活图页内普通器件的画布轴对齐包围盒，不比较不同图页，也不检查网络标识或导线
+
+包围盒存在正面积交集才报告，边缘或角点接触不计入；结果用于视觉布局初筛，不等同于符号本体轮廓碰撞或 DRC 结论
+
+部分相交时，方向由 B 相对于 A 的包围盒中心位置确定，X 向右、Y 向上
+
+查询失败或未取得有效包围盒的器件会列入 `uncheckedComponents`<!-- -->；该列表非空时，即使 `overlaps` 为空，也不能判定整页无疑似重叠
+
+使用 Source API 写入后，先等待写入成功，再调用 [SCH\_Document.waitForAllDocsConsistent()](./SCH_Document.md) 并确认其成功
+
+检查期间应保持目标图页激活且不编辑图页；本接口不创建图页快照，也不保证检测到短暂切离后又切回的操作 ADD since EDA v4.1.118
+
+## Example
+
+```javascript
+// 在目标原理图图页已激活时执行检查
+const result = await eda.sch_Document.checkComponentOverlaps();
+console.log('疑似重叠的器件对：', result.overlaps);
+console.log('未检查的器件：', result.uncheckedComponents);
 ```
 
 ### getcurrentfilterconfiguration
@@ -934,4 +961,95 @@ console.log('saved:', saved);
 // 3. 清理测试原理图（删除前等 1.5s 让保存变更同步落地）
 await new Promise(r => setTimeout(r, 1500));
 await eda.dmt_Schematic.deleteSchematic(schematicUuid);
+```
+
+### waitforalldocsconsistent
+
+# SCH\_Document.waitForAllDocsConsistent() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+等待原理图全部文档的一致性任务完成
+
+ cli - 写完 Source API 后要读网表 / DRC / 区域查询 / 飞线等依赖画布计算的接口时，必须先调用本接口等画布重建完成，否则会读到尚未重建的旧数据
+
+## Signature
+
+```typescript
+function waitForAllDocsConsistent(
+	params?: ISCH_DocumentWaitForAllDocsConsistentParams,
+): Promise<ISCH_DocumentWaitForAllDocsConsistentResult>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+params
+
+</td><td>
+
+[ISCH\_DocumentWaitForAllDocsConsistentParams](../interfaces/ISCH_DocumentWaitForAllDocsConsistentParams.md)
+
+</td><td>
+
+_(Optional)_ 等待参数
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;[ISCH\_DocumentWaitForAllDocsConsistentResult](../interfaces/ISCH_DocumentWaitForAllDocsConsistentResult.md)<!-- -->&gt;
+
+等待结果，`ok` 为 `true` 时可安全读取画布与源数据
+
+## Remarks
+
+本接口为文档一致性屏障，调用后持续等待以下任务全部落定才返回。
+
+- 全部文档创建（图页打开与符号打开，含一次性文档）落定 - 文档初始化完成 - 实时同步批次（远端增量应用）执行完毕 - 源码应用完成 - 等待期间动态新增的上述任务同样纳入等待 - 最后对所有已跟踪文档执行一轮拉取校验，把推送延迟转为拉取式收敛
+
+默认只跟踪原理图图页文档，符号文档的增量不在等待范围内。
+
+写源数据后必须先 await 写入接口返回成功，再调用本接口。屏障的拉取校验只能闭环「已提交到工程库的变更的推送延迟」，闭环不了「请求仍在传输途中」；未 await 写入即调用，可能在写入生效前就返回 `ok: true`<!-- -->。
+
+每次等待的收尾都包含一轮对全部已打开图页的拉取校验。高频小写入配合逐次等待会放大后端压力，建议合并写入后单次等待。
+
+仅在原理图编辑器激活时可用。原理图编辑器未加载（如当前激活的是 PCB 或面板编辑器）时该主题无响应方，本接口返回 `ok` 与 `timeout` 均为 `false`<!-- -->、耗时字段为 `0` 的结果；该组合表示接口不可用或调用失败，与「等待超时」区分。
+
+超过 `timeoutMs` 仍未收敛时返回 `ok` 为 `false`<!-- -->、`timeout` 为 `true` 并携带 `details`<!-- -->，不抛错。`details` 中各字段含义：
+
+- `state` 非 `initialized` 表示该文档初始化未完成 - `pendingTasks` 大于 `0` 表示任务堆积 - `lastStatus` 为 `failure` 表示同步批次失败
+
+需要的是磁盘文件最新而非画布重建时，请改用 [waitForPersistReady](./SCH_SourceDocument.md) ADD since EDA v4.1.118
+
+## Example
+
+```javascript
+// 1. 写源数据并 await 成功，屏障无法闭环未提交的写入
+await eda.sch_PrimitiveComponent.createComponent(...);
+
+// 2. 等待全部图页落稳
+const result = await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 });
+
+// 3. 落稳后读取画布校验
+if (!result.ok) {
+  console.log('耗时（毫秒）：', result.endTime - result.startTime);
+  console.log('是否超时：', result.timeout);
+  console.log('未稳定的文档：', result.details);
+}
 ```

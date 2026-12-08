@@ -75,7 +75,7 @@ Set a timeout timer
 
 ---
 
-## 方法详情
+## Method Details
 
 ### clearintervaltimer
 

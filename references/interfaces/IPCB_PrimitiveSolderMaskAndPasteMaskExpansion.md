@@ -103,7 +103,7 @@ _(Optional)_ Top solder mask expansion
 
 ---
 
-## 属性详情
+## Property Details
 
 ### bottompastemask
 

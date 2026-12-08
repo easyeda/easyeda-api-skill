@@ -133,7 +133,7 @@ _(Optional)_ 第二个关联对象类型
 
 </td><td>
 
-违规位置
+违规位置，坐标单位为 `mil`<!-- -->（与 PCB 其它坐标接口一致）
 
 </td></tr>
 <tr><td>
@@ -155,7 +155,7 @@ string
 
 ---
 
-## 属性详情
+## Property Details
 
 ### errortype
 
@@ -233,7 +233,7 @@ obj2Type?: string;
 
 # IPCB\_ViolationBase.position property
 
-违规位置
+违规位置，坐标单位为 `mil`<!-- -->（与 PCB 其它坐标接口一致）
 
 ## Signature
 

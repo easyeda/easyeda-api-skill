@@ -99,7 +99,7 @@ _(Optional)_ Secondary classification UUID
 
 ---
 
-## 属性详情
+## Property Details
 
 ### librarytype
 

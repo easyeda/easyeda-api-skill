@@ -76,7 +76,7 @@ _(Optional)_ 不可用原因
 
 ---
 
-## 属性详情
+## Property Details
 
 ### available
 

@@ -46,7 +46,7 @@ _(Optional)_ Symbol name
 
 ---
 
-## 属性详情
+## Property Details
 
 ### name
 

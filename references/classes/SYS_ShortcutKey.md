@@ -108,7 +108,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### get
 
@@ -211,16 +211,7 @@ Query shortcut key list
 ## Signature
 
 ```typescript
-function getShortcutKeys(
-	includeSystem?: boolean,
-): Promise<
-	Array<{
-		shortcutKey: TSYS_ShortcutKeys;
-		title: string;
-		documentType: Array<ESYS_ShortcutKeyEffectiveEditorRange>;
-		scene: Array<ESYS_ShortcutKeyEffectiveEditorScene>;
-	}>
->;
+function getShortcutKeys(includeSystem?: boolean): Promise<Array<ISYS_ShortcutKeyItem>>;
 ```
 
 ## Parameters
@@ -255,7 +246,7 @@ _(Optional)_ Whether Contain system shortcut key
 
 ## Returns
 
-Promise&lt;Array&lt;{ shortcutKey: [TSYS\_ShortcutKeys](../types/TSYS_ShortcutKeys.md)<!-- -->; title: string; documentType: Array&lt;[ESYS\_ShortcutKeyEffectiveEditorRange](../enums/ESYS_ShortcutKeyEffectiveEditorRange.md)<!-- -->&gt;; scene: Array&lt;[ESYS\_ShortcutKeyEffectiveEditorScene](../enums/ESYS_ShortcutKeyEffectiveEditorScene.md)<!-- -->&gt; }&gt;&gt;
+Promise&lt;Array&lt;[ISYS\_ShortcutKeyItem](../interfaces/ISYS_ShortcutKeyItem.md)<!-- -->&gt;&gt;
 
 Shortcut key list
 

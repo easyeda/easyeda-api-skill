@@ -86,7 +86,7 @@ Show a toast message
 
 ---
 
-## 方法详情
+## Method Details
 
 ### closetoastmessage
 

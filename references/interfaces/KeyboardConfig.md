@@ -46,7 +46,7 @@ _(Optional)_ 是否启用 Excel 默认快捷键（↑↓/Home/End/Enter/F2/Ctrl+
 
 ---
 
-## 属性详情
+## Property Details
 
 ### useexceldefaults
 

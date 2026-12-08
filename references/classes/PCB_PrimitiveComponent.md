@@ -149,7 +149,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -164,10 +164,10 @@ Create Device
 ```typescript
 function create(
 	component:
-		| { libraryUuid: string; uuid: string }
+		| IPCB_PrimitiveComponentLibraryItem
 		| ILIB_DeviceItem
 		| ILIB_DeviceSearchItem
-		| { libraryType: ELIB_LibraryType.FOOTPRINT; libraryUuid: string; uuid: string }
+		| IPCB_PrimitiveComponentFootprintLibraryItem
 		| ILIB_FootprintItem
 		| ILIB_FootprintSearchItem,
 	layer: TPCB_LayersOfComponent,
@@ -199,7 +199,7 @@ component
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md) \| { libraryType: [ELIB\_LibraryType.FOOTPRINT](../enums/ELIB_LibraryType.md)<!-- -->; libraryUuid: string; uuid: string } \| [ILIB\_FootprintItem](../interfaces/ILIB_FootprintItem.md) \| [ILIB\_FootprintSearchItem](../interfaces/ILIB_FootprintSearchItem.md)
+[IPCB\_PrimitiveComponentLibraryItem](../interfaces/IPCB_PrimitiveComponentLibraryItem.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md) \| [IPCB\_PrimitiveComponentFootprintLibraryItem](../interfaces/IPCB_PrimitiveComponentFootprintLibraryItem.md) \| [ILIB\_FootprintItem](../interfaces/ILIB_FootprintItem.md) \| [ILIB\_FootprintSearchItem](../interfaces/ILIB_FootprintSearchItem.md)
 
 </td><td>
 
@@ -822,22 +822,7 @@ Modify Device
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveComponent,
-	property: {
-		layer?: TPCB_LayersOfComponent;
-		x?: number;
-		y?: number;
-		rotation?: number;
-		primitiveLock?: boolean;
-		addIntoBom?: boolean;
-		designator?: string | null;
-		name?: string | null;
-		uniqueId?: string | null;
-		manufacturer?: string | null;
-		manufacturerId?: string | null;
-		supplier?: string | null;
-		supplierId?: string | null;
-		otherProperty?: Record<string, any>;
-	},
+	property: IPCB_PrimitiveComponentModifyOptions,
 ): Promise<IPCB_PrimitiveComponent | undefined>;
 ```
 
@@ -875,9 +860,11 @@ property
 
 </td><td>
 
-{ layer?: [TPCB\_LayersOfComponent](../types/TPCB_LayersOfComponent.md)<!-- -->; x?: number; y?: number; rotation?: number; primitiveLock?: boolean; addIntoBom?: boolean; designator?: string \| null; name?: string \| null; uniqueId?: string \| null; manufacturer?: string \| null; manufacturerId?: string \| null; supplier?: string \| null; supplierId?: string \| null; otherProperty?: Record&lt;string, any&gt; }
+[IPCB\_PrimitiveComponentModifyOptions](../interfaces/IPCB_PrimitiveComponentModifyOptions.md)
 
 </td><td>
+
+器件修改参数（[IPCB\_PrimitiveComponentModifyOptions](../interfaces/IPCB_PrimitiveComponentModifyOptions.md)<!-- -->）：层、坐标、旋转角度、是否锁定、是否加入 BOM，以及位号、名称、制造商、供应商等器件属性
 
 </td></tr>
 </tbody></table>
@@ -930,7 +917,7 @@ Place with the mouse device
 
 ```typescript
 function placeComponentWithMouse(
-	component: { libraryUuid: string; uuid: string } | ILIB_DeviceItem | ILIB_DeviceSearchItem,
+	component: IPCB_PrimitiveComponentLibraryItem | ILIB_DeviceItem | ILIB_DeviceSearchItem,
 ): Promise<boolean>;
 ```
 
@@ -955,7 +942,7 @@ component
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
+[IPCB\_PrimitiveComponentLibraryItem](../interfaces/IPCB_PrimitiveComponentLibraryItem.md) \| [ILIB\_DeviceItem](../interfaces/ILIB_DeviceItem.md) \| [ILIB\_DeviceSearchItem](../interfaces/ILIB_DeviceSearchItem.md)
 
 </td><td>
 
@@ -988,8 +975,7 @@ Place with the mouse footprint
 
 ```typescript
 function placeFootprintWithMouse(
-	footprint:
-		{ libraryUuid: string; uuid: string } | ILIB_FootprintItem | ILIB_FootprintSearchItem,
+	footprint: IPCB_PrimitiveComponentLibraryItem | ILIB_FootprintItem | ILIB_FootprintSearchItem,
 	properties?: Record<string, boolean | number | string | undefined>,
 ): Promise<boolean>;
 ```
@@ -1015,7 +1001,7 @@ footprint
 
 </td><td>
 
-{ libraryUuid: string; uuid: string } \| [ILIB\_FootprintItem](../interfaces/ILIB_FootprintItem.md) \| [ILIB\_FootprintSearchItem](../interfaces/ILIB_FootprintSearchItem.md)
+[IPCB\_PrimitiveComponentLibraryItem](../interfaces/IPCB_PrimitiveComponentLibraryItem.md) \| [ILIB\_FootprintItem](../interfaces/ILIB_FootprintItem.md) \| [ILIB\_FootprintSearchItem](../interfaces/ILIB_FootprintSearchItem.md)
 
 </td><td>
 

@@ -105,7 +105,7 @@ Create a dimension
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -240,6 +240,10 @@ _(Optional)_ Whether it is locked
 Promise&lt;[IPCB\_PrimitiveDimension](./IPCB_PrimitiveDimension.md) \| undefined&gt;
 
 Dimension primitive object
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -695,15 +699,7 @@ Modify the dimension
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveDimension,
-	property: {
-		dimensionType?: EPCB_PrimitiveDimensionType;
-		coordinateSet?: TPCB_PrimitiveDimensionCoordinateSet;
-		layer?: TPCB_LayersOfDimension;
-		unit?: ESYS_Unit.MILLIMETER | ESYS_Unit.CENTIMETER | ESYS_Unit.INCH | ESYS_Unit.MIL;
-		lineWidth?: number;
-		precision?: number;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitiveDimensionModifyOptions,
 ): Promise<IPCB_PrimitiveDimension | undefined>;
 ```
 
@@ -741,7 +737,7 @@ property
 
 </td><td>
 
-{ dimensionType?: [EPCB\_PrimitiveDimensionType](../enums/EPCB_PrimitiveDimensionType.md)<!-- -->; coordinateSet?: [TPCB\_PrimitiveDimensionCoordinateSet](../types/TPCB_PrimitiveDimensionCoordinateSet.md)<!-- -->; layer?: [TPCB\_LayersOfDimension](../types/TPCB_LayersOfDimension.md)<!-- -->; unit?: [ESYS\_Unit.MILLIMETER](../enums/ESYS_Unit.md) \| [ESYS\_Unit.CENTIMETER](../enums/ESYS_Unit.md) \| [ESYS\_Unit.INCH](../enums/ESYS_Unit.md) \| [ESYS\_Unit.MIL](../enums/ESYS_Unit.md)<!-- -->; lineWidth?: number; precision?: number; primitiveLock?: boolean }
+[IPCB\_PrimitiveDimensionModifyOptions](../interfaces/IPCB_PrimitiveDimensionModifyOptions.md)
 
 </td><td>
 

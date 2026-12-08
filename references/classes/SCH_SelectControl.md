@@ -119,7 +119,7 @@ Query the primitive IDs of the selected primitives
 
 ---
 
-## 方法详情
+## Method Details
 
 ### clearselected
 
@@ -448,12 +448,12 @@ Get Current the mouse position on the canvas
 ## Signature
 
 ```typescript
-function getCurrentMousePosition(): Promise<{ x: number; y: number } | undefined>;
+function getCurrentMousePosition(): Promise<ISCH_CanvasPoint | undefined>;
 ```
 
 ## Returns
 
-Promise&lt;{ x: number; y: number } \| undefined&gt;
+Promise&lt;[ISCH\_CanvasPoint](../interfaces/ISCH_CanvasPoint.md) \| undefined&gt;
 
 The mouse position on the canvas. `undefined` means the current mouse is not on the canvas
 

@@ -76,7 +76,7 @@ Array&lt;[ISCH\_SourceNetlistNetPin](./ISCH_SourceNetlistNetPin.md)<!-- -->&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### name
 

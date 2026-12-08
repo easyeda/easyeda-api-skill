@@ -64,7 +64,7 @@ Send data to the WebSocket server
 
 ---
 
-## 方法详情
+## Method Details
 
 ### close
 

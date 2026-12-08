@@ -76,7 +76,7 @@ _(Optional)_ Image title (alt/text)
 
 ---
 
-## 属性详情
+## Property Details
 
 ### onclick
 

@@ -39,7 +39,7 @@ boolean
 
 </td><td>
 
-当前非连接状态
+当前 No-Connect 状态
 
 </td></tr>
 <tr><td>
@@ -76,13 +76,13 @@ string
 
 ---
 
-## 属性详情
+## Property Details
 
 ### noconnect
 
 # ISCH\_SourcePinNoConnectResult.noConnect property
 
-当前非连接状态
+当前 No-Connect 状态
 
 ## Signature
 

@@ -97,7 +97,7 @@ Set Extension user configuration
 
 ---
 
-## 方法详情
+## Method Details
 
 ### clearextensionalluserconfigs
 
@@ -380,6 +380,8 @@ This will overwrite all user configuration information of the current extension.
 
 Note: This API is only valid for extensions. Calling it in a standalone script environment will always `throw Error`
 
+注意：本接口仅扩展有效，在独立脚本环境内调用将始终 `throw Error`
+
 ## Example
 
 ```javascript
@@ -466,6 +468,8 @@ Whether the operation is successful
 This API is also used to create a new extension user configuration. If it does not exist when setting, it will be created automatically
 
 Note: This API is only valid for extensions. Calling it in a standalone script environment will always `throw Error`
+
+注意：本接口仅扩展有效，在独立脚本环境内调用将始终 `throw Error`
 
 ## Example
 

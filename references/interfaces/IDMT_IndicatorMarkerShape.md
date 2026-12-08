@@ -230,7 +230,7 @@ _(Optional)_ 点：坐标 Y
 
 ---
 
-## 属性详情
+## Property Details
 
 ### angle
 

@@ -110,7 +110,7 @@ _(Optional)_ 布通率 \[0, 1\]（仅自动布线作业携带，引擎最新一�
 
 ---
 
-## 属性详情
+## Property Details
 
 ### fitness
 

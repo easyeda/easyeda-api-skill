@@ -109,7 +109,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -288,6 +288,10 @@ _(Optional)_ Whether it is locked
 Promise&lt;[IPCB\_PrimitiveArc](./IPCB_PrimitiveArc.md) \| undefined&gt;
 
 Arc line primitive object
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -726,18 +730,7 @@ Modify Arc line
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveArc,
-	property: {
-		net?: string;
-		layer?: TPCB_LayersOfLine;
-		startX?: number;
-		startY?: number;
-		endX?: number;
-		endY?: number;
-		arcAngle?: number;
-		lineWidth?: number;
-		interactiveMode?: EPCB_PrimitiveArcInteractiveMode;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitiveArcModifyOptions,
 ): Promise<IPCB_PrimitiveArc | undefined>;
 ```
 
@@ -775,7 +768,7 @@ property
 
 </td><td>
 
-{ net?: string; layer?: [TPCB\_LayersOfLine](../types/TPCB_LayersOfLine.md)<!-- -->; startX?: number; startY?: number; endX?: number; endY?: number; arcAngle?: number; lineWidth?: number; interactiveMode?: [EPCB\_PrimitiveArcInteractiveMode](../enums/EPCB_PrimitiveArcInteractiveMode.md)<!-- -->; primitiveLock?: boolean }
+[IPCB\_PrimitiveArcModifyOptions](../interfaces/IPCB_PrimitiveArcModifyOptions.md)
 
 </td><td>
 

@@ -61,7 +61,7 @@ Description
 
 ---
 
-## 属性详情
+## Property Details
 
 ### numberoflayers
 

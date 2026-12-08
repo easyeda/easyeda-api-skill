@@ -98,7 +98,7 @@ _(Optional)_ 错误上下文，用于补充失败时的判定依据
 
 ---
 
-## 构造函数详情
+## Constructor Details
 
 ### _constructor_
 
@@ -171,7 +171,7 @@ _(Optional)_ 错误上下文
 
 ---
 
-## 属性详情
+## Property Details
 
 ### code
 

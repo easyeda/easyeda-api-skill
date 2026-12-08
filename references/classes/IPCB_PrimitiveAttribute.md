@@ -496,7 +496,7 @@ Convert Primitive to Sync primitive
 
 ---
 
-## 构造函数详情
+## Constructor Details
 
 ### _constructor_
 
@@ -747,7 +747,7 @@ string
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 

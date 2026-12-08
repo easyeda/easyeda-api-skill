@@ -106,7 +106,7 @@ Total page count
 
 ---
 
-## 属性详情
+## Property Details
 
 ### count
 

@@ -170,6 +170,17 @@ Get Project file
 </td></tr>
 <tr><td>
 
+[importLibrary(libraryUuid, libraryFile)](./SYS_FileManager.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 导入库文件到指定库
+
+</td></tr>
+<tr><td>
+
 [importProjectByProjectFile(projectFile, fileType, props, saveTo, librariesImportSetting)](./SYS_FileManager.md)
 
 </td><td>
@@ -205,7 +216,7 @@ Get Project file
 
 ---
 
-## 方法详情
+## Method Details
 
 ### extractlibinfo
 
@@ -356,13 +367,7 @@ Use reuse block UUID get reuse block file
 function getCbbFileByCbbUuid(
 	cbbUuid: string,
 	libraryUuid?: string,
-	props?: {
-		fileName?: string;
-		password?: string;
-		fileType?: 'epro' | 'epro2';
-		templateSchematicUuid?: string;
-		templatePcbUuid?: string;
-	},
+	props?: ISYS_FileManagerCbbFileOptions,
 ): Promise<File | undefined>;
 ```
 
@@ -413,11 +418,11 @@ props
 
 </td><td>
 
-{ fileName?: string; password?: string; fileType?: 'epro' \| 'epro2'; templateSchematicUuid?: string; templatePcbUuid?: string }
+[ISYS\_FileManagerCbbFileOptions](../interfaces/ISYS_FileManagerCbbFileOptions.md)
 
 </td><td>
 
-_(Optional)_
+_(Optional)_ 复用模块文件参数（[ISYS\_FileManagerCbbFileOptions](../interfaces/ISYS_FileManagerCbbFileOptions.md)<!-- -->）：复用模块名、加密密码、文件格式与模板 UUID
 
 </td></tr>
 </tbody></table>
@@ -658,14 +663,12 @@ Get the document footprint source code
 ## Signature
 
 ```typescript
-function getDocumentFootprintSources(): Promise<
-	Array<{ footprintUuid: string; documentSource: string }>
->;
+function getDocumentFootprintSources(): Promise<Array<ISYS_FileManagerDocumentFootprintSourceItem>>;
 ```
 
 ## Returns
 
-Promise&lt;Array&lt;{ footprintUuid: string; documentSource: string }&gt;&gt;
+Promise&lt;Array&lt;[ISYS\_FileManagerDocumentFootprintSourceItem](../interfaces/ISYS_FileManagerDocumentFootprintSourceItem.md)<!-- -->&gt;&gt;
 
 Document footprint source code data. An empty array is returned if the data retrieval fails
 
@@ -1316,6 +1319,111 @@ console.log('文件名：', symbolFile.name);
 console.log('文件大小：', symbolFile.size);
 ```
 
+### importlibrary
+
+# SYS\_FileManager.importLibrary() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+导入库文件到指定库
+
+## Signature
+
+```typescript
+function importLibrary(
+	libraryUuid: string,
+	libraryFile: File,
+): Promise<ILIB_LibraryFileImportResult | undefined>;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+libraryUuid
+
+</td><td>
+
+string
+
+</td><td>
+
+目标库 UUID：个人库使用 [getPersonalLibraryUuid](./LIB_LibrariesList.md) 获取，团队库 UUID 取自 [getAllLibrariesList](./LIB_LibrariesList.md) 返回的库信息
+
+</td></tr>
+<tr><td>
+
+libraryFile
+
+</td><td>
+
+File
+
+</td><td>
+
+库文件，`.elibz` 或 `.elibz2` 格式，其它格式返回 `undefined`
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+Promise&lt;[ILIB\_LibraryFileImportResult](../interfaces/ILIB_LibraryFileImportResult.md) \| undefined&gt;
+
+导入结果（目标库 UUID、名称、导入方式与各类型新增条目的名称及 UUID 列表），`undefined` 表示导入失败
+
+## Remarks
+
+支持 `.elibz` 与 `.elibz2` 两种库文件格式，文件格式由接口自行识别，无需额外指定
+
+目标库仅支持个人库与团队库（团队库需具备写入权限）；工程库、系统库或无效的库 UUID 返回 `undefined`<!-- -->，目标库数据不会变化
+
+收藏不是独立的库路径：收藏项由条目自身的 `isFavorite` 标识，[getFavoriteLibraryUuid](./LIB_LibrariesList.md) 返回的 `'star'` 只是编辑器的收藏视图伪路径，不存在可写入的收藏库，传入时同样返回 `undefined`
+
+目标库中已存在的同名条目将被覆盖更新（器件属性直接替换，不保留目标库旧数据独有属性），不会出现在返回结果的新增条目列表中 ADD since EDA v4.1.117
+
+## Example
+
+```javascript
+// 1. 选择本地库文件（`.elibz` 或 `.elibz2`）
+const libFile = await eda.sys_FileSystem.openReadFileDialog(['.elibz', '.elibz2']);
+if (!libFile) {
+  console.log('说明：未选择库文件');
+  return;
+}
+
+// 2. 取个人库 UUID 作为导入目标
+const libraryUuid = await eda.lib_LibrariesList.getPersonalLibraryUuid();
+if (!libraryUuid) {
+  console.log('说明：当前环境不存在个人库');
+  return;
+}
+
+// 3. 导入并读取结果
+const result = await eda.sys_FileManager.importLibrary(libraryUuid, libFile);
+if (!result) {
+  console.log('说明：导入失败，请确认目标库为个人库或具备写入权限的团队库，且文件格式为 elibz / elibz2');
+  return;
+}
+
+console.log('导入方式：', result.mode);
+console.log('新增器件数：', result.devices.length);
+console.log('新增符号数：', result.symbols.length);
+```
+
 ### importprojectbyprojectfile
 
 # SYS\_FileManager.importProjectByProjectFile() method
@@ -1340,37 +1448,9 @@ function importProjectByProjectFile(
 		| 'KiCad'
 		| 'PADS'
 		| 'LTspice',
-	props?: {
-		importOption?: ESYS_ImportProjectImportOption;
-		schematicObjectStyle?: ESYS_ImportProjectSchematicObjectStyle;
-		associateFootprint?: boolean;
-		associate3DModel?: boolean;
-		importFootprintNotesLayer?: boolean;
-	},
-	saveTo?:
-		| {
-			operation: 'New Project';
-			newProjectOwnerTeamUuid: IDMT_TeamItem['uuid'];
-			newProjectOwnerFolderUuid?: IDMT_FolderItem['uuid'];
-			newProjectName?: string;
-			newProjectFriendlyName?: string;
-			newProjectDescription?: string;
-			newProjectCollaborationMode?: EDMT_ProjectCollaborationMode;
-		}
-		| { operation: 'Existing Project'; existingProjectUuid: IDMT_BriefProjectItem['uuid'] }
-		| {
-			operation: 'Offline Client Local Path';
-			folderPath: string;
-			fileFormat?: EDMT_ProjectFileFormat;
-		},
-	librariesImportSetting?: {
-		ownerTeamUuid: IDMT_TeamItem['uuid'];
-		deviceClassification?: Array<string>;
-		symbolClassification?: Array<string>;
-		footprintClassification?: Array<string>;
-		createDeviceForSingleSymbol?: boolean;
-		updateExistingLibrariesWithTheSameName?: boolean;
-	},
+	props?: ISYS_FileManagerImportProjectOptions,
+	saveTo?: TSYS_FileManagerImportProjectSaveTo,
+	librariesImportSetting?: ISYS_FileManagerLibrariesImportOptions,
 ): Promise<IDMT_BriefProjectItem | undefined>;
 ```
 
@@ -1421,7 +1501,7 @@ props
 
 </td><td>
 
-{ importOption?: [ESYS\_ImportProjectImportOption](../enums/ESYS_ImportProjectImportOption.md)<!-- -->; schematicObjectStyle?: [ESYS\_ImportProjectSchematicObjectStyle](../enums/ESYS_ImportProjectSchematicObjectStyle.md)<!-- -->; associateFootprint?: boolean; associate3DModel?: boolean; importFootprintNotesLayer?: boolean }
+[ISYS\_FileManagerImportProjectOptions](../interfaces/ISYS_FileManagerImportProjectOptions.md)
 
 </td><td>
 
@@ -1434,7 +1514,7 @@ saveTo
 
 </td><td>
 
-{ operation: 'New Project'; newProjectOwnerTeamUuid: [IDMT\_TeamItem](../interfaces/IDMT_TeamItem.md)<!-- -->\['uuid'\]; newProjectOwnerFolderUuid?: [IDMT\_FolderItem](../interfaces/IDMT_FolderItem.md)<!-- -->\['uuid'\]; newProjectName?: string; newProjectFriendlyName?: string; newProjectDescription?: string; newProjectCollaborationMode?: [EDMT\_ProjectCollaborationMode](../enums/EDMT_ProjectCollaborationMode.md) } \| { operation: 'Existing Project'; existingProjectUuid: [IDMT\_BriefProjectItem](../interfaces/IDMT_BriefProjectItem.md)<!-- -->\['uuid'\] } \| { operation: 'Offline Client Local Path'; folderPath: string; fileFormat?: [EDMT\_ProjectFileFormat](../enums/EDMT_ProjectFileFormat.md) }
+[TSYS\_FileManagerImportProjectSaveTo](../types/TSYS_FileManagerImportProjectSaveTo.md)
 
 </td><td>
 
@@ -1447,11 +1527,11 @@ librariesImportSetting
 
 </td><td>
 
-{ ownerTeamUuid: [IDMT\_TeamItem](../interfaces/IDMT_TeamItem.md)<!-- -->\['uuid'\]; deviceClassification?: Array&lt;string&gt;; symbolClassification?: Array&lt;string&gt;; footprintClassification?: Array&lt;string&gt;; createDeviceForSingleSymbol?: boolean; updateExistingLibrariesWithTheSameName?: boolean }
+[ISYS\_FileManagerLibrariesImportOptions](../interfaces/ISYS_FileManagerLibrariesImportOptions.md)
 
 </td><td>
 
-_(Optional)_ 库导入配置
+_(Optional)_ 库导入配置（[ISYS\_FileManagerLibrariesImportOptions](../interfaces/ISYS_FileManagerLibrariesImportOptions.md)<!-- -->）
 
 </td></tr>
 </tbody></table>
@@ -1480,39 +1560,9 @@ Use project file import project
 function importProjectByProjectFile(
 	projectFile: File,
 	fileType?: 'Altium Designer' | 'Protel',
-	props?: {
-		importOption?: ESYS_ImportProjectImportOption;
-		viaSolderMaskExpansion?: ESYS_ImportProjectViaSolderMaskExpansion;
-		boardOutlineSource?: ESYS_ImportProjectBoardOutlineSource;
-		schematicObjectStyle?: ESYS_ImportProjectSchematicObjectStyle;
-		associateFootprint?: boolean;
-		associate3DModel?: boolean;
-		importFootprintNotesLayer?: boolean;
-	},
-	saveTo?:
-		| {
-			operation: 'New Project';
-			newProjectOwnerTeamUuid: IDMT_TeamItem['uuid'];
-			newProjectOwnerFolderUuid?: IDMT_FolderItem['uuid'];
-			newProjectName?: string;
-			newProjectFriendlyName?: string;
-			newProjectDescription?: string;
-			newProjectCollaborationMode?: EDMT_ProjectCollaborationMode;
-		}
-		| { operation: 'Existing Project'; existingProjectUuid: IDMT_BriefProjectItem['uuid'] }
-		| {
-			operation: 'Offline Client Local Path';
-			folderPath: string;
-			fileFormat?: EDMT_ProjectFileFormat;
-		},
-	librariesImportSetting?: {
-		ownerTeamUuid: IDMT_TeamItem['uuid'];
-		deviceClassification?: Array<string>;
-		symbolClassification?: Array<string>;
-		footprintClassification?: Array<string>;
-		createDeviceForSingleSymbol?: boolean;
-		updateExistingLibrariesWithTheSameName?: boolean;
-	},
+	props?: ISYS_FileManagerImportProjectOptions,
+	saveTo?: TSYS_FileManagerImportProjectSaveTo,
+	librariesImportSetting?: ISYS_FileManagerLibrariesImportOptions,
 ): Promise<IDMT_BriefProjectItem | undefined>;
 ```
 
@@ -1563,7 +1613,7 @@ props
 
 </td><td>
 
-{ importOption?: [ESYS\_ImportProjectImportOption](../enums/ESYS_ImportProjectImportOption.md)<!-- -->; viaSolderMaskExpansion?: [ESYS\_ImportProjectViaSolderMaskExpansion](../enums/ESYS_ImportProjectViaSolderMaskExpansion.md)<!-- -->; boardOutlineSource?: [ESYS\_ImportProjectBoardOutlineSource](../enums/ESYS_ImportProjectBoardOutlineSource.md)<!-- -->; schematicObjectStyle?: [ESYS\_ImportProjectSchematicObjectStyle](../enums/ESYS_ImportProjectSchematicObjectStyle.md)<!-- -->; associateFootprint?: boolean; associate3DModel?: boolean; importFootprintNotesLayer?: boolean }
+[ISYS\_FileManagerImportProjectOptions](../interfaces/ISYS_FileManagerImportProjectOptions.md)
 
 </td><td>
 
@@ -1576,7 +1626,7 @@ saveTo
 
 </td><td>
 
-{ operation: 'New Project'; newProjectOwnerTeamUuid: [IDMT\_TeamItem](../interfaces/IDMT_TeamItem.md)<!-- -->\['uuid'\]; newProjectOwnerFolderUuid?: [IDMT\_FolderItem](../interfaces/IDMT_FolderItem.md)<!-- -->\['uuid'\]; newProjectName?: string; newProjectFriendlyName?: string; newProjectDescription?: string; newProjectCollaborationMode?: [EDMT\_ProjectCollaborationMode](../enums/EDMT_ProjectCollaborationMode.md) } \| { operation: 'Existing Project'; existingProjectUuid: [IDMT\_BriefProjectItem](../interfaces/IDMT_BriefProjectItem.md)<!-- -->\['uuid'\] } \| { operation: 'Offline Client Local Path'; folderPath: string; fileFormat?: [EDMT\_ProjectFileFormat](../enums/EDMT_ProjectFileFormat.md) }
+[TSYS\_FileManagerImportProjectSaveTo](../types/TSYS_FileManagerImportProjectSaveTo.md)
 
 </td><td>
 
@@ -1589,11 +1639,11 @@ librariesImportSetting
 
 </td><td>
 
-{ ownerTeamUuid: [IDMT\_TeamItem](../interfaces/IDMT_TeamItem.md)<!-- -->\['uuid'\]; deviceClassification?: Array&lt;string&gt;; symbolClassification?: Array&lt;string&gt;; footprintClassification?: Array&lt;string&gt;; createDeviceForSingleSymbol?: boolean; updateExistingLibrariesWithTheSameName?: boolean }
+[ISYS\_FileManagerLibrariesImportOptions](../interfaces/ISYS_FileManagerLibrariesImportOptions.md)
 
 </td><td>
 
-_(Optional)_ 库导入配置
+_(Optional)_ 库导入配置（[ISYS\_FileManagerLibrariesImportOptions](../interfaces/ISYS_FileManagerLibrariesImportOptions.md)<!-- -->）
 
 </td></tr>
 </tbody></table>

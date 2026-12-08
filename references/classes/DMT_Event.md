@@ -64,7 +64,7 @@ Remove Event listener
 
 ---
 
-## 方法详情
+## Method Details
 
 ### addeditortabeventlistener
 

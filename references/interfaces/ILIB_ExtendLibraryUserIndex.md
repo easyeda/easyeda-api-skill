@@ -69,7 +69,7 @@ _(Optional)_ User UUID within the EasyEDA system
 
 ---
 
-## 属性详情
+## Property Details
 
 ### name
 

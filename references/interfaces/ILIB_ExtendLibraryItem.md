@@ -70,7 +70,7 @@ _(Optional)_ Library file URL
 
 ---
 
-## 属性详情
+## Property Details
 
 ### data
 

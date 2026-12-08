@@ -105,7 +105,7 @@ Create Image
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -276,6 +276,8 @@ Image primitive object
 ## Remarks
 
 To create a color silkscreen image, use the [binary embedded object primitive class](./PCB_PrimitiveObject.md)
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -714,16 +716,7 @@ Modify Image
 ```typescript
 function modify(
 	primitiveId: string | IPCB_PrimitiveImage,
-	property: {
-		x?: number;
-		y?: number;
-		layer?: TPCB_LayersOfImage;
-		width?: number;
-		height?: number;
-		rotation?: number;
-		horizonMirror?: boolean;
-		primitiveLock?: boolean;
-	},
+	property: IPCB_PrimitiveImageModifyOptions,
 ): Promise<IPCB_PrimitiveImage | undefined>;
 ```
 
@@ -761,7 +754,7 @@ property
 
 </td><td>
 
-{ x?: number; y?: number; layer?: [TPCB\_LayersOfImage](../types/TPCB_LayersOfImage.md)<!-- -->; width?: number; height?: number; rotation?: number; horizonMirror?: boolean; primitiveLock?: boolean }
+[IPCB\_PrimitiveImageModifyOptions](../interfaces/IPCB_PrimitiveImageModifyOptions.md)
 
 </td><td>
 

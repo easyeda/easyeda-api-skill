@@ -105,7 +105,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -595,18 +595,7 @@ Modify Arc
 ```typescript
 function modify(
 	primitiveId: string | ISCH_PrimitiveArc,
-	property: {
-		startX?: number;
-		startY?: number;
-		referenceX?: number;
-		referenceY?: number;
-		endX?: number;
-		endY?: number;
-		color?: string | null;
-		fillColor?: string | null;
-		lineWidth?: number | null;
-		lineType?: ESCH_PrimitiveLineType | null;
-	},
+	property: ISCH_PrimitiveArcModifyOptions,
 ): Promise<ISCH_PrimitiveArc | undefined>;
 ```
 
@@ -644,7 +633,7 @@ property
 
 </td><td>
 
-{ startX?: number; startY?: number; referenceX?: number; referenceY?: number; endX?: number; endY?: number; color?: string \| null; fillColor?: string \| null; lineWidth?: number \| null; lineType?: [ESCH\_PrimitiveLineType](../enums/ESCH_PrimitiveLineType.md) \| null }
+[ISCH\_PrimitiveArcModifyOptions](../interfaces/ISCH_PrimitiveArcModifyOptions.md)
 
 </td><td>
 

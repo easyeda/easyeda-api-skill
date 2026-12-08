@@ -86,7 +86,7 @@ Split is single polygon array
 
 ---
 
-## 方法详情
+## Method Details
 
 ### addsource
 
@@ -173,12 +173,12 @@ Get Complex polygon center point
 ## Signature
 
 ```typescript
-function getCenter(): Promise<{ x: number; y: number }>;
+function getCenter(): Promise<ISYS_MathPoint>;
 ```
 
 ## Returns
 
-Promise&lt;{ x: number; y: number }&gt;
+Promise&lt;[ISYS\_MathPoint](../interfaces/ISYS_MathPoint.md)<!-- -->&gt;
 
 Complex polygon center point
 

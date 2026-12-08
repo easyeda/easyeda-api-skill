@@ -105,7 +105,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### create
 
@@ -214,6 +214,10 @@ _(Optional)_ Line type. `null` indicates the default
 Promise&lt;[ISCH\_PrimitivePolygon](./ISCH_PrimitivePolygon.md) \| undefined&gt;
 
 Polygon primitive object  cli - 画布图元创建需前端已打开对应图页；写盘场景请改用 [add](./SCH_SourcePrimitivePolygon.md)
+
+## Remarks
+
+创建失败时优先报告画布返回的错误信息；画布未提供详情时，使用通用错误提示。请勿依赖固定的报错文案。
 
 ## Example
 
@@ -531,13 +535,7 @@ Modify Polygon
 ```typescript
 function modify(
 	primitiveId: string | ISCH_PrimitivePolygon,
-	property: {
-		line?: Array<number>;
-		color?: string | null;
-		fillColor?: string | null;
-		lineWidth?: number | null;
-		lineType?: ESCH_PrimitiveLineType | null;
-	},
+	property: ISCH_PrimitivePolygonModifyOptions,
 ): Promise<ISCH_PrimitivePolygon | undefined>;
 ```
 
@@ -575,7 +573,7 @@ property
 
 </td><td>
 
-{ line?: Array&lt;number&gt;; color?: string \| null; fillColor?: string \| null; lineWidth?: number \| null; lineType?: [ESCH\_PrimitiveLineType](../enums/ESCH_PrimitiveLineType.md) \| null }
+[ISCH\_PrimitivePolygonModifyOptions](../interfaces/ISCH_PrimitivePolygonModifyOptions.md)
 
 </td><td>
 

@@ -249,7 +249,7 @@ Save File
 
 ---
 
-## 方法详情
+## Method Details
 
 ### createdirectoryinfilesystem
 
@@ -1043,12 +1043,12 @@ Open the read-folder dialog
 ## Signature
 
 ```typescript
-function openReadFolderDialog(): Promise<Array<{ relativePath: string; file: File }>>;
+function openReadFolderDialog(): Promise<Array<ISYS_FileSystemFolderFileItem>>;
 ```
 
 ## Returns
 
-Promise&lt;Array&lt;{ relativePath: string; file: File }&gt;&gt;
+Promise&lt;Array&lt;[ISYS\_FileSystemFolderFileItem](../interfaces/ISYS_FileSystemFolderFileItem.md)<!-- -->&gt;&gt;
 
 All read files and their path information
 
@@ -1363,4 +1363,4 @@ Note 1: This API is only valid for clients. Calling it in a browser environment 
 
 Note 2: This API requires the user to enable the extension external interaction permission, if not enabled, it will always `throw Error`
 
-注意 3：CLI 本地文件写入\*\*不做路径白名单校验\*\*、不受 `APP_PROJECT_DIR` 限制；`uri` 结尾带斜杠 `/`<!-- -->（Windows 为反斜杠 `\`<!-- -->）识别为目录，`force` 控制是否覆盖已存在文件
+注意 3：写入路径受客户端路径白名单约束，只有 CLI（`open` 命令）启动的 EDA 窗口才会带上会话 id，凭它可跳过白名单；`uri` 结尾带斜杠 `/`<!-- -->（Windows 为反斜杠 `\`<!-- -->）识别为目录，此时由 `fileName` 决定最终文件名

@@ -80,7 +80,7 @@ Array&lt;[ISYS\_JobLogEntry](./ISYS_JobLogEntry.md)<!-- -->&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### logs
 

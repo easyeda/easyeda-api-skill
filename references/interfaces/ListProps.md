@@ -151,7 +151,7 @@ _(Optional)_ 双击列表项时触发，参数为 id
 
 ---
 
-## 属性详情
+## Property Details
 
 ### border
 

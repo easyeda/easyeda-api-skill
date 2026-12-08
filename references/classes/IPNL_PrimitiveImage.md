@@ -11,7 +11,7 @@ class IPNL_PrimitiveImage implements IPNL_Primitive
 
 ## Remarks
 
-图片图元对象，通过操作类创建或查询获得；查询得到的图元可能不携带原始图片文件，此时 `getState_ImageFile` 返回 `undefined`
+图片图元对象，通过操作类创建或查询获得；图片来源（`File` / `Blob` 对象或内容字符串）经 [getState\_Source](./IPNL_PrimitiveImage.md) 读取；经内核返回数据刷新后恒为内容字符串
 
 ## Methods
 
@@ -47,18 +47,7 @@ Description
 
 </td><td>
 
-获取属性状态：高度
-
-</td></tr>
-<tr><td>
-
-[getState\_ImageFile()](./IPNL_PrimitiveImage.md)
-
-</td><td>
-
-</td><td>
-
-获取属性状态：图片文件
+获取属性状态：未旋转底座高度
 
 </td></tr>
 <tr><td>
@@ -118,13 +107,24 @@ Description
 </td></tr>
 <tr><td>
 
+[getState\_Source()](./IPNL_PrimitiveImage.md)
+
+</td><td>
+
+</td><td>
+
+获取属性状态：图片来源
+
+</td></tr>
+<tr><td>
+
 [getState\_Width()](./IPNL_PrimitiveImage.md)
 
 </td><td>
 
 </td><td>
 
-获取属性状态：宽度
+获取属性状态：未旋转底座宽度
 
 </td></tr>
 <tr><td>
@@ -135,7 +135,7 @@ Description
 
 </td><td>
 
-获取属性状态：左上角 X 坐标
+获取属性状态：未旋转底座左上角 X 坐标
 
 </td></tr>
 <tr><td>
@@ -146,7 +146,7 @@ Description
 
 </td><td>
 
-获取属性状态：左上角 Y 坐标
+获取属性状态：未旋转底座左上角 Y 坐标
 
 </td></tr>
 <tr><td>
@@ -179,18 +179,7 @@ Description
 
 </td><td>
 
-设置属性状态：高度
-
-</td></tr>
-<tr><td>
-
-[setState\_ImageFile(imageFile)](./IPNL_PrimitiveImage.md)
-
-</td><td>
-
-</td><td>
-
-设置属性状态：图片文件
+设置属性状态：未旋转底座高度
 
 </td></tr>
 <tr><td>
@@ -228,13 +217,24 @@ Description
 </td></tr>
 <tr><td>
 
+[setState\_Source(source)](./IPNL_PrimitiveImage.md)
+
+</td><td>
+
+</td><td>
+
+设置属性状态：图片来源
+
+</td></tr>
+<tr><td>
+
 [setState\_Width(width)](./IPNL_PrimitiveImage.md)
 
 </td><td>
 
 </td><td>
 
-设置属性状态：宽度
+设置属性状态：未旋转底座宽度
 
 </td></tr>
 <tr><td>
@@ -245,7 +245,7 @@ Description
 
 </td><td>
 
-设置属性状态：左上角 X 坐标
+设置属性状态：未旋转底座左上角 X 坐标
 
 </td></tr>
 <tr><td>
@@ -256,7 +256,7 @@ Description
 
 </td><td>
 
-设置属性状态：左上角 Y 坐标
+设置属性状态：未旋转底座左上角 Y 坐标
 
 </td></tr>
 <tr><td>
@@ -285,7 +285,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### done
 
@@ -309,7 +309,7 @@ Promise&lt;[IPNL\_PrimitiveImage](./IPNL_PrimitiveImage.md)<!-- -->&gt;
 
 # IPNL\_PrimitiveImage.getState\_Height() method
 
-获取属性状态：高度
+获取属性状态：未旋转底座高度
 
 ## Signature
 
@@ -321,25 +321,7 @@ function getState_Height(): number;
 
 number
 
-高度（px）
-
-### getstate_imagefile
-
-# IPNL\_PrimitiveImage.getState\_ImageFile() method
-
-获取属性状态：图片文件
-
-## Signature
-
-```typescript
-function getState_ImageFile(): File | undefined;
-```
-
-## Returns
-
-File \| undefined
-
-图片文件，查询得到的图元未携带原始文件时返回 `undefined`
+未旋转底座高度（px）
 
 ### getstate_layer
 
@@ -429,13 +411,31 @@ function getState_Rotation(): number | undefined;
 
 number \| undefined
 
-旋转角度（度，逆时针为正），未设置返回 `undefined`
+旋转角度（度，绕底座中心逆时针为正），未设置返回 `undefined`
+
+### getstate_source
+
+# IPNL\_PrimitiveImage.getState\_Source() method
+
+获取属性状态：图片来源
+
+## Signature
+
+```typescript
+function getState_Source(): File | Blob | string | undefined;
+```
+
+## Returns
+
+File \| Blob \| string \| undefined
+
+经内核返回数据刷新后恒为内容字符串（data URL）；仅创建 / 修改调用当场持有的 `File` / `Blob` 对象形式会在刷新后转为字符串
 
 ### getstate_width
 
 # IPNL\_PrimitiveImage.getState\_Width() method
 
-获取属性状态：宽度
+获取属性状态：未旋转底座宽度
 
 ## Signature
 
@@ -447,13 +447,13 @@ function getState_Width(): number;
 
 number
 
-宽度（px）
+未旋转底座宽度（px）
 
 ### getstate_x
 
 # IPNL\_PrimitiveImage.getState\_X() method
 
-获取属性状态：左上角 X 坐标
+获取属性状态：未旋转底座左上角 X 坐标
 
 ## Signature
 
@@ -465,17 +465,13 @@ function getState_X(): number;
 
 number
 
-左上角 X 坐标（px）
-
-## Remarks
-
-这是没旋转时的左上角横坐标；图片转过角度后，画面上看到的左上角不是这个点
+未旋转底座左上角 X 坐标（px）
 
 ### getstate_y
 
 # IPNL\_PrimitiveImage.getState\_Y() method
 
-获取属性状态：左上角 Y 坐标
+获取属性状态：未旋转底座左上角 Y 坐标
 
 ## Signature
 
@@ -487,11 +483,7 @@ function getState_Y(): number;
 
 number
 
-左上角 Y 坐标（px，向上为正）
-
-## Remarks
-
-这是没旋转时的左上角纵坐标；图片转过角度后，画面上看到的左上角不是这个点
+未旋转底座左上角 Y 坐标（px，向上为正）
 
 ### isasync
 
@@ -533,7 +525,7 @@ Promise&lt;[IPNL\_PrimitiveImage](./IPNL_PrimitiveImage.md)<!-- -->&gt;
 
 # IPNL\_PrimitiveImage.setState\_Height() method
 
-设置属性状态：高度
+设置属性状态：未旋转底座高度
 
 ## Signature
 
@@ -566,55 +558,7 @@ number
 
 </td><td>
 
-高度（px）
-
-</td></tr>
-</tbody></table>
-
-## Returns
-
-[IPNL\_PrimitiveImage](./IPNL_PrimitiveImage.md)
-
-图元对象
-
-### setstate_imagefile
-
-# IPNL\_PrimitiveImage.setState\_ImageFile() method
-
-设置属性状态：图片文件
-
-## Signature
-
-```typescript
-function setState_ImageFile(imageFile?: File): IPNL_PrimitiveImage;
-```
-
-## Parameters
-
-<table><thead><tr><th>
-
-Parameter
-
-</th><th>
-
-Type
-
-</th><th>
-
-Description
-
-</th></tr></thead>
-<tbody><tr><td>
-
-imageFile
-
-</td><td>
-
-File
-
-</td><td>
-
-_(Optional)_ 图片文件
+未旋转底座高度（px）
 
 </td></tr>
 </tbody></table>
@@ -758,7 +702,55 @@ number
 
 </td><td>
 
-_(Optional)_ 旋转角度（度，逆时针为正）
+_(Optional)_ 旋转角度（度，绕底座中心逆时针为正）
+
+</td></tr>
+</tbody></table>
+
+## Returns
+
+[IPNL\_PrimitiveImage](./IPNL_PrimitiveImage.md)
+
+图元对象
+
+### setstate_source
+
+# IPNL\_PrimitiveImage.setState\_Source() method
+
+设置属性状态：图片来源
+
+## Signature
+
+```typescript
+function setState_Source(source?: File | Blob | string): IPNL_PrimitiveImage;
+```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+</th><th>
+
+Type
+
+</th><th>
+
+Description
+
+</th></tr></thead>
+<tbody><tr><td>
+
+source
+
+</td><td>
+
+File \| Blob \| string
+
+</td><td>
+
+_(Optional)_ 图片来源（`File` / `Blob` 对象或 data URL 字符串，支持 png / gif / jpeg / webp）
 
 </td></tr>
 </tbody></table>
@@ -773,7 +765,7 @@ _(Optional)_ 旋转角度（度，逆时针为正）
 
 # IPNL\_PrimitiveImage.setState\_Width() method
 
-设置属性状态：宽度
+设置属性状态：未旋转底座宽度
 
 ## Signature
 
@@ -806,7 +798,7 @@ number
 
 </td><td>
 
-宽度（px）
+未旋转底座宽度（px）
 
 </td></tr>
 </tbody></table>
@@ -821,7 +813,7 @@ number
 
 # IPNL\_PrimitiveImage.setState\_X() method
 
-设置属性状态：左上角 X 坐标
+设置属性状态：未旋转底座左上角 X 坐标
 
 ## Signature
 
@@ -854,7 +846,7 @@ number
 
 </td><td>
 
-左上角 X 坐标（px）
+未旋转底座左上角 X 坐标（px）
 
 </td></tr>
 </tbody></table>
@@ -869,7 +861,7 @@ number
 
 # IPNL\_PrimitiveImage.setState\_Y() method
 
-设置属性状态：左上角 Y 坐标
+设置属性状态：未旋转底座左上角 Y 坐标
 
 ## Signature
 
@@ -902,7 +894,7 @@ number
 
 </td><td>
 
-左上角 Y 坐标（px，向上为正）
+未旋转底座左上角 Y 坐标（px，向上为正）
 
 </td></tr>
 </tbody></table>

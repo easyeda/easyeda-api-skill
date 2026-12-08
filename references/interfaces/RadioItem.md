@@ -76,7 +76,7 @@ Option value (required)
 
 ---
 
-## 属性详情
+## Property Details
 
 ### disabled
 

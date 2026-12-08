@@ -76,7 +76,7 @@ Query parameter
 
 ---
 
-## 属性详情
+## Property Details
 
 ### page
 

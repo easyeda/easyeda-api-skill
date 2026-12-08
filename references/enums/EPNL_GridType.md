@@ -1,7 +1,5 @@
 # EPNL\_GridType enum
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 栅格类型
 
 ## Signature
@@ -35,7 +33,7 @@ DOT
 
 </td><td>
 
-**_(ALPHA)_** 点阵栅格
+点阵栅格
 
 </td></tr>
 <tr><td>
@@ -48,7 +46,7 @@ LINE
 
 </td><td>
 
-**_(ALPHA)_** 线阵栅格
+线阵栅格
 
 </td></tr>
 <tr><td>
@@ -61,7 +59,7 @@ NONE
 
 </td><td>
 
-**_(ALPHA)_** 不显示栅格
+不显示栅格
 
 </td></tr>
 </tbody></table>

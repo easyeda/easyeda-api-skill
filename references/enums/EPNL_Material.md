@@ -1,7 +1,5 @@
 # EPNL\_Material enum
 
-> This API is provided as an alpha preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
-
 面板材质
 
 ## Signature
@@ -35,7 +33,7 @@ ACRYLIC
 
 </td><td>
 
-**_(ALPHA)_** 亚克力
+亚克力
 
 </td></tr>
 <tr><td>
@@ -48,7 +46,7 @@ PVC
 
 </td><td>
 
-**_(ALPHA)_** PVC
+PVC
 
 </td></tr>
 </tbody></table>

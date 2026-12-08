@@ -106,7 +106,7 @@ Total number of devices participating in auto layout
 
 ---
 
-## 属性详情
+## Property Details
 
 ### duration
 

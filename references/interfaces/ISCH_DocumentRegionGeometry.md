@@ -155,7 +155,7 @@ _(Optional)_ 矩形 Y 坐标（仅矩形携带）
 
 ---
 
-## 属性详情
+## Property Details
 
 ### cx
 

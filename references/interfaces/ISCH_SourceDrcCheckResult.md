@@ -65,7 +65,7 @@ Array&lt;[ISCH\_SourceDrcViolation](./ISCH_SourceDrcViolation.md)<!-- -->&gt;
 
 ---
 
-## 属性详情
+## Property Details
 
 ### passed
 

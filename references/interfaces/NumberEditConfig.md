@@ -147,7 +147,7 @@ _(Optional)_ 步长，默认 1
 
 ---
 
-## 属性详情
+## Property Details
 
 ### max
 

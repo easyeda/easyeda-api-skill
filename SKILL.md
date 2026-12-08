@@ -15,7 +15,7 @@ license: MIT
 compatibility: Requires Node.js 18+, EasyEDA Pro desktop client with extension support
 metadata:
   author: JLCEDA
-  version: "1.1.100"
+  version: "1.1.101"
   openclaw:
     requires:
       bins:
@@ -31,7 +31,7 @@ Control EasyEDA Pro (嘉立创EDA专业版) programmatically through AI. This sk
 1. **Complete API reference** — 120 classes, 62 enums, 70 interfaces, 19 type aliases
 2. **WebSocket bridge** — Execute code in the running EasyEDA Pro client
 3. **Code patterns** — Common operations for PCB, schematic, library, and project management
-4. **Document source format reference** — File format specifications for project, schematic, and PCB sources when users need to analyze or modify EasyEDA document source directly instead of using the API
+4. **Document source format pointer** — The document source format specifications are published as release archives in a separate repository (https://github.com/easyeda/easyeda-format-skill/releases/latest/download/easyeda-format-skill.zip); this skill only ships a pointer to them
 
 This skill supports not only live debugging in EasyEDA, but also EasyEDA extension development.
 During EasyEDA extension development, AI agents can use the extension-related documentation, API references, type information, usage examples, and bridge-based debugging capabilities provided by this skill to look up APIs, write code, and validate behavior during integration and debugging.
@@ -180,14 +180,14 @@ The full API reference is in the [references/](references/) directory:
 
 ### Document Source Format Documentation
 
-If the user needs to analyze or modify EasyEDA document source directly instead of using the API, use the documents in the [format/](format/) directory.
+The document source format specifications are **not bundled with this skill**. They are published as release archives in a separate repository.
 
-- [format/index.md](format/index.md) — Overview of the EasyEDA document source format references and version notes
-- `format/project/` — Project source structure, metadata, blobs, variants, and grouping data
-- `format/schematic/` — Schematic source format, including structure, wires, shapes, pins, components, and tables
-- `format/pcb/` — PCB source format, including primitives, pads and vias, shapes, text, attributes, rules, and panel data
+**Latest release — this link always points to the newest version:**
+https://github.com/easyeda/easyeda-format-skill/releases/latest/download/easyeda-format-skill.zip
 
-Use these files when the task is about understanding source layout, generating compatible document source, or editing source data that will later be imported back into EasyEDA.
+[format/README.md](format/README.md) is only a pointer to that archive — do not look for format details in this package.
+
+When the task is about understanding source layout, generating compatible document source, or editing source data that will later be imported back into EasyEDA, download the zip from the link above and unzip it into a temporary directory — never into this skill's own directory. If the download is not possible, tell the user to get the latest release from https://github.com/easyeda/easyeda-format-skill/releases/latest.
 
 ### API Module Overview
 

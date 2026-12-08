@@ -84,6 +84,17 @@ Description
 </td></tr>
 <tr><td>
 
+[getComponentsOrderUrl()](./SCH_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 获取元件下单页 URL
+
+</td></tr>
+<tr><td>
+
 [getExportDocumentFile(fileName, fileType, typeSpecificParams, object, objectSpecificParams)](./SCH_ManufactureData.md)
 
 </td><td>
@@ -102,6 +113,8 @@ Description
 </td><td>
 
 **_(BETA)_** Get the netlist file (Netlist)
+
+ cli - 读画布算出的网表；刚写完 Source API 时先调用 [waitForAllDocsConsistent](./SCH_Document.md)<!-- -->，否则可能导到尚未重建的旧网表
 
 </td></tr>
 <tr><td>
@@ -124,6 +137,17 @@ Description
 </td><td>
 
 **_(BETA)_** Get the simulation netlist file
+
+</td></tr>
+<tr><td>
+
+[getSmtComponentsOrderUrl()](./SCH_ManufactureData.md)
+
+</td><td>
+
+</td><td>
+
+**_(BETA)_** 获取 SMT 元件下单页 URL
 
 </td></tr>
 <tr><td>
@@ -174,7 +198,7 @@ Description
 
 ---
 
-## 方法详情
+## Method Details
 
 ### deletebomtemplate
 
@@ -249,12 +273,12 @@ Get the assembly variants configuration list
 ## Signature
 
 ```typescript
-function getAssemblyVariantsConfigs(): Promise<Array<{ text: string; value: string }>>;
+function getAssemblyVariantsConfigs(): Promise<Array<ISCH_AssemblyVariantsConfig>>;
 ```
 
 ## Returns
 
-Promise&lt;Array&lt;{ text: string; value: string }&gt;&gt;
+Promise&lt;Array&lt;[ISCH\_AssemblyVariantsConfig](../interfaces/ISCH_AssemblyVariantsConfig.md)<!-- -->&gt;&gt;
 
 Assembly variants configuration list
 
@@ -284,11 +308,11 @@ function getBomFile(
 	fileName?: string,
 	fileType?: 'xlsx' | 'csv',
 	template?: string,
-	filterOptions?: Array<{ property: string; includeValue: boolean | string }>,
+	filterOptions?: Array<ISCH_BomFilterRule>,
 	statistics?: Array<string>,
 	property?: Array<string>,
 	columns?: Array<IPCB_BomPropertiesTableColumns>,
-	assemblyVariantsConfig?: { text: string; value: string },
+	assemblyVariantsConfig?: ISCH_AssemblyVariantsConfig,
 ): Promise<File | undefined>;
 ```
 
@@ -352,7 +376,7 @@ filterOptions
 
 </td><td>
 
-Array&lt;{ property: string; includeValue: boolean \| string }&gt;
+Array&lt;[ISCH\_BomFilterRule](../interfaces/ISCH_BomFilterRule.md)<!-- -->&gt;
 
 </td><td>
 
@@ -404,7 +428,7 @@ assemblyVariantsConfig
 
 </td><td>
 
-\{ text: string; value: string \}
+[ISCH\_AssemblyVariantsConfig](../interfaces/ISCH_AssemblyVariantsConfig.md)
 
 </td><td>
 
@@ -534,6 +558,36 @@ console.log('模板数量：', templates.length);
 templates.forEach((name, index) => console.log(`模板 ${index + 1}：`, name));
 ```
 
+### getcomponentsorderurl
+
+# SCH\_ManufactureData.getComponentsOrderUrl() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+获取元件下单页 URL
+
+## Signature
+
+```typescript
+function getComponentsOrderUrl(): Promise<string | undefined>;
+```
+
+## Returns
+
+Promise&lt;string \| undefined&gt;
+
+下单页 URL；未通过下单检查或未达成下单条件时返回 `undefined`
+
+## Remarks
+
+下单流程为先器件标准化、再确认下单
+
+本接口静默执行：不显示任何弹窗，器件标准化自动跳过，下单确认自动通过，直接生成下单资料并返回下单页 URL
+
+编辑器不自动打开下单页面，可使用 [SYS\_Window.open()](./SYS_Window.md) 打开
+
+旧接口 [placeComponentsOrder](./SCH_ManufactureData.md) 保留原行为不变；本接口为其结果导向版本，返回下单页 URL ADD since EDA v4.1.115
+
 ### getexportdocumentfile
 
 # SCH\_ManufactureData.getExportDocumentFile() method
@@ -552,20 +606,9 @@ Get Export document file
 function getExportDocumentFile(
 	fileName?: string,
 	fileType?: ESCH_ExportDocumentFileType,
-	typeSpecificParams?: {
-		theme?: 'Default' | 'White on Black' | 'Black on White';
-		lineWidth?: 'Default' | 'Always 1px' | 'Follow the Zoom Change';
-		displayAttributesAsMenu?: boolean;
-		size?:
-			| 'Original Size'
-			| string
-			| { width: number; height: number; unit: ESYS_Unit.INCH | ESYS_Unit.MILLIMETER };
-	},
+	typeSpecificParams?: ISCH_ExportDocumentTypeSpecificParams,
 	object?: 'All Schematic' | 'Current Schematic' | 'Current Schematic Page' | string,
-	objectSpecificParams?: {
-		range?: 'All' | [number, number];
-		outputMethod?: 'Merged sheet' | 'Separated sheet';
-	},
+	objectSpecificParams?: ISCH_ExportDocumentObjectSpecificParams,
 ): Promise<File | undefined>;
 ```
 
@@ -616,7 +659,7 @@ typeSpecificParams
 
 </td><td>
 
-{ theme?: 'Default' \| 'White on Black' \| 'Black on White'; lineWidth?: 'Default' \| 'Always 1px' \| 'Follow the Zoom Change'; displayAttributesAsMenu?: boolean; size?: 'Original Size' \| string \| { width: number; height: number; unit: [ESYS\_Unit.INCH](../enums/ESYS_Unit.md) \| [ESYS\_Unit.MILLIMETER](../enums/ESYS_Unit.md) } }
+[ISCH\_ExportDocumentTypeSpecificParams](../interfaces/ISCH_ExportDocumentTypeSpecificParams.md)
 
 </td><td>
 
@@ -642,7 +685,7 @@ objectSpecificParams
 
 </td><td>
 
-{ range?: 'All' \| \[number, number\]; outputMethod?: 'Merged sheet' \| 'Separated sheet' }
+[ISCH\_ExportDocumentObjectSpecificParams](../interfaces/ISCH_ExportDocumentObjectSpecificParams.md)
 
 </td><td>
 
@@ -692,6 +735,8 @@ console.log('演示调用：getExportDocumentFile(文件名, 文件类型, 显�
 > This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
 
 Get the netlist file (Netlist)
+
+ cli - 读画布算出的网表；刚写完 Source API 时先调用 [waitForAllDocsConsistent](./SCH_Document.md)<!-- -->，否则可能导到尚未重建的旧网表
 
 ## Signature
 
@@ -754,6 +799,8 @@ Netlist file data
 ## Remarks
 
 You can use [SYS\_FileSystem.saveFile()](./SYS_FileSystem.md) API export the file to the local file system
+
+\*\*依赖画布计算\*\*：本接口取的是画布重建后的结果。紧随 Source API 写入之后调用，需先用 [waitForAllDocsConsistent](./SCH_Document.md) 等画布落稳，否则可能导出旧网表
 
 ## Example
 
@@ -924,6 +971,36 @@ You can use [SYS\_FileSystem.saveFile()](./SYS_FileSystem.md) API export the fil
 // 2. 拿到文件后用 sys_FileSystem.saveFile() 保存到本地，或交给仿真工具直接使用
 console.log('演示调用：getSimulationNetlistFile(文件名, 网表类型)');
 ```
+
+### getsmtcomponentsorderurl
+
+# SCH\_ManufactureData.getSmtComponentsOrderUrl() method
+
+> This API is provided as a beta preview for developers and may change based on feedback that we receive. Do not use this API in a production environment.
+
+获取 SMT 元件下单页 URL
+
+## Signature
+
+```typescript
+function getSmtComponentsOrderUrl(): Promise<string | undefined>;
+```
+
+## Returns
+
+Promise&lt;string \| undefined&gt;
+
+下单页 URL；未通过下单检查或未达成下单条件时返回 `undefined`
+
+## Remarks
+
+下单流程为先器件标准化、再确认下单
+
+本接口静默执行：不显示任何弹窗，器件标准化自动跳过，下单确认自动通过，直接生成下单资料并返回下单页 URL
+
+编辑器不自动打开下单页面，可使用 [SYS\_Window.open()](./SYS_Window.md) 打开
+
+旧接口 [placeSmtComponentsOrder](./SCH_ManufactureData.md) 保留原行为不变；本接口为其结果导向版本，返回下单页 URL ADD since EDA v4.1.115
 
 ### getsvgfile
 

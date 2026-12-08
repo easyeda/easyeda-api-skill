@@ -106,7 +106,7 @@ _(Optional)_ 可见行变化时触发，参数为可见行索引与对应插槽�
 
 ---
 
-## 属性详情
+## Property Details
 
 ### buffer
 

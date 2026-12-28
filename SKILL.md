@@ -17,7 +17,7 @@ license: MIT
 compatibility: EasyEDA desktop client with extension support
 metadata:
   author: JLCEDA
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 # EasyEDA API Skill

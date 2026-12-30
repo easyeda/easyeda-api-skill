@@ -1,6 +1,6 @@
 {
   "name": "easyeda-api",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "EasyEDA Pro API reference and extension-development documentation",
   "type": "module"
 }

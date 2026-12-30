@@ -24,6 +24,8 @@ Besides the graphical interface, the EasyEDA Pro desktop client ships with a com
 The command-line client provides the following capabilities:
 
 - Opening and creating projects, and managing multiple editor windows (sessions);
+- Choosing or switching the run mode (online / semi-offline / offline) of each session separately;
+- Installing and uninstalling extensions inside a session, and changing their settings;
 - Executing JavaScript inside the editor, and therefore calling any [extension API](./index);
 - Querying the extension API reference and the design file format reference;
 - Returning results as uniform JSON, which is convenient for scripts and AI to parse;
@@ -56,6 +58,12 @@ C:\Program Files\EasyEDA-Pro\easyeda-pro.exe
 The installer adds that directory to the system `PATH` during installation, so you can normally use the `easyeda-pro` command directly in a terminal. If the command is reported as not found, check whether the installation directory has been added to `PATH`, or use the full path to the executable instead.
 
 You can also get installation packages for specific versions from the [client release history](../../faq/client-version/) page.
+
+::: tip
+
+This document is based on v4.1.142; earlier versions may lack some commands or options. If they differ, trust the output of your local `easyeda-pro --help`.
+
+:::
 
 ::: warning
 
@@ -109,11 +117,13 @@ Here [SYS_Environment.isClient()](../reference/pro-api.sys_environment.isclient)
 
 ### III. Project Storage Directory
 
-In semi-offline / fully-offline mode, the client data directory is located at:
+In semi-offline / fully-offline mode, the client data directory is located inside the system Documents folder by default:
 
 ```
 %USERPROFILE%\Documents\EasyEDA-Pro
 ```
+
+If the Documents folder has been moved, this directory moves with it. Get the actual path inside a script with [SYS_FileSystem.getEdaPath()](../reference/pro-api.sys_filesystem.getedapath).
 
 The `config.json` file in that directory records the various path settings, among which `APP_PROJECT_DIR` is the project directory list:
 
@@ -126,7 +136,15 @@ The `config.json` file in that directory records the various path settings, amon
 }
 ```
 
-The read/write range of the [SYS_FileSystem](../reference/pro-api.sys_filesystem) APIs is exactly those directories and their subdirectories. You can also obtain the path list inside a script through [SYS_FileSystem.getProjectsPaths()](../reference/pro-api.sys_filesystem.getprojectspaths). Writing exported artifacts into the `projects\<project name>\` directory is the least troublesome approach.
+Inside a script, [SYS_FileSystem.getProjectsPaths()](../reference/pro-api.sys_filesystem.getprojectspaths) returns this path list. It is available only in semi-offline / fully-offline mode and throws in online mode.
+
+Sessions started by `open` are not subject to the client path whitelist: the [SYS_FileSystem](../reference/pro-api.sys_filesystem) APIs can read and write files outside the project directories through absolute paths. Windows the user opened in the GUI are still restricted by the whitelist.
+
+::: warning
+
+Because CLI sessions have no directory restriction, check the target path before writing or deleting, so that files outside the project are not changed by mistake.
+
+:::
 
 ### IV. Response Structure
 
@@ -153,7 +171,7 @@ On failure, the structure is as follows:
 }
 ```
 
-When processing the result inside a script, only the outermost `ok` field needs to be checked. Note that for `invoke`, `ok:true` only means the JavaScript ran, not that the operation inside it succeeded: inspect `value` for the business result.
+When processing the result inside a script, only the outermost `ok` field needs to be checked. Note that for `invoke`, `ok:true` only means the JavaScript ran, not that the operation inside it succeeded: inspect `value` for the business result. `format validate` works the same way: its verdict is in `value.ok`.
 
 ## Command Overview
 
@@ -166,7 +184,7 @@ easyeda-pro --help
 ```
 
 ```
-EasyEDA Pro 4.1.x.abcdef01
+EasyEDA Pro 4.1.142.abcdef01
 
 Usage:
   easyeda-pro <command> [options]
@@ -174,38 +192,86 @@ Usage:
 
 Commands:
   activate          Bring the server window up and focus it
-  open              Open a project and return its session id; .eprj3 folder projects
-                    stay in two-way sync with the editor; without --path open a bare editor
+  open              Open a project and return its session id; keep reusing that id
+                    (--session) for later commands on the same project instead of opening
+                    again (each open creates a new session and window); .eprj3 folder
+                    projects stay in two-way sync with the editor (disk edits reload
+                    automatically, editor saves land on disk automatically); headless by
+                    default (--headless keeps the hidden render, --no-headless opens a
+                    visible editor window); without --path open a bare editor
   stop              Gracefully stop the server
   doctor            Probe the endpoint and report its identity
-
-  session/          Manage sessions (every editor window has one: opened by this
-                    CLI, or opened by the user in the GUI)
-    list            List sessions
-    close           Close any session (for CLI-opened visible windows --destroy
-                    also closes the window)
-    abort           Force-kill a session (last resort; unsaved edits are lost)
-
-  mode/             Manage the run mode (offline / half_offline / online)
-    switch          Switch between offline and half-offline (global, immediate;
-                    online cannot be switched)
-    query           Report the current run mode
-
-  invoke            Invoke a registered function (extUuid defaults to eda)
-  functions         List extensions known to the session
-
+  session/          Manage sessions (every editor window has one: opened by this CLI, or
+                    opened by the user in the GUI); reuse an existing session id instead of
+                    opening again
+    list            List sessions (each with origin cli/user, the project path and the
+                    window title); reuse one of these ids instead of opening the project
+                    again
+    close           Close any session. For CLI-opened visible windows it ends the session
+                    but leaves the window open and usable (pass --destroy to close the
+                    window too); windows the user opened are destroyed (the session ends;
+                    use `session abort` to also drop it from the list)
+    abort           Force-kill a session (last resort; unsaved edits in its window are
+                    lost): closes the window even when visible and removes the session from
+                    the list; works on windows the user opened too (the only way to drop a
+                    stuck one); prefer `session close`
+  mode/             Manage run modes per session (query the global or one session mode;
+                    switch a CLI-opened session in place)
+    switch          Switch the run mode of one session opened by this CLI (reloads only that
+                    session window in place: the session goes back to creating, is probed
+                    again, then becomes ready). Other sessions, CONFIG.type and config.json
+                    are untouched; in-flight calls of the switched session fail with
+                    SESSION_RELOADING
+    query           Report a run mode: the global effective one, or one session's mode with
+                    --session
+  auth/             Inspect the client account sign-in state
+    status          Report whether the client is signed in to its online account: status
+                    logged_in / logged_out / unknown (loggedIn true / false / null).
+                    Read-only; unknown means the sign-in state could not be established
+  invoke            Invoke a registered function by extension id + name (source runs on the
+                    editor command space; extUuid defaults to eda). ok:true means the code
+                    ran, not that the operation succeeded
+  functions         List extensions known to the session (editor command space extension
+                    index)
+  extension/        Manage extensions (install, uninstall, change extension settings); every
+                    command requires --session
+    install         Install an extension into the session: from the extension market with
+                    --uuid + --version, or from a local package with --path
+    uninstall       Uninstall an extension from the session
+    set-status      Change one extension setting (isEnable, isAllowExternalInteractions,
+                    isAutoUpdate, isOnlineSync, isShowAtHeaderMenu)
   doc/              Query the editor API reference (eda / external / format)
-    api             Query the eda namespace progressively
-    external        Query the external namespace (extension-injected API)
-    format          Query the design format reference
-
-  format/           Format-data utilities
-    validate        Validate a complete eprj3 source text file
+    api             Query the eda namespace (static editor API) progressively (surface /
+                    class / method), or find them by keyword with --search
+    external        Query the external namespace (extension-injected API; requires a
+                    session) progressively (group / interface)
+    format          Query the format namespace (design format reference) progressively
+                    (surface / type), or find types by keyword with --search
+  format/           Format-data utilities (validate eprj3 source you are writing)
+    validate        Validate a complete eprj3 source text file (any extension, e.g.
+                    .esch2/.epcb2/.epan2) after generating or editing it: structure, JSON,
+                    document headers, required fields, cross-atom references and grouping;
+                    run this before opening/saving so write-time defects surface with
+                    line/field/hint
 
 Global flags:
-  --help              Show help for any command
-  --search <query>    Fuzzy-search commands when unsure of the name
-  --mcp stdio|http    Start MCP server
+  --help              Show help for any command:
+    easyeda-pro <command> --help
+  --search <query>    Fuzzy-search commands when unsure of the name:
+    easyeda-pro --search <query>
+  --mcp stdio|http    Start MCP server (details: easyeda-pro --mcp --help):
+    easyeda-pro --mcp http --port 3030
+
+Session reuse:
+  `open` creates a session and returns its id. Keep that id and pass it as --session to every
+  later command for the same project; do not run `open` again for each operation. `session list`
+  reports the sessions already open, with their project path and window title.
+
+Invocation notes:
+  PowerShell does not capture the stdout of this program. Do not use:
+    $x = & easyeda-pro --help      -> empty
+    & easyeda-pro --help > out.txt -> empty file
+  Use a pipe (`| Out-String`) or Start-Process -Wait -RedirectStandardOutput instead.
 ```
 
 ### II. Searching for Commands
@@ -218,13 +284,17 @@ easyeda-pro --search session
 
 ```
 Matches:
-  session.list    List sessions (each with origin cli/user, the project path and the window title)
-  session.close   Close any session (--destroy also closes its window) ...
-  session.abort   Force-kill a session ...
-  open            Open a project and return its session id ...
+  auth.status         Report whether the client is signed in to its online account ...
+  extension.install   Install an extension into the session ...
+  mode.query          Report a run mode: the global effective one, or one session's mode ...
+  mode.switch         Switch the run mode of one session opened by this CLI ...
+  open                Open a project and return its session id; keep reusing that id ...
+  session.abort       Force-kill a session ...
+  session.close       Close any session ...
+  ...
 ```
 
-Search keywords are English words such as `session` `invoke` `doc` `permission` `BoardOutline`.
+Search keywords are English words such as `session` `mode` `invoke` `doc` `extension`.
 
 ### III. Viewing Subcommand Help
 
@@ -237,18 +307,30 @@ easyeda-pro open --help
 ```
 open
 
-Open a project and return its session id; .eprj3 folder projects stay in two-way sync
-with the editor (disk edits reload automatically, editor saves land on disk automatically);
-without --path open a bare editor (visible window; --headless for a hidden render)
+Open a project and return its session id; keep reusing that id (--session) for later
+commands on the same project instead of opening again (each open creates a new session and
+window); .eprj3 folder projects stay in two-way sync with the editor (disk edits reload
+automatically, editor saves land on disk automatically); headless by default (--headless
+keeps the hidden render, --no-headless opens a visible editor window); without --path open a
+bare editor
 
 Usage:
-  easyeda-pro open [--path <value>] [--headless <boolean>]
+  easyeda-pro open [--path <value>] [--headless <boolean>] [--mode <value>]
 
 Options:
-  --path       Project file path (.eprj/.eprj2/.eprj3/.elib); omit to open a bare editor
-               with no project
-  --headless   Open without a visible window (hidden render); default opens a GUI window
-               (default: false)
+  --path      Project file path (.eprj/.eprj2/.eprj3/.elib); omit to open a bare editor with
+              no project
+  --headless  Open without a visible window (hidden render); this is the default. --headless
+              spells the default out, --no-headless opens a visible GUI window (default:
+              true)
+  --mode      Run mode for this session: online, half_offline or offline (case-insensitive
+              at entry, uppercase in the process); defaults to the current global effective
+              mode. Does not change CONFIG.type or config.json. The mode is used as-is
+              (never downgraded); in ONLINE the editor page is the online service page, and
+              a project path is passed along in the URL hash for the frontend to import
+              online
+
+Global flags: see "easyeda-pro --help"
 ```
 
 ```shell
@@ -263,34 +345,41 @@ space; extUuid defaults to eda). ok:true means the code ran, not that the operat
 succeeded
 
 Usage:
-  easyeda-pro invoke --session <value> [--code <value>] [--fn <value>]
-                     [--args <value>] [--ext-uuid <value>] [--timeout <value>]
-                     [--code-file <value>]
+  easyeda-pro invoke --session <value> [--code <value>] [--fn <value>] [--args <value>]
+      [--ext-uuid <value>] [--timeout <value>] [--code-file <value>]
 
 Options:
   --session    Session id (string, or positive integer)
   --code       Source snippet (string; async function body), reads args via __CLI__.args.
-               Keep it small: the OS command-line length limit (~32 KB on Windows) is
-               enforced before this CLI starts, so an oversized --code fails at spawn
-               with ENAMETOOLONG and no JSON envelope; pass large or generated sources
-               through --code-file instead
+               Its return value is reported as-is, so a top-level ok:true (and exit code 0)
+               only means the code ran, not that the operation succeeded: validate the
+               business result in the source itself and throw when it does not hold. Keep it
+               small: the OS command-line length limit (~32 KB on Windows) is enforced
+               before this CLI starts, so an oversized --code fails at spawn with
+               ENAMETOOLONG and no JSON envelope; pass large or generated sources through
+               --code-file instead.
   --fn         Function name (default: run)
-  --args       Call arguments as a JSON object (e.g. '{"a":1}'), exposed to the source
-               as __CLI__.args. Non-object values are rejected (INVALID_ARGS); arrays
-               are rejected over MCP. Omit --args to leave __CLI__.args undefined
+  --args       Call arguments as a JSON object (e.g. '{"a":1}'), exposed to the source as
+               __CLI__.args. Non-object values are rejected on the CLI (INVALID_ARGS);
+               arrays are rejected over MCP (VALIDATION_ERROR). Omit --args to leave
+               __CLI__.args undefined (not {})
   --ext-uuid   Extension id (default: eda)
-  --timeout    Invocation budget in ms (integer, 1-86400000; default 60000). On expiry
-               the CLI gives up waiting and returns REQUEST_TIMEOUT; the code is NOT
-               interrupted and may keep running, its late result is discarded
+  --timeout    Invocation budget in ms (integer, 1-86400000; default 60000). On expiry the
+               CLI gives up waiting and returns REQUEST_TIMEOUT; the code is NOT interrupted
+               and may keep running, its late result is discarded (see
+               error.cause.executionState)
   --code-file  Read source from a file instead of --code (use `-` for stdin); the right
-               choice for large or generated sources
+               choice for large or generated sources, which the OS command-line length limit
+               rejects at spawn
+
+Global flags: see "easyeda-pro --help"
 ```
 
 The remaining subcommands can be inspected in the same way, for example `easyeda-pro session list --help`, `easyeda-pro doc api --help`, or `easyeda-pro --mcp --help`.
 
 ### IV. Managing Sessions
 
-Running `open` opens a new editor window and returns its session ID:
+Running `open` opens a new editor session and returns its session ID. The window is hidden by default and does not appear on the desktop:
 
 ```shell
 easyeda-pro open
@@ -303,14 +392,15 @@ easyeda-pro open
 		"sessionId": "9aca2242-79bb-4e2b-9d03-754316927f96",
 		"renderId": 1,
 		"path": "",
-		"headless": false
+		"headless": true,
+		"mode": "HALF_OFFLINE"
 	},
 	"logs": [],
 	"durationMs": 1381
 }
 ```
 
-You can also specify a project path when opening, or use `--headless` to open with a hidden window:
+You can also specify a project path, show the editor window, or choose the run mode when opening:
 
 ```shell
 # Open a specific project (.eprj3 folder projects sync in both directions automatically)
@@ -318,9 +408,22 @@ easyeda-pro open --path "C:\Users\username\Documents\EasyEDA-Pro\projects\MyBoar
 ```
 
 ```shell
-# Hidden window (no GUI rendering)
-easyeda-pro open --headless true
+# Show the editor window
+easyeda-pro open --no-headless
 ```
+
+```shell
+# Open in online mode; accepts online / half_offline / offline
+easyeda-pro open --mode online
+```
+
+`--mode` applies to that session only and does not change `config.json`; when omitted, the current global mode is used. In online mode the editor loads the online service page, and a project given with `--path` is handed to that page to import.
+
+::: tip Reuse the session
+
+Every `open` creates a new session and window. When working on the same project, keep the session ID returned by the first `open` and pass it to later commands with `--session`, instead of running `open` for every step. If you lose the ID, look it up with `session list`.
+
+:::
 
 Opening a project does not open its pages. Before operating document-layer primitives or starting autorouting, open the target schematic page or PCB with [`DMT_EditorControl.openDocument()`](../reference/pro-api.dmt_editorcontrol.opendocument) and wait for `waitForDocumentReady()`; the document-layer APIs act on the open document.
 
@@ -338,10 +441,11 @@ easyeda-pro session list
 			"sessionId": "9aca…",
 			"renderId": 1,
 			"status": "alive",
-			"headless": false,
+			"headless": true,
 			"origin": "cli",
 			"path": null,
-			"title": "EasyEDA Pro - V4.1.x"
+			"title": "EasyEDA Pro - V4.1.x",
+			"mode": "HALF_OFFLINE"
 		},
 		{
 			"sessionId": "3c66…",
@@ -350,13 +454,14 @@ easyeda-pro session list
 			"headless": false,
 			"origin": "cli",
 			"path": "C:\\…\\FMT_Test\\FMT_Test.eprj3",
-			"title": "FMT_Test | EasyEDA Pro"
+			"title": "FMT_Test | EasyEDA Pro",
+			"mode": "ONLINE"
 		}
 	]
 }
 ```
 
-`session close` closes any session, not only ones the CLI opened. For a visible window that the CLI opened, it ends the session but leaves the window open and usable; add `--destroy` to close the window too:
+`session close` closes any session, not only ones the CLI opened. A hidden session is closed directly. For a visible window opened with `--no-headless`, it ends the session but leaves the window open and usable; add `--destroy` to close the window too:
 
 ```shell
 easyeda-pro session close --session 9aca2242-79bb-4e2b-9d03-754316927f96 --destroy
@@ -364,7 +469,7 @@ easyeda-pro session close --session 9aca2242-79bb-4e2b-9d03-754316927f96 --destr
 
 ::: tip
 
-Pass `--destroy` whenever the script is done with the session and does not need the window: batch runs, and any `open` inside a loop, must pass it. Otherwise every call leaks a full editor window that keeps holding a renderer; such a window can still be reclaimed later with `session close --destroy` or `session abort`.
+When a session opened with `--no-headless` is no longer needed and its window need not be kept, you must pass `--destroy` on closing, especially inside a loop. Otherwise each one leaves an editor window that keeps holding a renderer; such a window can still be reclaimed later with `session close --destroy` or `session abort`.
 
 :::
 
@@ -376,11 +481,15 @@ Sessions the user opened belong to the user. Closing one destroys its window, an
 
 ### V. Managing the Run Mode
 
-`mode query` reports the current run mode; `mode switch` changes it between offline and half-offline:
+`mode query` reports a run mode; `mode switch` changes the run mode of one session:
 
 ```shell
+# Report the global effective mode
 easyeda-pro mode query
-easyeda-pro mode switch --target half_offline
+# Report the mode of one session
+easyeda-pro mode query --session <SESSION_ID>
+# Switch one session to online mode
+easyeda-pro mode switch --session <SESSION_ID> --target online
 ```
 
 ```json
@@ -395,17 +504,69 @@ easyeda-pro mode switch --target half_offline
 ```json
 {
 	"ok": true,
-	"value": { "previous": "OFFLINE", "mode": "HALF_OFFLINE", "changed": true },
+	"value": {
+		"sessionId": "9aca2242-79bb-4e2b-9d03-754316927f96",
+		"requested": "ONLINE",
+		"previous": "HALF_OFFLINE",
+		"mode": "ONLINE",
+		"changed": true,
+		"reloaded": true
+	},
 	"logs": [],
-	"durationMs": 5
+	"durationMs": 2408
 }
 ```
 
-- Targets are `offline` and `half_offline` (case-insensitive). Online mode is fixed: it cannot be switched to, nor switched away from.
-- The switch is global and immediate: every open window changes at once, no restart or reload is needed, and in-flight invocations keep running. The new mode is persisted to `config.json` and survives a restart.
+- Targets are `online`, `half_offline` and `offline` (case-insensitive); any mode can be switched to any other.
+- `--session` is required; without it the command returns `NEED_SESSION`. Only sessions opened by the CLI can be switched: windows the user opened in the GUI return `MODE_SWITCH_LOCKED`.
+- The switch affects that session only. Other sessions, the global mode and `config.json` stay unchanged, so the global effective mode may also differ from `config.json`.
+- Switching reloads the session window, and in-flight calls fail with `SESSION_RELOADING`. Save the documents and let running calls finish first; afterwards, check again that the project and document are open.
 - Scripts that read libraries or cloud services should check the mode first; in offline mode the system library is available but online services are not.
 
-### VI. Running as an MCP Server
+### VI. Checking the Sign-in State
+
+Before using online mode or cloud services, check whether the client is signed in with `auth status`. The command is read-only; it never signs in or out:
+
+```shell
+easyeda-pro auth status
+```
+
+```json
+{
+	"ok": true,
+	"value": {
+		"status": "logged_in",
+		"loggedIn": true,
+		"mode": "HALF_OFFLINE",
+		"reason": "authenticated"
+	},
+	"logs": [],
+	"durationMs": 1908
+}
+```
+
+`status` is `logged_in`, `logged_out` or `unknown`; when signed in, the account details are included in `user`. `unknown` means the state could not be established (offline mode or an unreachable service, for example): `loggedIn` is then `null` and must not be read as signed out.
+
+### VII. Managing Extensions
+
+The `extension` command group installs and uninstalls extensions in a given session and changes their settings. Every command requires `--session`:
+
+```shell
+# Install from the extension market; --uuid and --version go together
+easyeda-pro extension install --session <SESSION_ID> --uuid <extension id> --version <version>
+# Install from a local package
+easyeda-pro extension install --session <SESSION_ID> --path path/to/extension.eext
+# Uninstall
+easyeda-pro extension uninstall --session <SESSION_ID> --uuid <extension id>
+# Disable an extension; use --status to enable it
+easyeda-pro extension set-status --session <SESSION_ID> --uuid <extension id> --status-name isEnable --no-status
+```
+
+- Look up extension ids with `easyeda-pro functions --session <SESSION_ID>`.
+- `install` and `uninstall` returning `true` only means the operation started; query again to confirm the result.
+- `--status-name` accepts `isEnable`, `isAllowExternalInteractions`, `isAutoUpdate`, `isOnlineSync` and `isShowAtHeaderMenu` (case-sensitive).
+
+### VIII. Running as an MCP Server
 
 The command-line client can run in MCP server mode, and therefore serve directly as a tool for an AI Agent:
 
@@ -560,27 +721,31 @@ return { name: f.name, size: f.size, b64: await toB64(f) };
 
 ### VIII. Writing Files
 
-A simpler approach is to write files straight into the project directory with the [SYS_FileSystem](../reference/pro-api.sys_filesystem) APIs:
+A simpler approach is to write files straight to disk with the [SYS_FileSystem](../reference/pro-api.sys_filesystem) APIs:
 
 ```javascript
 const f = await eda.pcb_ManufactureData.get3DFile('MyBoard', 'step', ['Component Model'], 'Outfit', true);
 const saved = await eda.sys_FileSystem.saveFileToFileSystem(
 	'C:/Users/username/Documents/EasyEDA-Pro/projects/MyBoard/MyBoard.step',
 	f
-); // returns false when it refuses, for example because the file already exists
+); // returns false when the write fails, for example because the parent directory does not exist
 ```
 
 Frequently used file-system APIs:
 
 | API | Description |
 | --- | --- |
-| [saveFileToFileSystem(uri, file, fileName?)](../reference/pro-api.sys_filesystem.savefiletofilesystem) | Writes a file and returns whether it succeeded. If `uri` ends with `/` it is treated as a directory, otherwise as a complete file name |
+| [saveFileToFileSystem(uri, file, fileName?)](../reference/pro-api.sys_filesystem.savefiletofilesystem) | Writes a file and returns whether it succeeded. If `uri` ends with `/` it is treated as a directory and `fileName` is required; otherwise it is a complete file name |
 | [readFileFromFileSystem(uri)](../reference/pro-api.sys_filesystem.readfilefromfilesystem) | Reads a file, returning a `File` object |
 | [listFilesOfFileSystem(folderPath, recursive?)](../reference/pro-api.sys_filesystem.listfilesoffilesystem) | Lists a directory |
 | [deleteFileInFileSystem(uri, force?)](../reference/pro-api.sys_filesystem.deletefileinfilesystem) | Deletes a file |
+| [createDirectoryInFileSystem(folderPath)](../reference/pro-api.sys_filesystem.createdirectoryinfilesystem) | Creates a directory, including missing parents |
+| [existsPathInFileSystem(uri)](../reference/pro-api.sys_filesystem.existspathinfilesystem) | Checks whether a file or directory exists |
 | [getProjectsPaths()](../reference/pro-api.sys_filesystem.getprojectspaths) / [getEdaPath()](../reference/pro-api.sys_filesystem.getedapath) / [getLibrariesPaths()](../reference/pro-api.sys_filesystem.getlibrariespaths) | Returns the various root directories |
 
-`saveFileToFileSystem()` has no `force` argument: when the target file already exists it refuses to overwrite and returns `false`. To regenerate an output, delete the old file with `deleteFileInFileSystem(uri)` first, and check the returned boolean after every write -- `false` means nothing was written.
+`saveFileToFileSystem()` overwrites an existing file of the same name without any prompt and returns `true`. To keep the old file, check with `existsPathInFileSystem(uri)` before writing.
+
+It does not create directories: when the parent directory does not exist it returns `false`, so call `createDirectoryInFileSystem()` first. Check the returned boolean after every write -- `false` means nothing was written.
 
 ## Querying API Documentation
 
@@ -592,7 +757,7 @@ The extension API has several hundred classes. Its documentation is organized by
 easyeda-pro doc api
 ```
 
-The command returns `value.types`, an array of `{ name, comment }`. Classes, interfaces, object types, and enums share this one entry point: `--class-name` accepts any of them, and the result carries `methods`, `fields`, or `values` accordingly. Class names are grouped by domain prefix:
+The command returns `value.types`, an array of `{ name, comment, visibility }`. Classes, interfaces, object types, and enums share this one entry point: `--class-name` accepts any of them, and the result carries `methods`, `fields`, or `values` accordingly. Class names are grouped by domain prefix:
 
 | Prefix | Domain |
 | --- | --- |
@@ -602,6 +767,25 @@ The command returns `value.types`, an array of `{ name, comment }`. Classes, int
 | `LIB_` | Device library (Device / Symbol / Footprint / Classification) |
 | `SYS_` | System (FileSystem / Dialog / Window / Setting / Environment / MessageBus) |
 | `E*_` | Enumerations |
+
+If you know roughly what you need but not the class name, use `--search` to find classes and methods by keyword. It cannot be combined with `--class-name` or `--method-name`:
+
+```shell
+easyeda-pro doc api --search createBoard
+```
+
+```json
+{
+	"ok": true,
+	"value": {
+		"query": "createBoard",
+		"total": 1,
+		"matches": [
+			{ "name": "DMT_Board", "comment": "Document tree / Board management class", "visibility": "public", "matchedMethods": ["createBoard"] }
+		]
+	}
+}
+```
 
 ### II. Viewing the Methods of a Class
 
@@ -650,7 +834,7 @@ easyeda-pro doc api --class-name DMT_Project --method-name createProject
 }
 ```
 
-Every method ships with a directly runnable example. That is the most efficient way to learn how a method is used.
+Some methods ship with a directly runnable example (the `example` field), which is the most efficient way to learn how a method is used. When there is none, write the call from the parameter types and the notes in `remarks`.
 
 ### IV. Inspecting an Enumeration
 
@@ -682,6 +866,11 @@ easyeda-pro doc format
 
 ```shell
 easyeda-pro doc format --class-name TMSchComponent
+```
+
+```shell
+# Find format types by keyword
+easyeda-pro doc format --search stroke
 ```
 
 ## Drawing a Schematic with the Extension API
@@ -724,15 +913,25 @@ const uuid = await eda.dmt_Project.createProject(
 	EDMT_ProjectFileFormat.EPRJ3 // folder project format
 );
 await eda.dmt_Project.openProject(uuid);
-await eda.dmt_Project.waitForReady();
+await eda.dmt_Project.waitForReady(uuid);
 
-const p = await eda.dmt_Project.getCurrentProjectInfo();
+// The default documents may not be in the project tree yet when waitForReady() returns: poll until they are
+let board;
+for (let i = 0; i < 60 && !board; i++) {
+	const p = await eda.dmt_Project.getCurrentProjectInfo();
+	board = p.data.find((d) => d.schematic?.page?.length && d.pcb);
+	if (!board)
+		await new Promise((resolve) => eda.sys_Timer.setTimeoutTimer(`wait-tree-${i}`, 500, resolve));
+}
+if (!board)
+	throw new Error('project tree not ready');
+
 return {
-	uuid: p.uuid,
-	board: p.data[0].name,
-	schematic: p.data[0].schematic.name,
-	page: p.data[0].schematic.page[0].uuid,
-	pcb: p.data[0].pcb.uuid
+	uuid,
+	board: board.name,
+	schematic: board.schematic.name,
+	page: board.schematic.page[0].uuid,
+	pcb: board.pcb.uuid
 };
 ```
 
@@ -755,7 +954,7 @@ easyeda-pro invoke --session $S --code-file step1_create_proj.js
 }
 ```
 
-Once the project is created, the following files appear on disk:
+`createProject()` itself creates no documents. When the project is opened for the first time, the editor generates a default board, schematic, page, PCB and panel, so do not create them by hand, or you end up with duplicates. The following files then appear on disk:
 
 ```
 projects/MyBoard/
@@ -1124,6 +1323,8 @@ await eda.pcb_Document.save(); // PCB
 
 The PCB side follows a flow similar to the schematic: draw the board outline, import changes from the schematic, place the components, and autoroute.
 
+Components imported from the schematic land outside the board outline and must be moved inside it before routing. Otherwise the routing job still reports `completed` but produces no tracks.
+
 Component placement is the caller's job: compute the coordinates yourself (for example a grid inside the outline, or groups by functional block) and place or move parts with the document-layer APIs (`PCB_PrimitiveComponent.create()` / `modify()`). The schematic side works the same way -- choose component coordinates and wire vertices yourself (`SCH_SourcePrimitiveComponent.add` / `SCH_SourcePrimitiveWire.add`); wire endpoints must match pin coordinates exactly.
 
 Autoroute with the ultra-fast engine: pass `optimization: 2` (`EPCB_AutoRoutingOptimization.ULTRA_FAST`), which is markedly faster than the other optimization targets. `engineConfig` controls layer directions, net-class widths and differential-pair rules; on the ultra-fast engine `RoutingNets` / `cornerStyle` / `layers` / `ignoreNets` are ignored.
@@ -1131,6 +1332,7 @@ Autoroute with the ultra-fast engine: pass `optimization: 2` (`EPCB_AutoRoutingO
 <!-- eslint-skip -->
 ```javascript
 // step10_pcb.js
+const DIR = 'C:/Users/username/Documents/EasyEDA-Pro/projects/MyBoard/';
 const pcbUuid = '509258b8ebfffb42';
 
 // 1. Open the PCB and wait for the document to be ready
@@ -1145,9 +1347,18 @@ const outline = await eda.pcb_PrimitivePolyline.create('', 11, poly, 10, false);
 
 // 3. Import changes from the schematic (the GUI equivalent of "Design - Import Changes");
 //    force = true skips the confirmation dialogs and waits for the import to finish
-await eda.pcb_Document.importChanges(undefined, true);
+if (!(await eda.pcb_Document.importChanges(undefined, true)))
+	throw new Error('import failed');
 
-// 4. Autoroute: ULTRA_FAST (optimization: 2) is the recommended engine;
+// 4. Place the components: move them inside the board outline (coordinates in mil)
+const positions = { R1: [130, -180], R3: [310, -180], R2: [130, -280], C1: [310, -280] };
+for (const c of await eda.pcb_PrimitiveComponent.getAll()) {
+	const pos = positions[c.getState_Designator()];
+	if (pos)
+		await eda.pcb_PrimitiveComponent.modify(c.getState_PrimitiveId(), { x: pos[0], y: pos[1] });
+}
+
+// 5. Autoroute: ULTRA_FAST (optimization: 2) is the recommended engine;
 //    the job returns immediately, then poll until it ends
 async function runAutoJob(start) {
 	const { jobId } = await start();
@@ -1168,13 +1379,14 @@ const route = await runAutoJob(() => eda.pcb_Document.startAutoRouting({ optimiz
 if (route.status.state !== 'completed')
 	return { outline: outline.getState_PrimitiveId(), route };
 
-// 5. Zoom to the board outline and take a screenshot
+// 6. Count the tracks, zoom to the board outline and take a screenshot
+const trackCount = (await eda.pcb_PrimitiveLine.getAllPrimitiveId()).length;
 await eda.pcb_Document.zoomToBoardOutline();
 const img = await eda.dmt_EditorControl.getCurrentRenderedAreaImage(pcbTabId);
 await eda.sys_FileSystem.saveFileToFileSystem(DIR + 'pcb.png', img);
 
 await eda.pcb_Document.save();
-return { outline: outline.getState_PrimitiveId(), route, imgSize: img.size };
+return { outline: outline.getState_PrimitiveId(), route, trackCount, imgSize: img.size };
 ```
 
 ```json
@@ -1187,7 +1399,8 @@ return { outline: outline.getState_PrimitiveId(), route, imgSize: img.size };
 			"status": { "jobId": "6b2f9a71", "state": "completed", "progress": 100, "partial": false },
 			"snapshot": { "logs": [], "result": null, "progress": null }
 		},
-		"imgSize": 124914
+		"trackCount": 24,
+		"imgSize": 61625
 	}
 }
 ```
@@ -1205,7 +1418,7 @@ Many more capabilities live in classes such as `DMT_Board`, `PCB_Drc`, and `PCB_
 ### XIII. Practical Recommendations
 
 1. `--ext-uuid` defaults to `eda`, which already grants the full permission set; only pass it explicitly to target another extension;
-2. Use forward slashes in paths uniformly, and confirm the target is inside the `APP_PROJECT_DIR` directory before writing;
+2. Use forward slashes in paths uniformly. CLI sessions have no directory restriction and writes overwrite files of the same name, so check the target path before writing or deleting;
 3. Prefer the Source APIs for bulk reads and writes; they do not need the document open and do not re-render;
 4. When placing components with the document layer, follow the sequence "`create()` → read the property snapshot → `modify(designator + otherProperty)`", so that the designator and properties are set in one pass;
 5. Read pin coordinates with `getAllPinsByPrimitiveId()`; do not compute them yourself;
@@ -1554,7 +1767,7 @@ Besides geometric rules, [`PCB_Drc.check()`](../reference/pro-api.pcb_drc.check)
    ```shell
    easyeda-pro format validate --file MyBoard/sch/Schematic1/P1.esch2
    ```
-   It checks the record structure, JSON payloads, headers, required fields, cross-record references, and grouping, and reports each problem with its record, file line, field, and a fix hint. `ok` is `false` while any `ERROR` remains. Pass `--lenient` to downgrade missing required fields to warnings (legacy editor files), `--no-schema` to skip per-record schema checks, `--max-problems <n>` to cap the output, and `--fail-on-problem` to fail a script gate on any problem;
+   It checks the record structure, JSON payloads, headers, required fields, cross-record references, and grouping, and reports each problem with its record, file line, field, and a fix hint. `value.ok` is `false` while any `ERROR` remains, but the outermost `ok` stays `true`. Pass `--lenient` to downgrade missing required fields to warnings (legacy editor files), `--no-schema` to skip per-record schema checks, `--max-problems <n>` to cap the output, and `--fail-on-problem` to turn the outermost `ok` into `false` with a non-zero exit code, which suits script gates;
 7. Wait 10 to 15 seconds after writing, then verify object counts, DRC, and the screenshot. If the count does not match, write the file again;
 8. The two-way sync of `.eprj3` is immediate: once the editor saves, the disk files are updated at once, and they can be read back as the reference answer for a diff.
 
@@ -1585,16 +1798,22 @@ create project (API) → collect library documents (API + read disk) → generat
 | Fuzzy search commands | `easyeda-pro --search <keyword>` |
 | Usage of a command | `easyeda-pro <command> --help` |
 | Probe the endpoint | `easyeda-pro doctor` |
-| Open a window | `easyeda-pro open [--path <project>] [--headless <bool>]` |
+| Open a window | `easyeda-pro open [--path <project>] [--no-headless] [--mode <online\|half_offline\|offline>]` |
 | List sessions | `easyeda-pro session list` |
 | Close a session | `easyeda-pro session close --session <id> [--destroy]` |
-| Query / switch run mode | `easyeda-pro mode query` / `easyeda-pro mode switch --target <offline\|half_offline>` |
+| Query the run mode | `easyeda-pro mode query [--session <id>]` |
+| Switch a session's run mode | `easyeda-pro mode switch --session <id> --target <online\|half_offline\|offline>` |
+| Check the sign-in state | `easyeda-pro auth status` |
+| Install an extension | `easyeda-pro extension install --session <id> --path <package>` |
+| Uninstall an extension | `easyeda-pro extension uninstall --session <id> --uuid <extension id>` |
+| Change an extension setting | `easyeda-pro extension set-status --session <id> --uuid <extension id> --status-name <name> --status` |
 | List classes | `easyeda-pro doc api` |
+| Find classes and methods | `easyeda-pro doc api --search <keyword>` |
 | List methods | `easyeda-pro doc api --class-name <class>` |
 | Read a method | `easyeda-pro doc api --class-name <class> --method-name <method>` |
 | Inspect an enum | `easyeda-pro doc api --class-name <EEnum>` |
-| Inspect a format | `easyeda-pro doc format [--class-name <type>]` |
-| Validate a generated source file | `easyeda-pro format validate --file <file> [--lenient]` |
+| Inspect a format | `easyeda-pro doc format [--class-name <type>]` / `easyeda-pro doc format --search <keyword>` |
+| Validate a generated source file | `easyeda-pro format validate --file <file> [--lenient] [--fail-on-problem]` |
 | Execute JS | `easyeda-pro invoke --session <id> --code "…" [--args '<json>'] [--timeout <ms>]` |
 | Execute JS from a file | `easyeda-pro invoke --session <id> --code-file <file>` |
 | Run as MCP | `easyeda-pro --mcp stdio` / `--mcp http --port 3030 [--host <addr>] [--token <t>] [--cors <origin>]` |
@@ -1612,11 +1831,11 @@ create project (API) → collect library documents (API + read disk) → generat
 | Schematic primitives | [SCH_PrimitiveComponent](../reference/pro-api.sch_primitivecomponent) | `create` `createNetFlag` `modify` `getAllPinsByPrimitiveId` |
 | | [SCH_PrimitiveWire](../reference/pro-api.sch_primitivewire) | `create` `getAll` |
 | Schematic checks | [SCH_Drc](../reference/pro-api.sch_drc) [SCH_Netlist](../reference/pro-api.sch_netlist) [SCH_ManufactureData](../reference/pro-api.sch_manufacturedata) | `check` `getNetlistFile` `getBomFile` `getPngFile` |
-| Schematic documents | [SCH_Document](../reference/pro-api.sch_document) | `save` `getPrimitiveAtPoint` `getPrimitivesInRegion` |
+| Schematic documents | [SCH_Document](../reference/pro-api.sch_document) | `save` `waitForAllDocsConsistent` |
 | PCB primitives | [PCB_PrimitiveComponent](../reference/pro-api.pcb_primitivecomponent) [PCB_PrimitiveLine](../reference/pro-api.pcb_primitiveline) [PCB_PrimitivePolyline](../reference/pro-api.pcb_primitivepolyline) | `create` and others |
 | PCB documents | [PCB_Document](../reference/pro-api.pcb_document) | `save` `importChanges` `startAutoRouting` `getAutoJobStatus` `getAutoJobLog` `cancelAutoJob` `zoomToBoardOutline` |
 | PCB checks / exports | [PCB_Drc](../reference/pro-api.pcb_drc) [PCB_ManufactureData](../reference/pro-api.pcb_manufacturedata) [PCB_Net](../reference/pro-api.pcb_net) | `check` `getGerberFile` `get3DFile` `getAllNetsName` |
-| Files | [SYS_FileSystem](../reference/pro-api.sys_filesystem) | `saveFileToFileSystem` `readFileFromFileSystem` `listFilesOfFileSystem` |
+| Files | [SYS_FileSystem](../reference/pro-api.sys_filesystem) | `saveFileToFileSystem` `readFileFromFileSystem` `listFilesOfFileSystem` `createDirectoryInFileSystem` `existsPathInFileSystem` |
 | Environment | [SYS_Environment](../reference/pro-api.sys_environment) | `isClient` `getEditorCurrentVersion` `getUserInfo` |
 
 ### Coordinate Systems and Units
